@@ -1,0 +1,288 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  username String @unique @db.VarChar(50)
+  isVerified Boolean @default(false) @map("is_verified")
+  contacts Entity[]
+  properties Property[]
+  participants Participant[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("users")
+  @@index([uuid])
+}
+
+model Entity {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  agentId Int @map("agent_id")
+  professionId Int @map("profession_id")
+  firstName String @db.VarChar(50) @map("first_name")
+  lastName String @db.VarChar(30) @map("last_name")
+  email String @unique @db.VarChar(50)
+  phone String @db.VarChar(13)
+  agent User @relation(fields: [agentId], references: [id])
+  profession Profession @relation(fields: [professionId], references: [id])
+  offers Offer[]
+  interests EntityInterest[]
+  properties Property[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("entities")
+  @@index([uuid])
+}
+
+model Profession {
+  id Int @id @default(autoincrement())
+  name String @unique @db.VarChar(50)
+  entities Entity[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("professions")
+}
+
+model EntityInterest {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  entityId Int @map("entity_id")
+  minBudget Int @db.Integer @map("min_budget")
+  maxBudget Int @db.Integer @map("max_budget")
+  budgetCurrency Currency @map("budget_currency")
+  householdSize Int @db.SmallInt @map("household_size")
+  moveInDate DateTime @db.Date @map("move_in_date")
+  entity Entity @relation(fields: [entityId], references: [id])
+  cities EntityInterestCity[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("entity_interests")
+  @@index([uuid])
+}
+
+model EntityInterestCity {
+  cityId Int @map("city_id")
+  entityInterestId Int @map("entity_interest_id")
+  city City @relation(fields: [cityId], references: [id])
+  entityInterest EntityInterest @relation(fields: [entityInterestId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  
+  @@map("entity_interest_cities")
+  @@id([cityId, entityInterestId])
+}
+
+model Property {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  userId Int @map("user_id")
+  ownerId Int @map("owner_id")
+  cityId Int @map("city_id")
+  propertyDetailId Int @unique @map("property_detail_id")
+  address String @db.VarChar(70)
+  description String
+  code String @unique @db.VarChar(7)
+  user User @relation(fields: [userId], references: [id])
+  owner Entity @relation(fields: [ownerId], references: [id])
+  media PropertyMedia[]
+  city City @relation(fields: [cityId], references: [id])
+  details PropertyDetail @relation(fields: [propertyDetailId], references: [id])
+  transactions Transaction[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("properties")
+  @@index([uuid, code])
+}
+
+model PropertyMedia {
+  id Int @id @default(autoincrement())
+  propertyId Int @map("property_id")
+  url String @db.VarChar(255)
+  property Property @relation(fields: [propertyId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("property_media")
+}
+
+model PropertyDetail {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  type PropertyType?
+  neighborhood String? @db.VarChar(20)
+  zipCode String? @db.VarChar(5) @map("zip_code")
+  bedrooms Int? @db.SmallInt
+  bathrooms Int? @db.SmallInt
+  squareMeters Int? @db.SmallInt @map("square_meters")
+  stories Int? @db.SmallInt
+  parkingSpots Int? @db.SmallInt @map("parking_spots")
+  price Int? @db.Integer
+  age Int? @db.SmallInt
+  furnishing PropertyFurnishing?
+  petFriendly Boolean? @map("pet_friendly")
+  airConditioning Boolean? @map("air_conditioning")
+  backyard Boolean?
+  frontYard Boolean? @map("front_yard")
+  garage Boolean?
+  terrace Boolean?
+  pool Boolean?
+  property Property?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  
+  @@map("property_details")
+  @@index([uuid])
+}
+
+enum PropertyFurnishing {
+  WHITE_GOODS
+  FULL
+  NONE
+}
+
+enum PropertyType {
+  HOUSE
+  APARTMENT
+}
+
+model City {
+  id Int @id @default(autoincrement())
+  stateId Int @map("state_id")
+  name String @unique @db.VarChar(50)
+  state State @relation(fields: [stateId], references: [id])
+  property Property[]
+  entityInterestCities EntityInterestCity[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("cities")
+}
+
+model State {
+  id Int @id @default(autoincrement())
+  countryId Int @map("country_id")
+  name String @unique @db.VarChar(50)
+  country Country @relation(fields: [countryId], references: [id])
+  cities City[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("states")
+}
+
+model Country {
+  id Int @id @default(autoincrement())
+  name String @unique @db.VarChar(50)
+  states State[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("countries")
+}
+
+model Transaction {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  propertyId Int @map("property_id")
+  type TransactionType
+  status TransactionStatus
+  expireAt DateTime @db.Date @map("expire_at")
+  isPublic Boolean @default(false) @map("is_public")
+  maxTenants Int? @db.SmallInt @map("max_tenants")
+  property Property @relation(fields: [propertyId], references: [id])
+  offers Offer[]
+  participants Participant[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("transactions")
+  @@index([uuid])
+}
+
+enum TransactionType {
+  RENT
+  SALE
+}
+
+enum TransactionStatus {
+  IN_PROGRESS
+  CANCELLED
+  CLOSED
+}
+
+model Offer {
+  id Int @id @default(autoincrement())
+  entityId Int @map("entity_id")
+  transactionId Int @map("transaction_id")
+  amount Int @db.Integer
+  currency Currency
+  status OfferStatus
+  entity Entity @relation(fields: [entityId], references: [id])
+  transaction Transaction @relation(fields: [transactionId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("offers")
+}
+
+enum Currency {
+  USD
+  CRC
+}
+
+enum OfferStatus {
+  IN_PROGRESS
+  CANCELLED
+  CLOSED
+}
+
+model Participant {
+  id Int @id @default(autoincrement())
+  userId Int @map("user_id")
+  transactionId Int @map("transaction_id")
+  accessLevel ParticipantAccessLevel @map("access_level")
+  feePercentage Int @db.SmallInt @map("fee_percentage")
+  status ParticipantStatus
+  user User @relation(fields: [userId], references: [id])
+  transaction Transaction @relation(fields: [transactionId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("participants")
+}
+
+enum ParticipantStatus {
+  PENDING
+  ACCEPTED
+  REQUESTED
+}
+
+enum ParticipantAccessLevel {
+  FULL
+}
