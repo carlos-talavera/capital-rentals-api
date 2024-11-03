@@ -1,0 +1,19 @@
+import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+
+@ObjectType()
+export class Profession {
+  @Field(() => Int)
+  id: number;
+
+  @Field()
+  name: string;
+
+  @Field(() => GraphQLISODateTime)
+  createdAt: Date;
+
+  @Field(() => GraphQLISODateTime)
+  updatedAt: Date;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  deletedAt?: Date;
+}

@@ -1,0 +1,25 @@
+import { CitySelect } from 'src/api/cities/models';
+import { EntitySelect } from 'src/api/entities/models';
+import { PropertyDetailSelect } from 'src/api/property-details/models';
+import { UserSelect } from 'src/api/users/models';
+import { PropertyMediaSelect } from './';
+
+interface PropertyPrismaSelect {
+  id?: boolean;
+  uuid?: boolean;
+  address?: boolean;
+  description?: boolean;
+  code?: boolean;
+  user?: UserSelect;
+  owner?: EntitySelect;
+  media?: PropertyMediaSelect;
+  city?: CitySelect;
+  details?: PropertyDetailSelect;
+  createdAt?: boolean;
+  updatedAt?: boolean;
+  deletedAt?: boolean;
+}
+
+export interface PropertySelect {
+  select?: PropertyPrismaSelect;
+}

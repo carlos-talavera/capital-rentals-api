@@ -1,0 +1,48 @@
+import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { City } from 'src/api/cities/models';
+import { Entity } from 'src/api/entities/models';
+import { PropertyDetail } from 'src/api/property-details/models';
+import { User } from 'src/api/users/models';
+import { PropertyMedia } from './';
+
+@ObjectType()
+export class Property {
+  @Field(() => Int)
+  id: number;
+
+  @Field()
+  uuid: string;
+
+  @Field()
+  address: string;
+
+  @Field()
+  description: string;
+
+  @Field()
+  code: string;
+
+  @Field(() => User)
+  user: User;
+
+  @Field(() => Entity)
+  owner: Entity;
+
+  @Field(() => [PropertyMedia])
+  media: PropertyMedia[];
+
+  @Field(() => City)
+  city: City;
+
+  @Field(() => PropertyDetail)
+  details: PropertyDetail;
+
+  @Field(() => GraphQLISODateTime)
+  createdAt: Date;
+
+  @Field(() => GraphQLISODateTime)
+  updatedAt: Date;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  deletedAt?: Date;
+}
