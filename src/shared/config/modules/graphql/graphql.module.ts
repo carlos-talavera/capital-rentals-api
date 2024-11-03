@@ -1,0 +1,41 @@
+import { Logger, Module } from '@nestjs/common';
+import { GraphQLModule } from '@nestjs/graphql';
+
+import { ConfigService, PrismaModule } from 'src/shared/modules';
+
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { IGraphQLError } from './models/context.interface';
+
+@Module({
+  imports: [
+    PrismaModule,
+    GraphQLModule.forRootAsync<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      useFactory: async (configService: ConfigService) => ({
+        ...configService.graphql,
+        context: ({ req, res }) => ({ req, res }),
+        formatError: (error: any) => {
+          const errorMessage =
+            error.message ||
+            error.extensions?.exception?.response?.message ||
+            error?.extensions?.response?.message;
+
+          Logger.error(errorMessage);
+
+          const graphQLFormattedError: IGraphQLError = {
+            name:
+              error.extensions?.exception?.response?.error ||
+              'Internal Server Error',
+            code: error.extensions?.code || 'INTERNAL_SERVER_ERROR',
+            status: error.extensions?.exception?.status || 500,
+            message: errorMessage || 'Something went wrong',
+          };
+
+          return graphQLFormattedError;
+        },
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+})
+export class GraphqlModule {}
