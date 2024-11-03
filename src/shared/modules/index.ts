@@ -1,2 +1,5 @@
 export * from 'src/shared/config/modules/config.module';
 export * from 'src/shared/config/modules/config.service';
+
+export * from 'src/shared/datasource/prisma/prisma.module';
+export * from 'src/shared/datasource/prisma/prisma.service';
