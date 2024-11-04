@@ -11,6 +11,7 @@ model User {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   username String @unique @db.VarChar(50)
+  email String @unique @db.VarChar(255)
   isVerified Boolean @default(false) @map("is_verified")
   contacts Entity[]
   properties Property[]
