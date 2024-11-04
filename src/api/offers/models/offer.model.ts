@@ -5,25 +5,25 @@ import { Currency, OfferStatus } from 'src/shared/types';
 @ObjectType()
 export class Offer {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field(() => Int)
-  amount: number;
+  amount?: number;
 
   @Field(() => Currency)
-  currency: Currency;
+  currency?: Currency;
 
   @Field(() => OfferStatus)
-  status: OfferStatus;
+  status?: OfferStatus;
 
   @Field(() => Entity)
-  entity: Entity;
+  entity?: Entity;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

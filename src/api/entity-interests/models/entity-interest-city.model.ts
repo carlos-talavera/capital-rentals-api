@@ -4,13 +4,13 @@ import { City } from 'src/api/cities/models';
 @ObjectType()
 export class EntityInterestCity {
   @Field(() => City)
-  cities: number;
+  cities?: number;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

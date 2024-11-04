@@ -5,22 +5,22 @@ import { Country } from 'src/api/countries/models';
 @ObjectType()
 export class State {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  name: string;
+  name?: string;
 
   @Field(() => [City])
-  cities: City[];
+  cities?: City[];
 
   @Field(() => Country)
-  country: Country;
+  country?: Country;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

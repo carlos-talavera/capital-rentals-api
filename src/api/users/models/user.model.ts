@@ -5,28 +5,28 @@ import { Property } from 'src/api/properties/models';
 @ObjectType()
 export class User {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  uuid: string;
+  uuid?: string;
 
   @Field()
-  username: string;
+  username?: string;
 
   @Field()
-  isVerified: boolean;
+  isVerified?: boolean;
 
   @Field(() => [Entity])
-  contacts: Entity[];
+  contacts?: Entity[];
 
   @Field(() => [Property])
-  properties: Property[];
+  properties?: Property[];
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

@@ -5,25 +5,25 @@ import { ParticipantAccessLevel, ParticipantStatus } from 'src/shared/types';
 @ObjectType()
 export class Participant {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field(() => ParticipantAccessLevel)
-  accessLevel: ParticipantAccessLevel;
+  accessLevel?: ParticipantAccessLevel;
 
   @Field(() => Int)
-  feePercentage: number;
+  feePercentage?: number;
 
   @Field(() => ParticipantStatus)
-  status: ParticipantStatus;
+  status?: ParticipantStatus;
 
   @Field(() => User)
-  user: User;
+  user?: User;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

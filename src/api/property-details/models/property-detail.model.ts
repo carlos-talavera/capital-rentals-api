@@ -4,70 +4,70 @@ import { PropertyFurnishing, PropertyType } from 'src/shared/types';
 @ObjectType()
 export class PropertyDetail {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  uuid: string;
+  uuid?: string;
 
   @Field(() => PropertyType)
-  type: PropertyType;
+  type?: PropertyType;
 
   @Field({ nullable: true })
-  neighborhood: string;
+  neighborhood?: string;
 
   @Field({ nullable: true })
-  zipCode: string;
+  zipCode?: string;
 
   @Field(() => Int, { nullable: true })
-  bedrooms: number;
+  bedrooms?: number;
 
   @Field(() => Int, { nullable: true })
-  bathrooms: number;
+  bathrooms?: number;
 
   @Field(() => Int, { nullable: true })
-  squareMeters: number;
+  squareMeters?: number;
 
   @Field(() => Int, { nullable: true })
-  stories: number;
+  stories?: number;
 
   @Field(() => Int, { nullable: true })
-  parkingSpots: number;
+  parkingSpots?: number;
 
   @Field(() => Int, { nullable: true })
-  price: number;
+  price?: number;
 
   @Field(() => Int, { nullable: true })
-  age: number;
+  age?: number;
 
   @Field(() => PropertyFurnishing, { nullable: true })
-  furnishing: PropertyFurnishing;
+  furnishing?: PropertyFurnishing;
 
   @Field(() => Boolean, { nullable: true })
-  petFriendly: boolean;
+  petFriendly?: boolean;
 
   @Field(() => Boolean, { nullable: true })
-  airConditioning: boolean;
+  airConditioning?: boolean;
 
   @Field(() => Boolean, { nullable: true })
-  backyard: boolean;
+  backyard?: boolean;
 
   @Field(() => Boolean, { nullable: true })
-  frontYard: boolean;
+  frontYard?: boolean;
 
   @Field(() => Boolean, { nullable: true })
-  garage: boolean;
+  garage?: boolean;
 
   @Field(() => Boolean, { nullable: true })
-  terrace: boolean;
+  terrace?: boolean;
 
   @Field(() => Boolean, { nullable: true })
-  pool: boolean;
+  pool?: boolean;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

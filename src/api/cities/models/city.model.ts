@@ -4,19 +4,19 @@ import { State } from 'src/api/states/models';
 @ObjectType()
 export class City {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  name: string;
+  name?: string;
 
   @Field(() => State)
-  state: State;
+  state?: State;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

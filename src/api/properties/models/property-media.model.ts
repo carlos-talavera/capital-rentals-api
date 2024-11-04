@@ -3,16 +3,16 @@ import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 @ObjectType()
 export class PropertyMedia {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  url: string;
+  url?: string;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

@@ -7,40 +7,40 @@ import { PropertyType, TransactionStatus } from 'src/shared/types';
 @ObjectType()
 export class Transaction {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  uuid: string;
+  uuid?: string;
 
   @Field(() => PropertyType)
-  type: PropertyType;
+  type?: PropertyType;
 
   @Field(() => TransactionStatus)
-  status: TransactionStatus;
+  status?: TransactionStatus;
 
   @Field(() => Date)
-  expireAt: Date;
+  expireAt?: Date;
 
   @Field()
-  isPublic: boolean;
+  isPublic?: boolean;
 
   @Field(() => Int, { nullable: true })
-  maxTenants: number;
+  maxTenants?: number;
 
   @Field(() => Property)
-  property: Property;
+  property?: Property;
 
   @Field(() => [Offer])
-  offers: Offer[];
+  offers?: Offer[];
 
   @Field(() => [Participant])
-  participants: Participant[];
+  participants?: Participant[];
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

@@ -8,40 +8,40 @@ import { PropertyMedia } from './';
 @ObjectType()
 export class Property {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  uuid: string;
+  uuid?: string;
 
   @Field()
-  address: string;
+  address?: string;
 
   @Field()
-  description: string;
+  description?: string;
 
   @Field()
-  code: string;
+  code?: string;
 
   @Field(() => User)
-  user: User;
+  user?: User;
 
   @Field(() => Entity)
-  owner: Entity;
+  owner?: Entity;
 
   @Field(() => [PropertyMedia])
-  media: PropertyMedia[];
+  media?: PropertyMedia[];
 
   @Field(() => City)
-  city: City;
+  city?: City;
 
   @Field(() => PropertyDetail)
-  details: PropertyDetail;
+  details?: PropertyDetail;
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

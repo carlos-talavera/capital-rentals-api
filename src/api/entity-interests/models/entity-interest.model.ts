@@ -5,34 +5,34 @@ import { EntityInterestCity } from './';
 @ObjectType()
 export class EntityInterest {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  uuid: string;
+  uuid?: string;
 
   @Field(() => Int)
-  minBudget: number;
+  minBudget?: number;
 
   @Field(() => Int)
-  maxBudget: number;
+  maxBudget?: number;
 
   @Field(() => Currency)
-  budgetCurrency: Currency;
+  budgetCurrency?: Currency;
 
   @Field(() => Int)
-  householdSize: number;
+  householdSize?: number;
 
   @Field(() => Date)
-  moveInDate: Date;
+  moveInDate?: Date;
 
   @Field(() => [EntityInterestCity])
-  cities: EntityInterestCity[];
+  cities?: EntityInterestCity[];
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;

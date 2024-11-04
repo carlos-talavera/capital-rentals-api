@@ -7,40 +7,40 @@ import { User } from 'src/api/users/models';
 @ObjectType()
 export class Entity {
   @Field(() => Int)
-  id: number;
+  id?: number;
 
   @Field()
-  uuid: string;
+  uuid?: string;
 
   @Field()
-  firstName: string;
+  firstName?: string;
 
   @Field()
-  lastName: string;
+  lastName?: string;
 
   @Field()
-  email: string;
+  email?: string;
 
   @Field()
-  phone: string;
+  phone?: string;
 
   @Field(() => User)
-  agent: User;
+  agent?: User;
 
   @Field(() => Profession)
-  profession: Profession;
+  profession?: Profession;
 
   @Field(() => [EntityInterest])
-  interests: EntityInterest[];
+  interests?: EntityInterest[];
 
   @Field(() => [Property])
-  properties: Property[];
+  properties?: Property[];
 
   @Field(() => GraphQLISODateTime)
-  createdAt: Date;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt: Date;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
   deletedAt?: Date;
