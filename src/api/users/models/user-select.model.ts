@@ -5,6 +5,7 @@ interface UserPrismaSelect {
   id?: boolean;
   uuid?: boolean;
   username?: boolean;
+  email?: boolean;
   isVerified?: boolean;
   contacts?: EntitySelect;
   properties?: PropertySelect;

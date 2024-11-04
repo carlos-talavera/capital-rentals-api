@@ -14,6 +14,9 @@ export class User {
   username?: string;
 
   @Field()
+  email?: string;
+
+  @Field()
   isVerified?: boolean;
 
   @Field(() => [Entity])
