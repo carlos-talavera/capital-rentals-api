@@ -31,7 +31,7 @@ model Entity {
   professionId Int @map("profession_id")
   firstName String @db.VarChar(50) @map("first_name")
   lastName String @db.VarChar(30) @map("last_name")
-  email String @unique @db.VarChar(50)
+  email String @unique @db.VarChar(255)
   phone String @db.VarChar(13)
   agent User @relation(fields: [agentId], references: [id])
   profession Profession @relation(fields: [professionId], references: [id])

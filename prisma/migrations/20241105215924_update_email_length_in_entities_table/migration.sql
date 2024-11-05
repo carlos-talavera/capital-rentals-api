@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "entities" ALTER COLUMN "email" SET DATA TYPE VARCHAR(255);
