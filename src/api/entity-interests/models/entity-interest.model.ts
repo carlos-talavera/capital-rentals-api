@@ -1,5 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { Currency } from 'src/shared/types';
+import { Currency } from '@prisma/client';
 import { EntityInterestCity } from './';
 
 @ObjectType()

@@ -1,6 +1,6 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { Currency, OfferStatus } from '@prisma/client';
 import { Entity } from 'src/api/entities/models';
-import { Currency, OfferStatus } from 'src/shared/types';
 
 @ObjectType()
 export class Offer {

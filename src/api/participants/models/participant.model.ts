@@ -1,6 +1,6 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
 import { User } from 'src/api/users/models';
-import { ParticipantAccessLevel, ParticipantStatus } from 'src/shared/types';
 
 @ObjectType()
 export class Participant {

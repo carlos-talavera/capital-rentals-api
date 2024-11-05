@@ -1,8 +1,8 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { PropertyType, TransactionStatus } from '@prisma/client';
 import { Offer } from 'src/api/offers/models';
 import { Participant } from 'src/api/participants/models';
 import { Property } from 'src/api/properties/models';
-import { PropertyType, TransactionStatus } from 'src/shared/types';
 
 @ObjectType()
 export class Transaction {

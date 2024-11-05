@@ -1,5 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { PropertyFurnishing, PropertyType } from 'src/shared/types';
+import { PropertyFurnishing, PropertyType } from '@prisma/client';
 
 @ObjectType()
 export class PropertyDetail {
