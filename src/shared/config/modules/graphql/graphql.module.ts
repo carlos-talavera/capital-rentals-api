@@ -4,11 +4,13 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ConfigService, PrismaModule } from 'src/shared/modules';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { UserModule } from 'src/api/users/user.module';
 import { IGraphQLError } from './models/context.interface';
 
 @Module({
   imports: [
     PrismaModule,
+    UserModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({
