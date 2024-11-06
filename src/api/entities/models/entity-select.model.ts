@@ -1,4 +1,4 @@
-import { EntityInterestSelect } from 'src/api/entity-interests/models';
+import { LeadInterestSelect } from 'src/api/lead-interests/models';
 import { ProfessionSelect } from 'src/api/professions/models';
 import { PropertySelect } from 'src/api/properties/models';
 import { UserSelect } from 'src/api/users/models';
@@ -12,7 +12,7 @@ interface EntityPrismaSelect {
   phone?: boolean;
   agent?: UserSelect;
   profession?: ProfessionSelect;
-  interests?: EntityInterestSelect;
+  interests?: LeadInterestSelect;
   properties?: PropertySelect;
   createdAt?: boolean;
   updatedAt?: boolean;

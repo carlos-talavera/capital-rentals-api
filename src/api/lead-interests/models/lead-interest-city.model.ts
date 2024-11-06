@@ -2,7 +2,7 @@ import { Field, GraphQLISODateTime, ObjectType } from '@nestjs/graphql';
 import { City } from 'src/api/cities/models';
 
 @ObjectType()
-export class EntityInterestCity {
+export class LeadInterestCity {
   @Field(() => City)
   cities?: number;
 

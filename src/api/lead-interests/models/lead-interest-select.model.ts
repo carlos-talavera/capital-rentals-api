@@ -1,6 +1,6 @@
-import { EntityInterestCitySelect } from './';
+import { LeadInterestCitySelect } from '.';
 
-interface EntityInterestPrismaSelect {
+interface LeadInterestPrismaSelect {
   id?: boolean;
   uuid?: boolean;
   minBudget?: boolean;
@@ -8,12 +8,12 @@ interface EntityInterestPrismaSelect {
   budgetCurrency?: boolean;
   householdSize?: boolean;
   moveInDate?: boolean;
-  cities?: EntityInterestCitySelect;
+  cities?: LeadInterestCitySelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;
 }
 
-export interface EntityInterestSelect {
-  select?: EntityInterestPrismaSelect;
+export interface LeadInterestSelect {
+  select?: LeadInterestPrismaSelect;
 }

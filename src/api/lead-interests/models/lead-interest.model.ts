@@ -1,9 +1,9 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { Currency } from '@prisma/client';
-import { EntityInterestCity } from './';
+import { LeadInterestCity } from '.';
 
 @ObjectType()
-export class EntityInterest {
+export class LeadInterest {
   @Field(() => Int)
   id?: number;
 
@@ -25,8 +25,8 @@ export class EntityInterest {
   @Field(() => Date)
   moveInDate?: Date;
 
-  @Field(() => [EntityInterestCity])
-  cities?: EntityInterestCity[];
+  @Field(() => [LeadInterestCity])
+  cities?: LeadInterestCity[];
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;

@@ -1,5 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { EntityInterest } from 'src/api/entity-interests/models';
+import { LeadInterest } from 'src/api/lead-interests/models';
 import { Profession } from 'src/api/professions/models';
 import { Property } from 'src/api/properties/models';
 import { User } from 'src/api/users/models';
@@ -30,8 +30,8 @@ export class Entity {
   @Field(() => Profession)
   profession?: Profession;
 
-  @Field(() => [EntityInterest])
-  interests?: EntityInterest[];
+  @Field(() => [LeadInterest])
+  interests?: LeadInterest[];
 
   @Field(() => [Property])
   properties?: Property[];
