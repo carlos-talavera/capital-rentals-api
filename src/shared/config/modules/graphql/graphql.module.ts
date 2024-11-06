@@ -4,8 +4,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ConfigService, PrismaModule } from 'src/shared/modules';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { EntityModule } from 'src/api/entities/entity.module';
-import { UserModule } from 'src/api/users/user.module';
+import { EntityModule, UserModule } from 'src/api';
 import { IGraphQLError } from './models/context.interface';
 import { registerGraphQLEnums } from './setup/register-graphql-enums';
 
