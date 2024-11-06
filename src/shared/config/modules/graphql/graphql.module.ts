@@ -6,6 +6,7 @@ import { ConfigService, PrismaModule } from 'src/shared/modules';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { UserModule } from 'src/api/users/user.module';
 import { IGraphQLError } from './models/context.interface';
+import { registerGraphQLEnums } from './setup/register-graphql-enums';
 
 @Module({
   imports: [
@@ -40,4 +41,8 @@ import { IGraphQLError } from './models/context.interface';
     }),
   ],
 })
-export class GraphqlModule {}
+export class GraphqlModule {
+  constructor() {
+    registerGraphQLEnums();
+  }
+}
