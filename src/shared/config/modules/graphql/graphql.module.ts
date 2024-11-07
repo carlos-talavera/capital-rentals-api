@@ -8,6 +8,7 @@ import {
   CountryModule,
   EntityModule,
   ProfessionModule,
+  StateModule,
   UserModule,
 } from 'src/api';
 import { IGraphQLError } from './models/context.interface';
@@ -21,6 +22,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
     EntityModule,
     ProfessionModule,
     CountryModule,
+    StateModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({
