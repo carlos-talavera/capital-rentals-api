@@ -1,37 +1,43 @@
-import { Field, GraphQLISODateTime, InputType, Int } from '@nestjs/graphql';
+import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
+import {
+  BooleanFilter,
+  DateTimeFilter,
+  NumberFilter,
+  StringFilter,
+} from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class UserWhereInput {
   @IsOptional()
-  @Field(() => Int, { nullable: true })
-  id?: number;
+  @Field(() => NumberFilter, { nullable: true })
+  id?: NumberFilter;
 
   @IsOptional()
   @Field({ nullable: true })
   uuid?: string;
 
   @IsOptional()
-  @Field({ nullable: true })
-  username?: string;
+  @Field(() => StringFilter, { nullable: true })
+  username?: StringFilter;
 
   @IsOptional()
-  @Field({ nullable: true })
-  email?: string;
+  @Field(() => StringFilter, { nullable: true })
+  email?: StringFilter;
 
   @IsOptional()
-  @Field({ nullable: true })
-  isVerified?: boolean;
+  @Field(() => BooleanFilter, { nullable: true })
+  isVerified?: BooleanFilter;
 
   @IsOptional()
-  @Field(() => GraphQLISODateTime, { nullable: true })
-  createdAt?: Date;
+  @Field(() => DateTimeFilter, { nullable: true })
+  createdAt?: DateTimeFilter;
 
   @IsOptional()
-  @Field(() => GraphQLISODateTime, { nullable: true })
-  updatedAt?: Date;
+  @Field(() => DateTimeFilter, { nullable: true })
+  updatedAt?: DateTimeFilter;
 
   @IsOptional()
-  @Field(() => GraphQLISODateTime, { nullable: true })
-  deletedAt?: Date;
+  @Field(() => DateTimeFilter, { nullable: true })
+  deletedAt?: DateTimeFilter;
 }
