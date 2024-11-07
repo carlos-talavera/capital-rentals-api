@@ -4,7 +4,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ConfigService, FilterModule, PrismaModule } from 'src/shared/modules';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { EntityModule, UserModule } from 'src/api';
+import { EntityModule, ProfessionModule, UserModule } from 'src/api';
 import { IGraphQLError } from './models/context.interface';
 import { registerGraphQLEnums } from './setup/register-graphql-enums';
 
@@ -14,6 +14,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
     FilterModule,
     UserModule,
     EntityModule,
+    ProfessionModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({
