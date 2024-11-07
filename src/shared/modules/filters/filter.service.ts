@@ -1,26 +1,46 @@
 import { Injectable } from '@nestjs/common';
 
+type FilterKey = keyof FilterObject;
+
+interface FilterObject {
+  eq?: any;
+  contains?: any;
+  startsWith?: any;
+  endsWith?: any;
+  gte?: any;
+  lte?: any;
+  lt?: any;
+  gt?: any;
+  not?: any;
+}
+
 @Injectable()
 export class FilterService {
-  transformWhere(where?: any): any {
+  transformWhere(where: any): any {
     if (!where) return undefined;
 
-    const prismaWhere: any = {};
+    const prismaWhere: Record<string, any> = {};
 
     for (const key in where) {
-      if (where[key] instanceof Object && !Array.isArray(where[key])) {
-        prismaWhere[key] = this.buildFilter(where[key]);
-      } else if (Array.isArray(where[key])) {
-        prismaWhere[key] = where[key].map(this.transformWhere.bind(this));
+      const value = where[key];
+
+      if (value instanceof Object && value !== null && !Array.isArray(value)) {
+        if (this.isFilterObject(value)) {
+          prismaWhere[key] = this.buildFilter(value);
+        } else {
+          prismaWhere[key] = this.transformWhere(value);
+        }
+      } else if (Array.isArray(value)) {
+        prismaWhere[key] = value.map(this.transformWhere.bind(this));
       } else {
-        prismaWhere[key] = where[key];
+        prismaWhere[key] = value;
       }
     }
 
     return prismaWhere;
   }
 
-  private buildFilter(filter: any): any {
+  private buildFilter(filter: FilterObject): any {
     const prismaFilter: any = {};
 
     if (filter.eq) prismaFilter.equals = filter.eq;
@@ -43,5 +63,22 @@ export class FilterService {
     if (filter.not) prismaFilter.not = filter.not;
 
     return prismaFilter;
+  }
+
+  private isFilterObject(obj: Record<string, any>): boolean {
+    const filterKeys: FilterKey[] = [
+      'eq',
+      'contains',
+      'startsWith',
+      'endsWith',
+      'gte',
+      'lte',
+      'lt',
+      'gt',
+      'not',
+    ];
+    return Object.keys(obj).some((key) =>
+      filterKeys.includes(key as FilterKey),
+    );
   }
 }
