@@ -1,7 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 
-import { ConfigService, PrismaModule } from 'src/shared/modules';
+import { ConfigService, FilterModule, PrismaModule } from 'src/shared/modules';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { EntityModule, UserModule } from 'src/api';
@@ -11,6 +11,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
 @Module({
   imports: [
     PrismaModule,
+    FilterModule,
     UserModule,
     EntityModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
