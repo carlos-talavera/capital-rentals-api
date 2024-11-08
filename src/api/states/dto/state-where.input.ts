@@ -14,8 +14,8 @@ export class StateWhereInput {
   @Field(() => StringFilter, { nullable: true })
   name?: StringFilter;
 
-  @Field(() => CountryWhereInput)
-  country: CountryWhereInput; // Mandatory, because you can only get the states of a country
+  @Field(() => CountryWhereInput, { nullable: true })
+  country?: CountryWhereInput;
 
   @Field(() => DateTimeFilter, { nullable: true })
   createdAt?: DateTimeFilter;

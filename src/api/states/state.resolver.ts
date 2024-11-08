@@ -13,6 +13,10 @@ export class StateResolver {
     @Args() args: StatesArgs,
     @GraphQLFields() { fields }: IGraphQLFields<StateSelect>,
   ): Promise<State[]> {
+    if (!args?.where?.country?.id) {
+      throw new Error('You must provide a country id');
+    }
+
     return this.stateService.findAll(args, fields);
   }
 }
