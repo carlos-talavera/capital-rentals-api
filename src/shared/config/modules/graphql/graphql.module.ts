@@ -5,6 +5,7 @@ import { ConfigService, FilterModule, PrismaModule } from 'src/shared/modules';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import {
+  CityModule,
   CountryModule,
   EntityModule,
   ProfessionModule,
@@ -23,6 +24,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
     ProfessionModule,
     CountryModule,
     StateModule,
+    CityModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({
