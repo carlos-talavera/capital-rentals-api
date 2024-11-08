@@ -1,5 +1,10 @@
 import { PrismaClient } from '@prisma/client';
-import { seedCountries, seedProfessions, seedStates } from './seeders';
+import {
+  seedCities,
+  seedCountries,
+  seedProfessions,
+  seedStates,
+} from './seeders';
 
 const prisma = new PrismaClient();
 
@@ -8,6 +13,7 @@ async function main() {
     await seedProfessions(prisma);
     await seedCountries(prisma);
     await seedStates(prisma);
+    await seedCities(prisma);
     console.log('Seeding complete!');
   } catch (error) {
     console.error('Error during seeding:', error);
