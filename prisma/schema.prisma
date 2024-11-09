@@ -68,7 +68,7 @@ model EntityInterest {
   householdSize Int @db.SmallInt @map("household_size")
   moveInDate DateTime @db.Date @map("move_in_date")
   entity Entity @relation(fields: [entityId], references: [id])
-  propertyDetail PropertyDetail @relation(fields: [propertyDetailId], references: [id])
+  interestDetails PropertyDetail @relation(fields: [propertyDetailId], references: [id])
   cities EntityInterestCity[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
