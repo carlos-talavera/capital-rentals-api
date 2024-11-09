@@ -4,7 +4,7 @@ import { City } from 'src/api/cities/models';
 @ObjectType()
 export class LeadInterestCity {
   @Field(() => City)
-  cities?: number;
+  city?: City;
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;

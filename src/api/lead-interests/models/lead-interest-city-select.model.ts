@@ -1,7 +1,7 @@
 import { CitySelect } from 'src/api/cities/models';
 
 interface LeadInterestCityPrismaSelect {
-  cities?: CitySelect;
+  city?: CitySelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;
