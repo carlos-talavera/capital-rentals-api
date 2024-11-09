@@ -1,0 +1,85 @@
+import { Field, InputType, Int } from '@nestjs/graphql';
+import { PropertyFurnishing } from '@prisma/client';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  Length,
+  Min,
+} from 'class-validator';
+
+@InputType()
+export class PropertyDetailUpdateForHomeownerInput {
+  @IsString()
+  @IsNotEmpty()
+  @Length(2, 50)
+  @Field(() => String)
+  neighborhood: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @Length(5, 5)
+  @Field(() => String)
+  zipCode: string;
+
+  @Min(1)
+  @Field(() => Int)
+  bedrooms: number;
+
+  @Min(1)
+  @Field(() => Int)
+  bathrooms: number;
+
+  @Min(1)
+  @Field(() => Int)
+  squareMeters: number;
+
+  @Min(1)
+  @Field(() => Int)
+  stories: number;
+
+  @Min(0)
+  @Field(() => Int)
+  parkingSpots: number;
+
+  @Min(100)
+  @Field(() => Int)
+  price: number;
+
+  @Min(0)
+  @Field(() => Int)
+  age: number;
+
+  @IsEnum(PropertyFurnishing)
+  @Field(() => PropertyFurnishing)
+  furnishing: PropertyFurnishing;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  petFriendly: boolean;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  airConditioning: boolean;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  backyard: boolean;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  frontYard: boolean;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  garage: boolean;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  terrace: boolean;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+  pool: boolean;
+}

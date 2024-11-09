@@ -1,8 +1,9 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { PropertyFurnishing, PropertyType } from '@prisma/client';
+import { PropertyFurnishing } from '@prisma/client';
 import {
   IsBoolean,
   IsEnum,
+  IsNotEmpty,
   IsOptional,
   IsString,
   Length,
@@ -10,16 +11,18 @@ import {
 } from 'class-validator';
 
 @InputType()
-export class PropertyDetailCreateInput {
-  @IsEnum(PropertyType)
-  type: PropertyType;
-
+export class PropertyDetailUpdateForLeadInput {
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
+  @Length(2, 50)
+  @Field(() => String)
   @Field(() => String, { nullable: true })
   neighborhood?: string;
 
   @IsOptional()
+  @IsString()
+  @IsNotEmpty()
   @Length(5, 5)
   @Field(() => String, { nullable: true })
   zipCode?: string;
