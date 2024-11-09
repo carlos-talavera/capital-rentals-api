@@ -7,7 +7,7 @@ export class State {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   name?: string;
 
   @Field(() => [City])

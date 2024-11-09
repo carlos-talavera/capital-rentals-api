@@ -8,7 +8,7 @@ export class LeadInterest {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   uuid?: string;
 
   @Field(() => Int)

@@ -6,16 +6,16 @@ export class PropertyDetail {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   uuid?: string;
 
   @Field(() => PropertyType)
   type?: PropertyType;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   neighborhood?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   zipCode?: string;
 
   @Field(() => Int, { nullable: true })

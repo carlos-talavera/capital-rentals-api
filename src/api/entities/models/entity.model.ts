@@ -9,19 +9,19 @@ export class Entity {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   uuid?: string;
 
-  @Field()
+  @Field(() => String)
   firstName?: string;
 
-  @Field()
+  @Field(() => String)
   lastName?: string;
 
-  @Field()
+  @Field(() => String)
   email?: string;
 
-  @Field()
+  @Field(() => String)
   phone?: string;
 
   @Field(() => User)

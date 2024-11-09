@@ -13,7 +13,7 @@ export class EntityWhereInput {
   id?: NumberFilter;
 
   @IsOptional()
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   uuid?: string;
 
   @IsOptional()

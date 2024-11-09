@@ -16,12 +16,12 @@ export class PropertyDetailCreateInput {
 
   @IsOptional()
   @IsString()
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   neighborhood?: string;
 
   @IsOptional()
   @Length(5, 5)
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   zipCode?: string;
 
   @IsOptional()

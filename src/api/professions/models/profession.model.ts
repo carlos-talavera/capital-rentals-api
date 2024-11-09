@@ -5,7 +5,7 @@ export class Profession {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   name?: string;
 
   @Field(() => GraphQLISODateTime)

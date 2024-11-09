@@ -5,7 +5,7 @@ export class PropertyMedia {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   url?: string;
 
   @Field(() => GraphQLISODateTime)

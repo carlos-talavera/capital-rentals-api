@@ -10,16 +10,16 @@ export class Property {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   uuid?: string;
 
-  @Field()
+  @Field(() => String)
   address?: string;
 
-  @Field()
+  @Field(() => String)
   description?: string;
 
-  @Field()
+  @Field(() => String)
   code?: string;
 
   @Field(() => User)

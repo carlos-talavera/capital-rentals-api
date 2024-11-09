@@ -7,16 +7,16 @@ export class User {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   uuid?: string;
 
-  @Field()
+  @Field(() => String)
   username?: string;
 
-  @Field()
+  @Field(() => String)
   email?: string;
 
-  @Field()
+  @Field(() => Boolean)
   isVerified?: boolean;
 
   @Field(() => [Entity])

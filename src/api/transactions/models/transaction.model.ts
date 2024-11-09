@@ -9,7 +9,7 @@ export class Transaction {
   @Field(() => Int)
   id?: number;
 
-  @Field()
+  @Field(() => String)
   uuid?: string;
 
   @Field(() => PropertyType)
@@ -21,7 +21,7 @@ export class Transaction {
   @Field(() => Date)
   expireAt?: Date;
 
-  @Field()
+  @Field(() => Boolean)
   isPublic?: boolean;
 
   @Field(() => Int, { nullable: true })
