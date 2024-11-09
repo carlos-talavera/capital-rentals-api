@@ -1,5 +1,5 @@
+import { LeadInterestCitySelect } from 'src/api/lead-interest-cities/models';
 import { PropertyDetailSelect } from 'src/api/property-details/models';
-import { LeadInterestCitySelect } from '.';
 
 interface LeadInterestPrismaSelect {
   id?: boolean;
