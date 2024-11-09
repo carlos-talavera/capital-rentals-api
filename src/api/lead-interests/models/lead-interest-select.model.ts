@@ -1,3 +1,4 @@
+import { PropertyDetailSelect } from 'src/api/property-details/models';
 import { LeadInterestCitySelect } from '.';
 
 interface LeadInterestPrismaSelect {
@@ -9,6 +10,7 @@ interface LeadInterestPrismaSelect {
   householdSize?: boolean;
   moveInDate?: boolean;
   cities?: LeadInterestCitySelect;
+  interestDetails?: PropertyDetailSelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;

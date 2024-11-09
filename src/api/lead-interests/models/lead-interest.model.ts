@@ -1,5 +1,6 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { Currency } from '@prisma/client';
+import { PropertyDetail } from 'src/api/property-details/models';
 import { LeadInterestCity } from '.';
 
 @ObjectType()
@@ -27,6 +28,9 @@ export class LeadInterest {
 
   @Field(() => [LeadInterestCity])
   cities?: LeadInterestCity[];
+
+  @Field(() => PropertyDetail)
+  interestDetails?: PropertyDetail;
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;
