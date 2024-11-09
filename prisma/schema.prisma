@@ -61,12 +61,14 @@ model EntityInterest {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   entityId Int @map("entity_id")
+  propertyDetailId Int @unique @map("property_detail_id")
   minBudget Int @db.Integer @map("min_budget")
   maxBudget Int @db.Integer @map("max_budget")
   budgetCurrency Currency @map("budget_currency")
   householdSize Int @db.SmallInt @map("household_size")
   moveInDate DateTime @db.Date @map("move_in_date")
   entity Entity @relation(fields: [entityId], references: [id])
+  propertyDetail PropertyDetail @relation(fields: [propertyDetailId], references: [id])
   cities EntityInterestCity[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -147,6 +149,7 @@ model PropertyDetail {
   terrace Boolean?
   pool Boolean?
   property Property?
+  interest EntityInterest?
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
