@@ -1,7 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { Currency } from '@prisma/client';
 import { IsOptional } from 'class-validator';
-import { LeadInterestCityWhereInput } from 'src/api/lead-interest-cities/dto';
+import { LeadInterestCityListRelationFilter } from 'src/api/lead-interest-cities/dto';
 import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
 import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 
@@ -36,8 +36,8 @@ export class LeadInterestWhereInput {
   moveInDate?: DateTimeFilter;
 
   @IsOptional()
-  @Field(() => LeadInterestCityWhereInput, { nullable: true })
-  cities?: LeadInterestCityWhereInput;
+  @Field(() => LeadInterestCityListRelationFilter, { nullable: true })
+  cities?: LeadInterestCityListRelationFilter;
 
   @IsOptional()
   @Field(() => PropertyDetailWhereInput, { nullable: true })
