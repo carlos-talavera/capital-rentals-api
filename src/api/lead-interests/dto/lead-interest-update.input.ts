@@ -1,33 +1,33 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { Currency } from '@prisma/client';
-import { IsDateString, IsEnum, Min } from 'class-validator';
+import { IsDateString, IsOptional, Min } from 'class-validator';
 import { LeadInterestCityUpdateInput } from 'src/api/lead-interest-cities/dto';
 import { PropertyDetailUpdateForLeadInput } from 'src/api/property-details/dto';
 
 @InputType()
 export class LeadInterestUpdateInput {
+  @IsOptional()
   @Min(100)
-  @Field(() => Int)
-  minBudget: number;
+  @Field(() => Int, { nullable: true })
+  minBudget?: number;
 
+  @IsOptional()
   @Min(100)
-  @Field(() => Int)
-  maxBudget: number;
+  @Field(() => Int, { nullable: true })
+  maxBudget?: number;
 
-  @IsEnum(Currency)
-  @Field(() => Currency)
-  budgetCurrency: Currency;
-
+  @IsOptional()
   @Min(1)
-  @Field(() => Int)
-  householdSize: number;
+  @Field(() => Int, { nullable: true })
+  householdSize?: number;
 
+  @IsOptional()
   @IsDateString()
-  @Field(() => String)
-  moveInDate: string;
+  @Field(() => String, { nullable: true })
+  moveInDate?: string;
 
-  @Field(() => [LeadInterestCityUpdateInput])
-  cities: LeadInterestCityUpdateInput[];
+  @IsOptional()
+  @Field(() => [LeadInterestCityUpdateInput], { nullable: true })
+  cities?: LeadInterestCityUpdateInput[];
 
   @Field(() => PropertyDetailUpdateForLeadInput)
   interestDetails: PropertyDetailUpdateForLeadInput;
