@@ -13,6 +13,7 @@ import {
 @InputType()
 export class PropertyDetailCreateForLeadInput {
   @IsEnum(PropertyType)
+  @Field(() => PropertyType)
   type: PropertyType;
 
   @IsOptional()

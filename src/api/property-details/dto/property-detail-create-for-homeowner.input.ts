@@ -12,6 +12,7 @@ import {
 @InputType()
 export class PropertyDetailCreateForHomeownerInput {
   @IsEnum(PropertyType)
+  @Field(() => PropertyType)
   type: PropertyType;
 
   @IsString()
