@@ -36,7 +36,7 @@ model Entity {
   agent User @relation(fields: [agentId], references: [id])
   profession Profession @relation(fields: [professionId], references: [id])
   offers Offer[]
-  interests EntityInterest[]
+  interests EntityInterest?
   properties Property[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -60,7 +60,7 @@ model Profession {
 model EntityInterest {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  entityId Int @map("entity_id")
+  entityId Int @unique @map("entity_id")
   propertyDetailId Int @unique @map("property_detail_id")
   minBudget Int @db.Integer @map("min_budget")
   maxBudget Int @db.Integer @map("max_budget")
