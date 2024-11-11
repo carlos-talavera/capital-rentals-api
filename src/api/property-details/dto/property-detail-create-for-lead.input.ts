@@ -19,7 +19,6 @@ export class PropertyDetailCreateForLeadInput {
   @IsString()
   @IsNotEmpty()
   @Length(2, 50)
-  @Field(() => String)
   @Field(() => String, { nullable: true })
   neighborhood?: string;
 
