@@ -30,8 +30,8 @@ export class Entity {
   @Field(() => Profession)
   profession?: Profession;
 
-  @Field(() => [LeadInterest])
-  interests?: LeadInterest[];
+  @Field(() => LeadInterest)
+  interests?: LeadInterest;
 
   @Field(() => [Property])
   properties?: Property[];
