@@ -1,34 +1,9 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
-import { Currency } from '@prisma/client';
-import { IsDateString, IsEnum, IsUUID, Min } from 'class-validator';
-import { PropertyDetailCreateForLeadInput } from 'src/api/property-details/dto';
+import { Field, InputType } from '@nestjs/graphql';
+import { EntityCreateNestedOneWithoutInterestsInput } from 'src/api/entities/dto';
+import { LeadInterestCreateNestedOneWithoutLeadInput } from './';
 
 @InputType()
-export class LeadInterestCreateInput {
-  @Min(100)
-  @Field(() => Int)
-  minBudget: number;
-
-  @Min(100)
-  @Field(() => Int)
-  maxBudget: number;
-
-  @IsEnum(Currency)
-  @Field(() => Currency)
-  budgetCurrency: Currency;
-
-  @Min(1)
-  @Field(() => Int)
-  householdSize: number;
-
-  @IsDateString()
-  @Field(() => String)
-  moveInDate: string;
-
-  @IsUUID(null, { each: true })
-  @Field(() => [String])
-  cities: string[];
-
-  @Field(() => PropertyDetailCreateForLeadInput)
-  interestDetails: PropertyDetailCreateForLeadInput;
+export class LeadInterestCreateInput extends LeadInterestCreateNestedOneWithoutLeadInput {
+  @Field(() => EntityCreateNestedOneWithoutInterestsInput)
+  entity: EntityCreateNestedOneWithoutInterestsInput;
 }
