@@ -7,6 +7,9 @@ export class Offer {
   @Field(() => Int)
   id?: number;
 
+  @Field(() => String)
+  uuid?: string;
+
   @Field(() => Int)
   amount?: number;
 

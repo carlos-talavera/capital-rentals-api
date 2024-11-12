@@ -2,6 +2,7 @@ import { UserSelect } from 'src/api/users/models';
 
 interface ParticipantPrismaSelect {
   id?: boolean;
+  uuid?: boolean;
   accessLevel?: boolean;
   feePercentage?: boolean;
   status?: boolean;

@@ -8,6 +8,9 @@ export class State {
   id?: number;
 
   @Field(() => String)
+  uuid?: string;
+
+  @Field(() => String)
   name?: string;
 
   @Field(() => [City])

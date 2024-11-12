@@ -11,6 +11,9 @@ export class StateWhereInput {
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter;
 
+  @Field(() => String, { nullable: true })
+  uuid?: string;
+
   @Field(() => StringFilter, { nullable: true })
   name?: StringFilter;
 

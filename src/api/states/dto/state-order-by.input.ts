@@ -7,6 +7,9 @@ export class StateOrderByInput {
   id?: OrderByArg;
 
   @Field(() => OrderByArg, { nullable: true })
+  uuid?: OrderByArg;
+
+  @Field(() => OrderByArg, { nullable: true })
   name?: OrderByArg;
 
   @Field(() => OrderByArg, { nullable: true })

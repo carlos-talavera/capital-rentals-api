@@ -3,6 +3,7 @@ import { CountrySelect } from 'src/api/countries/models';
 
 interface StatePrismaSelect {
   id?: boolean;
+  uuid?: boolean;
   name?: boolean;
   cities?: CitySelect;
   country?: CountrySelect;

@@ -1,5 +1,6 @@
 interface ProfessionPrismaSelect {
   id?: boolean;
+  uuid?: boolean;
   name?: boolean;
   createdAt?: boolean;
   updatedAt?: boolean;

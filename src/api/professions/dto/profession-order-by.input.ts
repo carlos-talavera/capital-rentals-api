@@ -10,6 +10,10 @@ export class ProfessionOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  uuid?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   name?: OrderByArg;
 
   @IsOptional()

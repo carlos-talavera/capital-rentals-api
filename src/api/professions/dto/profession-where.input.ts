@@ -14,6 +14,10 @@ export class ProfessionWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
+  uuid?: StringFilter;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
   name?: StringFilter;
 
   @IsOptional()

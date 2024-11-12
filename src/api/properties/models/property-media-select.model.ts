@@ -1,5 +1,6 @@
 interface PropertyMediaPrismaSelect {
   id?: boolean;
+  uuid?: boolean;
   url?: boolean;
   createdAt?: boolean;
   updatedAt?: boolean;

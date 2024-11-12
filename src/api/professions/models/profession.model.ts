@@ -6,6 +6,9 @@ export class Profession {
   id?: number;
 
   @Field(() => String)
+  uuid?: string;
+
+  @Field(() => String)
   name?: string;
 
   @Field(() => GraphQLISODateTime)

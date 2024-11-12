@@ -7,6 +7,9 @@ export class City {
   id?: number;
 
   @Field(() => String)
+  uuid?: string;
+
+  @Field(() => String)
   name?: string;
 
   @Field(() => State)

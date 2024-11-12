@@ -7,6 +7,9 @@ export class Participant {
   @Field(() => Int)
   id?: number;
 
+  @Field(() => String)
+  uuid?: string;
+
   @Field(() => ParticipantAccessLevel)
   accessLevel?: ParticipantAccessLevel;
 
