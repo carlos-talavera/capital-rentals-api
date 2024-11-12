@@ -43,7 +43,8 @@ export class FilterService {
   private buildFilter(filter: FilterObject): any {
     const prismaFilter: any = {};
 
-    if (filter.eq) prismaFilter.equals = filter.eq;
+    // * Check for undefined to accept null values where needed
+    if (filter.eq !== undefined) prismaFilter.equals = filter.eq;
     if (filter.contains) {
       prismaFilter.contains = filter.contains;
       prismaFilter.mode = 'insensitive';
@@ -60,7 +61,7 @@ export class FilterService {
     if (filter.lte) prismaFilter.lte = filter.lte;
     if (filter.lt) prismaFilter.lt = filter.lt;
     if (filter.gt) prismaFilter.gt = filter.gt;
-    if (filter.not) prismaFilter.not = filter.not;
+    if (filter.not !== undefined) prismaFilter.not = filter.not;
 
     return prismaFilter;
   }
