@@ -7,7 +7,7 @@ import {
   Length,
   MaxLength,
 } from 'class-validator';
-import { LeadInterestCreateInput } from 'src/api/lead-interests/dto';
+import { LeadInterestCreateNestedOneWithoutLeadInput } from 'src/api/lead-interests/dto';
 import { ProfessionCreateOneWithoutEntitiesInput } from 'src/api/professions/dto';
 import { UserCreateOneWithoutContactsInput } from 'src/api/users/dto';
 
@@ -43,6 +43,6 @@ export class LeadCreateInput {
   @Field(() => String)
   phone: string;
 
-  @Field(() => LeadInterestCreateInput)
-  interests: LeadInterestCreateInput;
+  @Field(() => LeadInterestCreateNestedOneWithoutLeadInput)
+  interests: LeadInterestCreateNestedOneWithoutLeadInput;
 }
