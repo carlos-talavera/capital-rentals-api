@@ -13,8 +13,8 @@ export class ProfessionWhereInput {
   id?: NumberFilter;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
-  uuid?: StringFilter;
+  @Field(() => String, { nullable: true })
+  uuid?: string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
