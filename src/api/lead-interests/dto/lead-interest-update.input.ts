@@ -1,6 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsDateString, IsOptional, Min } from 'class-validator';
-import { LeadInterestCityUpdateInput } from 'src/api/lead-interest-cities/dto';
 import { PropertyDetailUpdateForLeadInput } from 'src/api/property-details/dto';
 
 @InputType()
@@ -26,9 +25,10 @@ export class LeadInterestUpdateInput {
   moveInDate?: string;
 
   @IsOptional()
-  @Field(() => [LeadInterestCityUpdateInput], { nullable: true })
-  cities?: LeadInterestCityUpdateInput[];
+  @Field(() => [Int], { nullable: true })
+  cities?: number[];
 
-  @Field(() => PropertyDetailUpdateForLeadInput)
-  interestDetails: PropertyDetailUpdateForLeadInput;
+  @IsOptional()
+  @Field(() => PropertyDetailUpdateForLeadInput, { nullable: true })
+  interestDetails?: PropertyDetailUpdateForLeadInput;
 }
