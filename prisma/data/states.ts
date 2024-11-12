@@ -1,4 +1,5 @@
 import { State } from '@prisma/client';
+import { randomUUID } from 'crypto';
 
 // Omit automatically generated fields for type safety
 type StateSeedData = Omit<
@@ -7,13 +8,13 @@ type StateSeedData = Omit<
 >;
 
 const costaRicaStates: StateSeedData[] = [
-  { name: 'San José', countryId: 1 },
-  { name: 'Alajuela', countryId: 1 },
-  { name: 'Cartago', countryId: 1 },
-  { name: 'Heredia', countryId: 1 },
-  { name: 'Guanacaste', countryId: 1 },
-  { name: 'Puntarenas', countryId: 1 },
-  { name: 'Limón', countryId: 1 },
+  { name: 'San José', uuid: randomUUID(), countryId: 1 },
+  { name: 'Alajuela', uuid: randomUUID(), countryId: 1 },
+  { name: 'Cartago', uuid: randomUUID(), countryId: 1 },
+  { name: 'Heredia', uuid: randomUUID(), countryId: 1 },
+  { name: 'Guanacaste', uuid: randomUUID(), countryId: 1 },
+  { name: 'Puntarenas', uuid: randomUUID(), countryId: 1 },
+  { name: 'Limón', uuid: randomUUID(), countryId: 1 },
 ];
 
 export const states: StateSeedData[] = [...costaRicaStates];
