@@ -48,6 +48,7 @@ model Entity {
 
 model Profession {
   id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
   name String @unique @db.VarChar(50)
   entities Entity[]
   createdAt DateTime @default(now()) @map("created_at")
@@ -117,6 +118,7 @@ model Property {
 
 model PropertyMedia {
   id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
   propertyId Int @map("property_id")
   url String @db.VarChar(255)
   property Property @relation(fields: [propertyId], references: [id])
@@ -171,6 +173,7 @@ enum PropertyType {
 
 model City {
   id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
   stateId Int @map("state_id")
   name String @unique @db.VarChar(50)
   state State @relation(fields: [stateId], references: [id])
@@ -185,6 +188,7 @@ model City {
 
 model State {
   id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
   countryId Int @map("country_id")
   name String @unique @db.VarChar(50)
   country Country @relation(fields: [countryId], references: [id])
@@ -198,6 +202,7 @@ model State {
 
 model Country {
   id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
   name String @unique @db.VarChar(50)
   states State[]
   createdAt DateTime @default(now()) @map("created_at")
@@ -240,6 +245,7 @@ enum TransactionStatus {
 
 model Offer {
   id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
   entityId Int @map("entity_id")
   transactionId Int @map("transaction_id")
   amount Int @db.Integer
@@ -267,6 +273,7 @@ enum OfferStatus {
 
 model Participant {
   id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
   userId Int @map("user_id")
   transactionId Int @map("transaction_id")
   accessLevel ParticipantAccessLevel @map("access_level")
