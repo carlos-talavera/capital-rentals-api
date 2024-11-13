@@ -56,11 +56,6 @@ export class PropertyDetailCreateForLeadInput {
   parkingSpots?: number;
 
   @IsOptional()
-  @Min(100)
-  @Field(() => Int, { nullable: true })
-  price?: number;
-
-  @IsOptional()
   @Min(0)
   @Field(() => Int, { nullable: true })
   age?: number;

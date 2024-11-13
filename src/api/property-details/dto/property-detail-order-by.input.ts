@@ -46,10 +46,6 @@ export class PropertyDetailOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
-  price?: OrderByArg;
-
-  @IsOptional()
-  @Field(() => OrderByArg, { nullable: true })
   age?: OrderByArg;
 
   @IsOptional()

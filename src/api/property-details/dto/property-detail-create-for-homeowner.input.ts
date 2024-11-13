@@ -46,10 +46,6 @@ export class PropertyDetailCreateForHomeownerInput {
   @Field(() => Int)
   parkingSpots: number;
 
-  @Min(100)
-  @Field(() => Int)
-  price: number;
-
   @Min(0)
   @Field(() => Int)
   age: number;

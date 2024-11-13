@@ -52,10 +52,6 @@ export class PropertyDetailWhereInput {
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  price?: NumberFilter;
-
-  @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
   age?: NumberFilter;
 
   @IsOptional()

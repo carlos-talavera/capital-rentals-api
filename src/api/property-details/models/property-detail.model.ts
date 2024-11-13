@@ -34,9 +34,6 @@ export class PropertyDetail {
   parkingSpots?: number;
 
   @Field(() => Int, { nullable: true })
-  price?: number;
-
-  @Field(() => Int, { nullable: true })
   age?: number;
 
   @Field(() => PropertyFurnishing, { nullable: true })

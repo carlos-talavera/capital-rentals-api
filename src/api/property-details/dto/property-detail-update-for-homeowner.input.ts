@@ -52,11 +52,6 @@ export class PropertyDetailUpdateForHomeownerInput {
   parkingSpots?: number;
 
   @IsOptional()
-  @Min(100)
-  @Field(() => Int)
-  price?: number;
-
-  @IsOptional()
   @Min(0)
   @Field(() => Int)
   age?: number;
