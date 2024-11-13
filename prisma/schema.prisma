@@ -140,7 +140,6 @@ model PropertyDetail {
   squareMeters Int? @db.SmallInt @map("square_meters")
   stories Int? @db.SmallInt
   parkingSpots Int? @db.SmallInt @map("parking_spots")
-  price Int? @db.Integer
   age Int? @db.SmallInt
   furnishing PropertyFurnishing?
   petFriendly Boolean? @map("pet_friendly")
