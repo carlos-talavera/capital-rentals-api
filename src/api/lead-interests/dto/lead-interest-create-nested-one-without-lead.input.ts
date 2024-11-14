@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { Currency } from '@prisma/client';
+import { Currency, TransactionType } from '@prisma/client';
 import { IsDateString, IsEnum, IsUUID, Min } from 'class-validator';
 import { PropertyDetailCreateForLeadInput } from 'src/api/property-details/dto';
 
@@ -24,6 +24,10 @@ export class LeadInterestCreateNestedOneWithoutLeadInput {
   @IsDateString()
   @Field(() => String)
   moveInDate: string;
+
+  @IsEnum(TransactionType)
+  @Field(() => TransactionType)
+  deal: TransactionType;
 
   @IsUUID(null, { each: true })
   @Field(() => [String])

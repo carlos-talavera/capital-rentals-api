@@ -9,6 +9,7 @@ interface LeadInterestPrismaSelect {
   budgetCurrency?: boolean;
   householdSize?: boolean;
   moveInDate?: boolean;
+  deal?: boolean;
   cities?: LeadInterestCitySelect;
   interestDetails?: PropertyDetailSelect;
   createdAt?: boolean;

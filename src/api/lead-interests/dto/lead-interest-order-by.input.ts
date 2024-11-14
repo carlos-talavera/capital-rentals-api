@@ -35,6 +35,10 @@ export class LeadInterestOrderByInput {
   moveInDate?: OrderByArg;
 
   @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  deal?: OrderByArg;
+
+  @IsOptional()
   @Field(() => LeadInterestCityOrderByInput, { nullable: true })
   cities?: LeadInterestCityOrderByInput;
 

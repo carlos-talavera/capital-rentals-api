@@ -1,5 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { Currency } from '@prisma/client';
+import { Currency, TransactionType } from '@prisma/client';
 import { IsOptional } from 'class-validator';
 import { LeadInterestCityListRelationFilter } from 'src/api/lead-interest-cities/dto';
 import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
@@ -34,6 +34,10 @@ export class LeadInterestWhereInput {
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
   moveInDate?: DateTimeFilter;
+
+  @IsOptional()
+  @Field(() => TransactionType, { nullable: true })
+  deal?: TransactionType;
 
   @IsOptional()
   @Field(() => LeadInterestCityListRelationFilter, { nullable: true })
