@@ -233,6 +233,7 @@ model Transaction {
 
 enum TransactionType {
   RENT
+  RENT_TO_OWN
   SALE
 }
 
