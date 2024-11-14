@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { PrismaService } from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
-import { LeadCreateInput } from './dto';
+import { LeadCreateInput, LeadUpdateInput } from './dto';
 
 @Injectable()
 export class LeadService {
@@ -33,6 +34,21 @@ export class LeadService {
           },
         },
       },
+      select,
+    });
+
+    return response;
+  }
+
+  // TODO: add validation to check if the user is allowed to update the lead
+  async update(
+    data: LeadUpdateInput,
+    where: EntityWhereUniqueInput,
+    { select }: EntitySelect,
+  ): Promise<Entity> {
+    const response = await this.prismaService.entity.update({
+      where,
+      data,
       select,
     });
 
