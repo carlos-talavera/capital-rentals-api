@@ -8,13 +8,9 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ProfessionCreateOneWithoutEntitiesInput } from 'src/api/professions/dto';
-import { UserCreateOneWithoutContactsInput } from 'src/api/users/dto';
 
 @InputType()
 export class EntityCreateInput {
-  @Field(() => UserCreateOneWithoutContactsInput)
-  agent: UserCreateOneWithoutContactsInput;
-
   @Field(() => ProfessionCreateOneWithoutEntitiesInput)
   profession: ProfessionCreateOneWithoutEntitiesInput;
 
