@@ -1,84 +1,98 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { PropertyFurnishing, PropertyType } from '@prisma/client';
+import { PropertyFurnishing } from '@prisma/client';
 import {
   IsBoolean,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Length,
   Min,
 } from 'class-validator';
 
 @InputType()
-export class PropertyDetailCreateForHomeownerInput {
-  @IsEnum(PropertyType)
-  @Field(() => PropertyType)
-  type: PropertyType;
-
+export class PropertyDetailUpdateForOwnerInput {
+  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @Length(2, 50)
   @Field(() => String)
-  neighborhood: string;
+  neighborhood?: string;
 
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @Length(5, 5)
   @Field(() => String)
-  zipCode: string;
+  zipCode?: string;
 
+  @IsOptional()
   @Min(1)
   @Field(() => Int)
-  bedrooms: number;
+  bedrooms?: number;
 
+  @IsOptional()
   @Min(1)
   @Field(() => Int)
-  bathrooms: number;
+  bathrooms?: number;
 
+  @IsOptional()
   @Min(1)
   @Field(() => Int)
-  squareMeters: number;
+  squareMeters?: number;
 
+  @IsOptional()
   @Min(1)
   @Field(() => Int)
-  stories: number;
+  stories?: number;
 
+  @IsOptional()
   @Min(0)
   @Field(() => Int)
-  parkingSpots: number;
+  parkingSpots?: number;
 
+  @IsOptional()
   @Min(0)
   @Field(() => Int)
-  age: number;
+  age?: number;
 
+  @IsOptional()
   @IsEnum(PropertyFurnishing)
   @Field(() => PropertyFurnishing)
-  furnishing: PropertyFurnishing;
+  furnishing?: PropertyFurnishing;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean)
-  petFriendly: boolean;
+  petFriendly?: boolean;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean)
-  airConditioning: boolean;
+  airConditioning?: boolean;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean)
-  backyard: boolean;
+  backyard?: boolean;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean)
-  frontYard: boolean;
+  frontYard?: boolean;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean)
-  garage: boolean;
+  garage?: boolean;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean)
-  terrace: boolean;
+  terrace?: boolean;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean)
-  pool: boolean;
+  pool?: boolean;
 }
