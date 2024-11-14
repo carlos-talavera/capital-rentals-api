@@ -33,6 +33,7 @@ model Entity {
   lastName String @db.VarChar(30) @map("last_name")
   email String @unique @db.VarChar(255)
   phone String @unique @db.VarChar(13)
+  type EntityType
   agent User? @relation(fields: [agentId], references: [id])
   profession Profession @relation(fields: [professionId], references: [id])
   offers Offer[]
@@ -44,6 +45,12 @@ model Entity {
 
   @@map("entities")
   @@index([uuid])
+}
+
+enum EntityType {
+  AGENT
+  LEAD
+  OWNER
 }
 
 model Profession {
