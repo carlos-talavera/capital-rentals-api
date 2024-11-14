@@ -27,13 +27,13 @@ model User {
 model Entity {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  agentId Int @map("agent_id")
+  agentId Int? @map("agent_id")
   professionId Int @map("profession_id")
   firstName String @db.VarChar(50) @map("first_name")
   lastName String @db.VarChar(30) @map("last_name")
   email String @unique @db.VarChar(255)
   phone String @unique @db.VarChar(13)
-  agent User @relation(fields: [agentId], references: [id])
+  agent User? @relation(fields: [agentId], references: [id])
   profession Profession @relation(fields: [professionId], references: [id])
   offers Offer[]
   interests EntityInterest[]
