@@ -104,7 +104,7 @@ export const professions: ProfessionSeedData[] = [
   { name: 'Gerontólogo', uuid: randomUUID() },
   { name: 'Cuidador', uuid: randomUUID() },
   { name: 'Empleado Doméstico', uuid: randomUUID() },
-  { name: 'Voluntario', uuid: randomUUID() },
+  { name: 'Agente Inmobiliario', uuid: randomUUID() },
   { name: 'Emprendedor', uuid: randomUUID() },
   { name: 'Freelancer', uuid: randomUUID() },
   { name: 'Otra', uuid: randomUUID() },
