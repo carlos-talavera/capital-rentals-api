@@ -68,6 +68,7 @@ model EntityInterest {
   budgetCurrency Currency @map("budget_currency")
   householdSize Int @db.SmallInt @map("household_size")
   moveInDate DateTime @db.Date @map("move_in_date")
+  deal TransactionType
   entity Entity @relation(fields: [entityId], references: [id])
   interestDetails PropertyDetail @relation(fields: [propertyDetailId], references: [id])
   cities EntityInterestCity[]
