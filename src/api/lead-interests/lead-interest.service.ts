@@ -26,6 +26,7 @@ export class LeadInterestService {
     return this.prismaService.entityInterest.findMany({ ...args, select });
   }
 
+  // TODO: add validation to check if the user is allowed to create the lead interest
   async create(
     data: LeadInterestCreateInput,
     { select }: LeadInterestSelect,
@@ -51,6 +52,7 @@ export class LeadInterestService {
     return response;
   }
 
+  // TODO: add validation to check if the user is allowed to update the lead interest
   async update(
     data: LeadInterestUpdateInput,
     where: LeadInterestWhereUniqueInput,
