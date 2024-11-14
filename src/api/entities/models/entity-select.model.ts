@@ -10,6 +10,7 @@ interface EntityPrismaSelect {
   lastName?: boolean;
   email?: boolean;
   phone?: boolean;
+  type?: boolean;
   agent?: UserSelect;
   profession?: ProfessionSelect;
   interests?: LeadInterestSelect;

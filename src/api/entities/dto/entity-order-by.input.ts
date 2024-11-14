@@ -30,6 +30,10 @@ export class EntityOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  type?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   createdAt?: OrderByArg;
 
   @IsOptional()

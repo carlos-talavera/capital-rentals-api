@@ -1,4 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { EntityType } from '@prisma/client';
 import { LeadInterest } from 'src/api/lead-interests/models';
 import { Profession } from 'src/api/professions/models';
 import { Property } from 'src/api/properties/models';
@@ -23,6 +24,9 @@ export class Entity {
 
   @Field(() => String)
   phone?: string;
+
+  @Field(() => EntityType)
+  type?: EntityType;
 
   @Field(() => User)
   agent?: User;

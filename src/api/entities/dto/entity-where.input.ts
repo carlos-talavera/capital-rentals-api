@@ -1,4 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { EntityType } from '@prisma/client';
 import { IsOptional } from 'class-validator';
 import {
   DateTimeFilter,
@@ -31,6 +32,10 @@ export class EntityWhereInput {
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
   phone?: StringFilter;
+
+  @IsOptional()
+  @Field(() => EntityType, { nullable: true })
+  type?: EntityType;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
