@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 
 @InputType()
-export class PropertyDetailUpdateForOwnerInput {
+export class PropertyDetailUpdateForPropertyOwnerInput {
   @IsOptional()
   @IsString()
   @IsNotEmpty()

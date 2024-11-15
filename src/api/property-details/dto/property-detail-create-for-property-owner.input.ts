@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 
 @InputType()
-export class PropertyDetailCreateForOwnerInput {
+export class PropertyDetailCreateForPropertyOwnerInput {
   @IsEnum(PropertyType)
   @Field(() => PropertyType)
   type: PropertyType;
