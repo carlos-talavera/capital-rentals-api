@@ -109,6 +109,7 @@ model Property {
   propertyDetailId Int @unique @map("property_detail_id")
   address String @db.VarChar(70)
   description String
+  price Int @db.Integer 
   code String @unique @db.VarChar(7)
   user User @relation(fields: [userId], references: [id])
   owner Entity @relation(fields: [ownerId], references: [id])
