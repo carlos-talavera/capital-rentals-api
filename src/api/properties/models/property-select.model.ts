@@ -9,6 +9,7 @@ interface PropertyPrismaSelect {
   uuid?: boolean;
   address?: boolean;
   description?: boolean;
+  price?: boolean;
   code?: boolean;
   user?: UserSelect;
   owner?: EntitySelect;
