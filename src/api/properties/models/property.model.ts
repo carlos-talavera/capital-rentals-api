@@ -2,8 +2,8 @@ import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { City } from 'src/api/cities/models';
 import { Entity } from 'src/api/entities/models';
 import { PropertyDetail } from 'src/api/property-details/models';
+import { PropertyMedia } from 'src/api/property-media/models';
 import { User } from 'src/api/users/models';
-import { PropertyMedia } from './';
 
 @ObjectType()
 export class Property {

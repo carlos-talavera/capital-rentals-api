@@ -1,8 +1,8 @@
 import { CitySelect } from 'src/api/cities/models';
 import { EntitySelect } from 'src/api/entities/models';
 import { PropertyDetailSelect } from 'src/api/property-details/models';
+import { PropertyMediaSelect } from 'src/api/property-media/models';
 import { UserSelect } from 'src/api/users/models';
-import { PropertyMediaSelect } from './';
 
 interface PropertyPrismaSelect {
   id?: boolean;
