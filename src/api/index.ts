@@ -1,3 +1,4 @@
+export * from './agents/agent.module';
 export * from './cities/city.module';
 export * from './countries/country.module';
 export * from './entities/entity.module';

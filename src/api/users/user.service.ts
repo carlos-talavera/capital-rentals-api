@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FilterService, PrismaService } from 'src/shared/modules';
-import { UserArgs, UserCreateInput, UsersArgs } from './dto';
+import { UserArgs, UsersArgs } from './dto';
 import { User, UserSelect } from './models';
 
 @Injectable()
@@ -18,19 +18,5 @@ export class UserService {
     args.where = this.filterService.transformWhere(args.where);
 
     return this.prismaService.user.findMany({ ...args, select });
-  }
-
-  async create(
-    { email, ...data }: UserCreateInput,
-    { select }: UserSelect,
-  ): Promise<User> {
-    const response = await this.prismaService.user.upsert({
-      select,
-      where: { email },
-      update: { email, ...data },
-      create: { email, ...data },
-    });
-
-    return response;
   }
 }

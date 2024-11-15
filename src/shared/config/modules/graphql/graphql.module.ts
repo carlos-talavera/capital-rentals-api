@@ -5,6 +5,7 @@ import { ConfigService, FilterModule, PrismaModule } from 'src/shared/modules';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import {
+  AgentModule,
   CityModule,
   CountryModule,
   EntityModule,
@@ -23,6 +24,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
     FilterModule,
     UserModule,
     EntityModule,
+    AgentModule,
     ProfessionModule,
     CountryModule,
     StateModule,
