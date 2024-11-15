@@ -1,5 +1,6 @@
 import { Profession } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 
 // Omit automatically generated fields for type safety
 type ProfessionSeedData = Omit<
@@ -104,7 +105,7 @@ export const professions: ProfessionSeedData[] = [
   { name: 'Gerontólogo', uuid: randomUUID() },
   { name: 'Cuidador', uuid: randomUUID() },
   { name: 'Empleado Doméstico', uuid: randomUUID() },
-  { name: 'Agente Inmobiliario', uuid: randomUUID() },
+  { name: REALTOR_PROFESSION_NAME, uuid: randomUUID() },
   { name: 'Emprendedor', uuid: randomUUID() },
   { name: 'Freelancer', uuid: randomUUID() },
   { name: 'Otra', uuid: randomUUID() },
