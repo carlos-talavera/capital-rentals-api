@@ -10,40 +10,43 @@ export class AgentService {
   constructor(private prismaService: PrismaService) {}
 
   async create(data: AgentCreateInput, { select }: UserSelect): Promise<User> {
-    const { entity, ...userData } = data;
+    return this.prismaService.$transaction(async (prisma) => {
+      const { entity, ...userData } = data;
 
-    const userExists = await this.prismaService.user.findFirst({
-      where: { email: userData.email },
-    });
-
-    if (userExists) {
-      throw new ConflictException('User already exists');
-    }
-
-    const { uuid: realtorProfessionUuid } =
-      await this.prismaService.profession.findFirst({
-        where: { name: { equals: REALTOR_PROFESSION_NAME } },
-        select: { uuid: true },
+      const userExists = await prisma.user.findFirst({
+        where: { email: userData.email },
       });
 
-    const response = await this.prismaService.user.create({
-      data: {
-        ...userData,
-        contacts: {
-          create: {
-            ...entity,
-            type: EntityType.AGENT,
-            profession: {
-              connect: {
-                uuid: realtorProfessionUuid,
+      if (userExists) {
+        throw new ConflictException('User already exists');
+      }
+
+      const { uuid: realtorProfessionUuid } = await prisma.profession.findFirst(
+        {
+          where: { name: { equals: REALTOR_PROFESSION_NAME } },
+          select: { uuid: true },
+        },
+      );
+
+      const response = await prisma.user.create({
+        data: {
+          ...userData,
+          contacts: {
+            create: {
+              ...entity,
+              type: EntityType.AGENT,
+              profession: {
+                connect: {
+                  uuid: realtorProfessionUuid,
+                },
               },
             },
           },
         },
-      },
-      select,
-    });
+        select,
+      });
 
-    return response;
+      return response;
+    });
   }
 }
