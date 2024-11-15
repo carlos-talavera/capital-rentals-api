@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { EntityType } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { PrismaService } from 'src/shared/modules';
@@ -19,6 +20,7 @@ export class LeadService {
     const response = await this.prismaService.entity.create({
       data: {
         ...leadData,
+        type: EntityType.LEAD,
         interests: {
           create: {
             ...interestData,
