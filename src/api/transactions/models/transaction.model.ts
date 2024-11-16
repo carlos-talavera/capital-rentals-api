@@ -1,5 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { PropertyType, TransactionStatus } from '@prisma/client';
+import { TransactionStatus, TransactionType } from '@prisma/client';
 import { Offer } from 'src/api/offers/models';
 import { Participant } from 'src/api/participants/models';
 import { Property } from 'src/api/properties/models';
@@ -12,8 +12,8 @@ export class Transaction {
   @Field(() => String)
   uuid?: string;
 
-  @Field(() => PropertyType)
-  type?: PropertyType;
+  @Field(() => TransactionType)
+  type?: TransactionType;
 
   @Field(() => TransactionStatus)
   status?: TransactionStatus;
