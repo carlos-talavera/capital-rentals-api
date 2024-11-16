@@ -3,7 +3,6 @@ import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { CityCreateNestedOneWithoutPropertyInput } from 'src/api/cities/dto';
 import { PropertyDetailCreateForPropertyOwnerInput } from 'src/api/property-details/dto';
-import { UserCreateNestedOneWithoutPropertiesInput } from 'src/api/users/dto';
 
 @InputType()
 export class PropertyCreateNestedManyWithoutOwnerInput {
@@ -17,9 +16,6 @@ export class PropertyCreateNestedManyWithoutOwnerInput {
   @IsNotEmpty()
   @Field(() => String)
   description: string;
-
-  @Field(() => UserCreateNestedOneWithoutPropertiesInput)
-  user: UserCreateNestedOneWithoutPropertiesInput;
 
   @Field(() => [GraphQLUpload])
   media: GraphQLUpload[];
