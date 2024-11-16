@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
@@ -63,6 +67,10 @@ export class AgentService {
         where,
         select: { id: true },
       });
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
 
       const userEntity = await prisma.entity.findFirst({
         where: {
