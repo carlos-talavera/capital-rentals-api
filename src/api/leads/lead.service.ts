@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
@@ -48,12 +48,25 @@ export class LeadService {
     where: EntityWhereUniqueInput,
     { select }: EntitySelect,
   ): Promise<Entity> {
-    const response = await this.prismaService.entity.update({
-      where,
-      data,
-      select,
-    });
+    return this.prismaService.$transaction(async (prisma) => {
+      const lead = await prisma.entity.findUnique({
+        where,
+        select: { type: true },
+      });
 
-    return response;
+      if (lead.type !== EntityType.LEAD) {
+        throw new ForbiddenException(
+          'The specified entity is not a lead. Please verify the entity type and try again.',
+        );
+      }
+
+      const response = await prisma.entity.update({
+        where,
+        data,
+        select,
+      });
+
+      return response;
+    });
   }
 }
