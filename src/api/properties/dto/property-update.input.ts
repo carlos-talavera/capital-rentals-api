@@ -1,12 +1,5 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
-import {
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { Field, InputType } from '@nestjs/graphql';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { PropertyDetailUpdateForPropertyOwnerInput } from 'src/api/property-details/dto';
 
@@ -24,12 +17,6 @@ export class PropertyUpdateInput {
   @IsNotEmpty()
   @Field(() => String, { nullable: true })
   description?: string;
-
-  @IsOptional()
-  @IsNumber()
-  @Min(100)
-  @Field(() => Int, { nullable: true })
-  price?: number;
 
   @IsOptional()
   @Field(() => [GraphQLUpload], { nullable: true })

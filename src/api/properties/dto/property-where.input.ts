@@ -30,10 +30,6 @@ export class PropertyWhereInput {
   description?: StringFilter;
 
   @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  price?: NumberFilter;
-
-  @IsOptional()
   @Field(() => StringFilter, { nullable: true })
   code?: StringFilter;
 

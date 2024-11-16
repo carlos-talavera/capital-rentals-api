@@ -27,10 +27,6 @@ export class PropertyOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
-  price?: OrderByArg;
-
-  @IsOptional()
-  @Field(() => OrderByArg, { nullable: true })
   code?: OrderByArg;
 
   @IsOptional()

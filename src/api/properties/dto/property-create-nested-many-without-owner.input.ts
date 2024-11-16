@@ -1,11 +1,5 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
-import {
-  IsNotEmpty,
-  IsNumber,
-  IsString,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { Field, InputType } from '@nestjs/graphql';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { CityCreateNestedOneWithoutPropertyInput } from 'src/api/cities/dto';
 import { PropertyDetailCreateForPropertyOwnerInput } from 'src/api/property-details/dto';
@@ -23,11 +17,6 @@ export class PropertyCreateNestedManyWithoutOwnerInput {
   @IsNotEmpty()
   @Field(() => String)
   description: string;
-
-  @IsNumber()
-  @Min(100)
-  @Field(() => Int)
-  price: number;
 
   @Field(() => UserCreateNestedOneWithoutPropertiesInput)
   user: UserCreateNestedOneWithoutPropertiesInput;

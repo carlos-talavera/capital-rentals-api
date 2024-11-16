@@ -20,9 +20,6 @@ export class Property {
   @Field(() => String)
   description?: string;
 
-  @Field(() => Int)
-  price?: number;
-
   @Field(() => String)
   code?: string;
 
