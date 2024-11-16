@@ -9,7 +9,6 @@ interface PropertyDetailPrismaSelect {
   squareMeters?: boolean;
   stories?: boolean;
   parkingSpots?: boolean;
-  price?: boolean;
   age?: boolean;
   furnishing?: boolean;
   petFriendly?: boolean;
