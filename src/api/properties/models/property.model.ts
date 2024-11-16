@@ -3,6 +3,7 @@ import { City } from 'src/api/cities/models';
 import { Entity } from 'src/api/entities/models';
 import { PropertyDetail } from 'src/api/property-details/models';
 import { PropertyMedia } from 'src/api/property-media/models';
+import { Transaction } from 'src/api/transactions/models';
 import { User } from 'src/api/users/models';
 
 @ObjectType()
@@ -39,6 +40,9 @@ export class Property {
 
   @Field(() => PropertyDetail)
   details?: PropertyDetail;
+
+  @Field(() => [Transaction])
+  transactions?: Transaction[];
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;

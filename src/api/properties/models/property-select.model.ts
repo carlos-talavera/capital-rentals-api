@@ -2,6 +2,7 @@ import { CitySelect } from 'src/api/cities/models';
 import { EntitySelect } from 'src/api/entities/models';
 import { PropertyDetailSelect } from 'src/api/property-details/models';
 import { PropertyMediaSelect } from 'src/api/property-media/models';
+import { TransactionSelect } from 'src/api/transactions/models';
 import { UserSelect } from 'src/api/users/models';
 
 interface PropertyPrismaSelect {
@@ -16,6 +17,7 @@ interface PropertyPrismaSelect {
   media?: PropertyMediaSelect;
   city?: CitySelect;
   details?: PropertyDetailSelect;
+  transactions?: TransactionSelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;
