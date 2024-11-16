@@ -5,5 +5,6 @@ export * from './entities/entity.module';
 export * from './lead-interests/lead-interest.module';
 export * from './leads/lead.module';
 export * from './professions/profession.module';
+export * from './properties/property.module';
 export * from './states/state.module';
 export * from './users/user.module';
