@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, GraphqlModule } from './shared/modules';
+import { ConfigModule, FileModule, GraphqlModule } from './shared/modules';
 
 @Module({
-  imports: [ConfigModule, GraphqlModule],
+  imports: [ConfigModule, GraphqlModule, FileModule],
 })
 export class AppModule {}

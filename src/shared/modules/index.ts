@@ -8,3 +8,6 @@ export * from './filters/filter.module';
 export * from './filters/filter.service';
 
 export * from 'src/shared/config/modules/graphql/graphql.module';
+
+export * from './files/file.module';
+export * from './files/file.service';
