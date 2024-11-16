@@ -110,7 +110,7 @@ model Property {
   address String @db.VarChar(70)
   description String
   price Int @db.Integer 
-  code String @unique @db.VarChar(7)
+  code String? @unique @db.VarChar(7)
   user User @relation(fields: [userId], references: [id])
   owner Entity @relation(fields: [ownerId], references: [id])
   media PropertyMedia[]
