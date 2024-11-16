@@ -1,4 +1,5 @@
 export * from './properties.args';
+export * from './property-create-nested-many-without-owner.input';
 export * from './property-create.input';
 export * from './property-order-by.input';
 export * from './property-update.input';
