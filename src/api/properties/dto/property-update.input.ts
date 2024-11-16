@@ -8,7 +8,7 @@ import {
   Min,
 } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
-import { PropertyDetailCreateForPropertyOwnerInput } from 'src/api/property-details/dto';
+import { PropertyDetailUpdateForPropertyOwnerInput } from 'src/api/property-details/dto';
 
 @InputType()
 export class PropertyUpdateInput {
@@ -36,6 +36,6 @@ export class PropertyUpdateInput {
   media?: GraphQLUpload[];
 
   @IsOptional()
-  @Field(() => PropertyDetailCreateForPropertyOwnerInput, { nullable: true })
-  details?: PropertyDetailCreateForPropertyOwnerInput;
+  @Field(() => PropertyDetailUpdateForPropertyOwnerInput, { nullable: true })
+  details?: PropertyDetailUpdateForPropertyOwnerInput;
 }
