@@ -5,7 +5,7 @@ import { CityCreateNestedOneWithoutPropertyInput } from 'src/api/cities/dto';
 import { PropertyDetailCreateForPropertyOwnerInput } from 'src/api/property-details/dto';
 
 @InputType()
-export class PropertyCreateNestedManyWithoutOwnerInput {
+export class PropertyCreateWithoutOwnerInput {
   @IsString()
   @IsNotEmpty()
   @MaxLength(70)
