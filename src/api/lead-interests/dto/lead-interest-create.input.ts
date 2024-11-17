@@ -1,9 +1,9 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { EntityCreateNestedOneWithoutInterestsInput } from 'src/api/entities/dto';
-import { LeadInterestCreateNestedManyWithoutLeadInput } from './lead-interest-create-nested-many-without-lead.input';
+import { LeadInterestCreateWithoutLeadInput } from './';
 
 @InputType()
-export class LeadInterestCreateInput extends LeadInterestCreateNestedManyWithoutLeadInput {
+export class LeadInterestCreateInput extends LeadInterestCreateWithoutLeadInput {
   @Field(() => EntityCreateNestedOneWithoutInterestsInput)
   entity: EntityCreateNestedOneWithoutInterestsInput;
 }

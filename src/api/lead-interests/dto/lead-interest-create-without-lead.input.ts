@@ -4,7 +4,7 @@ import { IsDateString, IsEnum, IsUUID, Min } from 'class-validator';
 import { PropertyDetailCreateForLeadInput } from 'src/api/property-details/dto';
 
 @InputType()
-export class LeadInterestCreateNestedManyWithoutLeadInput {
+export class LeadInterestCreateWithoutLeadInput {
   @Min(100)
   @Field(() => Int)
   minBudget: number;
