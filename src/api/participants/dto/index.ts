@@ -1,3 +1,4 @@
 export * from './participant-create.input';
+export * from './participant-list-relation-filter.input';
 export * from './participant-order-by.input';
 export * from './participant-where.input';
