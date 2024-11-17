@@ -1,11 +1,11 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { Currency } from '@prisma/client';
-import { IsEnum, IsNumber, Min } from 'class-validator';
+import { IsEnum, IsInt, Min } from 'class-validator';
 import { EntityCreateNestedOneWithoutOffersInput } from 'src/api/entities/dto';
 
 @InputType()
 export class OfferCreateInput {
-  @IsNumber()
+  @IsInt()
   @Min(100)
   @Field(() => Int)
   amount: number;
