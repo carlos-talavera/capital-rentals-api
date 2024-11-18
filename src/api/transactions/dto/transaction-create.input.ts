@@ -39,5 +39,5 @@ export class TransactionCreateInput {
   property: PropertyCreateNestedOneWithoutTransactionsInput;
 
   @Field(() => OfferCreateWithoutTransactionInput)
-  offers: OfferCreateWithoutTransactionInput;
+  offer: OfferCreateWithoutTransactionInput;
 }
