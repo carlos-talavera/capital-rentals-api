@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { TransactionStatus, TransactionType } from '@prisma/client';
+import { TransactionType } from '@prisma/client';
 import {
   IsBoolean,
   IsDateString,
@@ -16,10 +16,6 @@ export class TransactionCreateInput {
   @IsEnum(TransactionType)
   @Field(() => TransactionType)
   type: TransactionType;
-
-  @IsEnum(TransactionStatus)
-  @Field(() => TransactionStatus)
-  status: TransactionStatus;
 
   @IsDateString()
   @Field(() => String)
