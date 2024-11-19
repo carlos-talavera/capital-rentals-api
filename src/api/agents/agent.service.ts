@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  GoneException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -65,11 +66,15 @@ export class AgentService {
 
       const user = await prisma.user.findUnique({
         where,
-        select: { id: true },
+        select: { id: true, deletedAt: true },
       });
 
       if (!user) {
         throw new NotFoundException('User not found');
+      }
+
+      if (user.deletedAt) {
+        throw new GoneException('User has been deleted and cannot be updated');
       }
 
       const userEntity = await prisma.entity.findFirst({

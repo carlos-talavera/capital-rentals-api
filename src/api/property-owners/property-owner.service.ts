@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, GoneException, Injectable } from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
@@ -16,39 +16,59 @@ export class PropertyOwnerService {
     data: PropertyOwnerCreateInput,
     { select }: EntitySelect,
   ): Promise<Entity> {
-    const { property, ...ownerData } = data;
+    return this.prismaService.$transaction(async (prisma) => {
+      // TODO: change this to entity if the relationship changes to be between entity and entity
+      const agent = await prisma.user.findUnique({
+        where: {
+          uuid: data.agent.connect.uuid,
+        },
+        select: {
+          deletedAt: true,
+        },
+      });
 
-    const uploadedMediaUrls = await this.fileService.uploadMany(property.media);
+      if (agent.deletedAt) {
+        throw new GoneException(
+          'The agent has been deleted and a new property owner cannot be created.',
+        );
+      }
 
-    const response = await this.prismaService.entity.create({
-      data: {
-        ...ownerData,
-        type: EntityType.OWNER,
-        properties: {
-          create: {
-            ...property,
-            user: {
-              connect: {
-                uuid: ownerData.agent.connect.uuid,
+      const { property, ...ownerData } = data;
+
+      const uploadedMediaUrls = await this.fileService.uploadMany(
+        property.media,
+      );
+
+      const response = await prisma.entity.create({
+        data: {
+          ...ownerData,
+          type: EntityType.OWNER,
+          properties: {
+            create: {
+              ...property,
+              user: {
+                connect: {
+                  uuid: ownerData.agent.connect.uuid,
+                },
               },
-            },
-            media: {
-              create: uploadedMediaUrls.map((url) => ({
-                url,
-              })),
-            },
-            details: {
-              create: {
-                ...property.details,
+              media: {
+                create: uploadedMediaUrls.map((url) => ({
+                  url,
+                })),
+              },
+              details: {
+                create: {
+                  ...property.details,
+                },
               },
             },
           },
         },
-      },
-      select,
-    });
+        select,
+      });
 
-    return response;
+      return response;
+    });
   }
 
   // TODO: add validation to check if the user is allowed to update the property owner
@@ -60,8 +80,14 @@ export class PropertyOwnerService {
     return this.prismaService.$transaction(async (prisma) => {
       const owner = await prisma.entity.findUnique({
         where,
-        select: { type: true },
+        select: { type: true, deletedAt: true },
       });
+
+      if (owner.deletedAt) {
+        throw new GoneException(
+          'The property owner has been deleted and cannot be updated.',
+        );
+      }
 
       if (owner.type !== EntityType.OWNER) {
         throw new ForbiddenException(

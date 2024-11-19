@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { GoneException, Injectable } from '@nestjs/common';
 import { FilterService, PrismaService } from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
 import { EntityWhereUniqueInput } from '../entities/dto';
@@ -31,25 +31,42 @@ export class LeadInterestService {
     data: LeadInterestCreateInput,
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
-    const { interestDetails, cities, moveInDate, ...interestData } = data;
+    return this.prismaService.$transaction(async (prisma) => {
+      const lead = await prisma.entity.findUnique({
+        where: {
+          uuid: data.entity.connect.uuid,
+        },
+        select: {
+          deletedAt: true,
+        },
+      });
 
-    const response = await this.prismaService.entityInterest.create({
-      data: {
-        ...interestData,
-        moveInDate: new Date(moveInDate),
-        interestDetails: {
-          create: {
-            ...interestDetails,
+      if (lead.deletedAt) {
+        throw new GoneException(
+          'Lead has been deleted and a new interest cannot be created',
+        );
+      }
+
+      const { interestDetails, cities, moveInDate, ...interestData } = data;
+
+      const response = await prisma.entityInterest.create({
+        data: {
+          ...interestData,
+          moveInDate: new Date(moveInDate),
+          interestDetails: {
+            create: {
+              ...interestDetails,
+            },
+          },
+          cities: {
+            create: formatCitiesForConnection(cities),
           },
         },
-        cities: {
-          create: formatCitiesForConnection(cities),
-        },
-      },
-      select,
-    });
+        select,
+      });
 
-    return response;
+      return response;
+    });
   }
 
   // TODO: add validation to check if the user is allowed to update the lead interest
@@ -58,40 +75,55 @@ export class LeadInterestService {
     where: LeadInterestWhereUniqueInput,
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
-    const { interestDetails, cities, moveInDate, ...interestData } = data;
+    return this.prismaService.$transaction(async (prisma) => {
+      const entityInterest = await prisma.entityInterest.findUnique({
+        where,
+        select: {
+          deletedAt: true,
+        },
+      });
 
-    const currentCities = await this.getCitiesForLeadInterest(where);
+      if (entityInterest.deletedAt) {
+        throw new GoneException(
+          'Lead interest has been deleted and cannot be updated',
+        );
+      }
 
-    const { citiesToAdd, citiesToRemove } = this.computeCityDifferences(
-      currentCities,
-      cities,
-    );
+      const { interestDetails, cities, moveInDate, ...interestData } = data;
 
-    const response = await this.prismaService.entityInterest.update({
-      where,
-      data: {
-        ...interestData,
-        moveInDate: new Date(moveInDate),
-        interestDetails: {
-          update: {
-            data: {
-              ...interestDetails,
+      const currentCities = await this.getCitiesForLeadInterest(where);
+
+      const { citiesToAdd, citiesToRemove } = this.computeCityDifferences(
+        currentCities,
+        cities,
+      );
+
+      const response = await prisma.entityInterest.update({
+        where,
+        data: {
+          ...interestData,
+          moveInDate: new Date(moveInDate),
+          interestDetails: {
+            update: {
+              data: {
+                ...interestDetails,
+              },
             },
           },
-        },
-        cities: {
-          deleteMany: {
-            cityId: {
-              in: citiesToRemove,
+          cities: {
+            deleteMany: {
+              cityId: {
+                in: citiesToRemove,
+              },
             },
+            create: formatCitiesForConnection(citiesToAdd),
           },
-          create: formatCitiesForConnection(citiesToAdd),
         },
-      },
-      select,
+        select,
+      });
+
+      return response;
     });
-
-    return response;
   }
 
   private async getCitiesForLeadInterest(

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, GoneException, Injectable } from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
@@ -14,32 +14,51 @@ export class LeadService {
     data: LeadCreateInput,
     { select }: EntitySelect,
   ): Promise<Entity> {
-    const { interests, ...leadData } = data;
-    const { interestDetails, cities, moveInDate, ...interestData } = interests;
+    return this.prismaService.$transaction(async (prisma) => {
+      // TODO: change this for entity if the relationship changes to be between entity and entity
+      const agent = await prisma.user.findUnique({
+        where: {
+          uuid: data.agent.connect.uuid,
+        },
+        select: {
+          deletedAt: true,
+        },
+      });
 
-    const response = await this.prismaService.entity.create({
-      data: {
-        ...leadData,
-        type: EntityType.LEAD,
-        interests: {
-          create: {
-            ...interestData,
-            moveInDate: new Date(moveInDate),
-            interestDetails: {
-              create: {
-                ...interestDetails,
+      if (agent.deletedAt) {
+        throw new GoneException(
+          'The agent has been deleted and a new lead cannot be created.',
+        );
+      }
+
+      const { interests, ...leadData } = data;
+      const { interestDetails, cities, moveInDate, ...interestData } =
+        interests;
+
+      const response = await prisma.entity.create({
+        data: {
+          ...leadData,
+          type: EntityType.LEAD,
+          interests: {
+            create: {
+              ...interestData,
+              moveInDate: new Date(moveInDate),
+              interestDetails: {
+                create: {
+                  ...interestDetails,
+                },
               },
-            },
-            cities: {
-              create: formatCitiesForConnection(cities),
+              cities: {
+                create: formatCitiesForConnection(cities),
+              },
             },
           },
         },
-      },
-      select,
-    });
+        select,
+      });
 
-    return response;
+      return response;
+    });
   }
 
   // TODO: add validation to check if the user is allowed to update the lead
@@ -51,8 +70,14 @@ export class LeadService {
     return this.prismaService.$transaction(async (prisma) => {
       const lead = await prisma.entity.findUnique({
         where,
-        select: { type: true },
+        select: { type: true, deletedAt: true },
       });
+
+      if (lead.deletedAt) {
+        throw new GoneException(
+          'The lead has been deleted and cannot be updated.',
+        );
+      }
 
       if (lead.type !== EntityType.LEAD) {
         throw new ForbiddenException(
