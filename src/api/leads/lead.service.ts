@@ -1,4 +1,9 @@
-import { ForbiddenException, GoneException, Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  GoneException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
@@ -72,6 +77,10 @@ export class LeadService {
         where,
         select: { type: true, deletedAt: true },
       });
+
+      if (!lead) {
+        throw new NotFoundException('Lead not found');
+      }
 
       if (lead.deletedAt) {
         throw new GoneException(

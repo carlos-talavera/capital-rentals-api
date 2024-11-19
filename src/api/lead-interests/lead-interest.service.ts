@@ -1,4 +1,4 @@
-import { GoneException, Injectable } from '@nestjs/common';
+import { GoneException, Injectable, NotFoundException } from '@nestjs/common';
 import { FilterService, PrismaService } from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
 import { EntityWhereUniqueInput } from '../entities/dto';
@@ -82,6 +82,10 @@ export class LeadInterestService {
           deletedAt: true,
         },
       });
+
+      if (!entityInterest) {
+        throw new NotFoundException('Lead interest not found');
+      }
 
       if (entityInterest.deletedAt) {
         throw new GoneException(

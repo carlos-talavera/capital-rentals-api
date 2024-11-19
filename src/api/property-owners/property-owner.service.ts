@@ -1,4 +1,9 @@
-import { ForbiddenException, GoneException, Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  GoneException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
@@ -82,6 +87,10 @@ export class PropertyOwnerService {
         where,
         select: { type: true, deletedAt: true },
       });
+
+      if (!owner) {
+        throw new NotFoundException('Property owner not found');
+      }
 
       if (owner.deletedAt) {
         throw new GoneException(
