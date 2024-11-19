@@ -176,9 +176,9 @@ export class PropertyService {
     property: Property,
     mediaToRemove: string[],
   ) {
-    const mediaUUIDs = property.media.map((m) => m.uuid);
+    const mediaUuids = property.media.map((m) => m.uuid);
     const missingMedia = mediaToRemove.filter(
-      (mediaUuid) => !mediaUUIDs.includes(mediaUuid),
+      (mediaUuid) => !mediaUuids.includes(mediaUuid),
     );
 
     if (missingMedia.length > 0) {
