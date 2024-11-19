@@ -1,7 +1,13 @@
 import { NotFoundException } from '@nestjs/common';
-import { Args, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
-import { PropertiesArgs, PropertyArgs } from './dto';
+import {
+  PropertiesArgs,
+  PropertyArgs,
+  PropertyCreateInput,
+  PropertyUpdateInput,
+  PropertyWhereUniqueInput,
+} from './dto';
 import { Property, PropertySelect } from './models';
 import { PropertyService } from './property.service';
 
@@ -29,5 +35,22 @@ export class PropertyResolver {
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property[]> {
     return this.propertyService.findAll(args, fields);
+  }
+
+  @Mutation(() => Property)
+  async createProperty(
+    @Args('data') args: PropertyCreateInput,
+    @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
+  ): Promise<Property> {
+    return this.propertyService.create(args, fields);
+  }
+
+  @Mutation(() => Property)
+  async updateProperty(
+    @Args('data') args: PropertyUpdateInput,
+    @Args('where') where: PropertyWhereUniqueInput,
+    @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
+  ): Promise<Property> {
+    return this.propertyService.update(args, where, fields);
   }
 }

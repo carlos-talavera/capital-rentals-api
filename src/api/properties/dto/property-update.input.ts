@@ -1,5 +1,11 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { PropertyDetailUpdateForPropertyOwnerInput } from 'src/api/property-details/dto';
 
@@ -20,7 +26,12 @@ export class PropertyUpdateInput {
 
   @IsOptional()
   @Field(() => [GraphQLUpload], { nullable: true })
-  media?: GraphQLUpload[];
+  mediaToAdd?: GraphQLUpload[];
+
+  @IsOptional()
+  @IsUUID(null, { each: true })
+  @Field(() => [String], { nullable: true })
+  mediaToRemove?: string[];
 
   @IsOptional()
   @Field(() => PropertyDetailUpdateForPropertyOwnerInput, { nullable: true })
