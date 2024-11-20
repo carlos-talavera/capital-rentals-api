@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { EntityType } from '@prisma/client';
+import { EntityType, InviteStatus } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { FileService, PrismaService } from 'src/shared/modules';
@@ -22,8 +22,7 @@ export class PropertyOwnerService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      // TODO: change this to entity if the relationship changes to be between entity and entity
-      const agent = await prisma.user.findUnique({
+      const agent = await prisma.entity.findUnique({
         where: {
           uuid: data.agent.connect.uuid,
         },
@@ -51,9 +50,14 @@ export class PropertyOwnerService {
           properties: {
             create: {
               ...property,
-              user: {
-                connect: {
-                  uuid: ownerData.agent.connect.uuid,
+              accesses: {
+                create: {
+                  status: InviteStatus.ACCEPTED,
+                  agent: {
+                    connect: {
+                      uuid: ownerData.agent.connect.uuid,
+                    },
+                  },
                 },
               },
               media: {
