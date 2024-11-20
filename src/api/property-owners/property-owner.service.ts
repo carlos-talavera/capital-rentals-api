@@ -37,6 +37,16 @@ export class PropertyOwnerService {
         data: {
           ...ownerData,
           type: EntityType.OWNER,
+          connections: {
+            create: {
+              status: InviteStatus.ACCEPTED,
+              entityOf: {
+                connect: {
+                  uuid: ownerData.agent.connect.uuid,
+                },
+              },
+            },
+          },
           properties: {
             create: {
               ...property,
