@@ -1,13 +1,15 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { EntityCreateInput } from 'src/api/entities/dto';
+import {
+  EntityCreateInput,
+  EntityCreateNestedOneWithoutConnectionOfInput,
+} from 'src/api/entities/dto';
 import { LeadInterestCreateWithoutLeadInput } from 'src/api/lead-interests/dto';
 import { ProfessionCreateOneWithoutEntitiesInput } from 'src/api/professions/dto';
-import { UserCreateNestedOneWithoutContactsInput } from 'src/api/users/dto';
 
 @InputType()
 export class LeadCreateInput extends EntityCreateInput {
-  @Field(() => UserCreateNestedOneWithoutContactsInput)
-  agent: UserCreateNestedOneWithoutContactsInput;
+  @Field(() => EntityCreateNestedOneWithoutConnectionOfInput)
+  agent: EntityCreateNestedOneWithoutConnectionOfInput;
 
   @Field(() => ProfessionCreateOneWithoutEntitiesInput)
   profession: ProfessionCreateOneWithoutEntitiesInput;
