@@ -1,4 +1,4 @@
-import { UserSelect } from 'src/api/users/models';
+import { EntitySelect } from 'src/api/entities/models';
 
 interface ParticipantPrismaSelect {
   id?: boolean;
@@ -6,7 +6,7 @@ interface ParticipantPrismaSelect {
   accessLevel?: boolean;
   feePercentage?: boolean;
   status?: boolean;
-  user?: UserSelect;
+  entity?: EntitySelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;

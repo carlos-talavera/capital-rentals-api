@@ -1,6 +1,6 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
-import { User } from 'src/api/users/models';
+import { Entity } from 'src/api/entities/models';
 
 @ObjectType()
 export class Participant {
@@ -19,8 +19,8 @@ export class Participant {
   @Field(() => ParticipantStatus)
   status?: ParticipantStatus;
 
-  @Field(() => User)
-  user?: User;
+  @Field(() => Entity)
+  entity?: Entity;
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;
