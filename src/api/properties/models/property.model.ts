@@ -1,10 +1,10 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { City } from 'src/api/cities/models';
 import { Entity } from 'src/api/entities/models';
+import { PropertyAccess } from 'src/api/property-accesses/models';
 import { PropertyDetail } from 'src/api/property-details/models';
 import { PropertyMedia } from 'src/api/property-media/models';
 import { Transaction } from 'src/api/transactions/models';
-import { User } from 'src/api/users/models';
 
 @ObjectType()
 export class Property {
@@ -23,9 +23,6 @@ export class Property {
   @Field(() => String)
   code?: string;
 
-  @Field(() => User)
-  user?: User;
-
   @Field(() => Entity)
   owner?: Entity;
 
@@ -40,6 +37,9 @@ export class Property {
 
   @Field(() => [Transaction])
   transactions?: Transaction[];
+
+  @Field(() => [PropertyAccess])
+  accesses?: PropertyAccess[];
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;
