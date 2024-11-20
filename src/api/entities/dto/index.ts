@@ -1,4 +1,5 @@
 export * from './entities.args';
+export * from './entity-create-nested-one-without-accesses.input';
 export * from './entity-create-nested-one-without-interests.input';
 export * from './entity-create-nested-one-without-offers.input';
 export * from './entity-create-nested-one-without-participants.input';
