@@ -2,10 +2,12 @@ import { Field, InputType } from '@nestjs/graphql';
 import {
   IsEmail,
   IsLowercase,
+  IsOptional,
   IsString,
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { UserCreateNestedOneWithoutInvitesInput } from './';
 
 @InputType()
 export class UserCreateInput {
@@ -20,4 +22,8 @@ export class UserCreateInput {
   @MaxLength(255)
   @Field(() => String)
   email: string;
+
+  @IsOptional()
+  @Field(() => UserCreateNestedOneWithoutInvitesInput, { nullable: true })
+  invitedBy?: UserCreateNestedOneWithoutInvitesInput;
 }
