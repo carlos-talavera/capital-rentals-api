@@ -1,9 +1,4 @@
-import {
-  ConflictException,
-  GoneException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
@@ -64,18 +59,7 @@ export class AgentService {
     return this.prismaService.$transaction(async (prisma) => {
       const { entity, ...userData } = data;
 
-      const user = await prisma.user.findUnique({
-        where,
-        select: { deletedAt: true },
-      });
-
-      if (!user) {
-        throw new NotFoundException('User not found');
-      }
-
-      if (user.deletedAt) {
-        throw new GoneException('User has been deleted and cannot be updated');
-      }
+      await this.prismaService.checkRecordExistence('user', where.uuid);
 
       const response = await prisma.user.update({
         where,
