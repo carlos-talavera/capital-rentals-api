@@ -1,7 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { ParticipantAccessLevel } from '@prisma/client';
 import { IsEnum, IsInt, Min } from 'class-validator';
-import { UserCreateNestedOneWithoutParticipantsInput } from 'src/api/users/dto';
+import { EntityCreateNestedOneWithoutParticipantsInput } from 'src/api/entities/dto';
 
 @InputType()
 export class ParticipantCreateInput {
@@ -14,6 +14,6 @@ export class ParticipantCreateInput {
   @Field(() => Int)
   feePercentage: number;
 
-  @Field(() => UserCreateNestedOneWithoutParticipantsInput)
-  user: UserCreateNestedOneWithoutParticipantsInput;
+  @Field(() => EntityCreateNestedOneWithoutParticipantsInput)
+  entity: EntityCreateNestedOneWithoutParticipantsInput;
 }

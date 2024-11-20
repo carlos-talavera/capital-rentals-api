@@ -1,7 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
 import { IsOptional } from 'class-validator';
-import { UserWhereInput } from 'src/api/users/dto';
+import { EntityWhereInput } from 'src/api/entities/dto';
 import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 
 @InputType()
@@ -27,8 +27,8 @@ export class ParticipantWhereInput {
   status?: ParticipantStatus;
 
   @IsOptional()
-  @Field(() => UserWhereInput, { nullable: true })
-  user?: UserWhereInput;
+  @Field(() => EntityWhereInput, { nullable: true })
+  entity?: EntityWhereInput;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
