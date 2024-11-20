@@ -22,20 +22,10 @@ export class PropertyOwnerService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      const agent = await prisma.entity.findUnique({
-        where: {
-          uuid: data.agent.connect.uuid,
-        },
-        select: {
-          deletedAt: true,
-        },
-      });
-
-      if (agent.deletedAt) {
-        throw new GoneException(
-          'The agent has been deleted and a new property owner cannot be created.',
-        );
-      }
+      await this.prismaService.checkRecordExistence(
+        'entity',
+        data.agent.connect.uuid,
+      );
 
       const { property, ...ownerData } = data;
 
