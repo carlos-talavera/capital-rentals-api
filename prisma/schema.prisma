@@ -171,6 +171,9 @@ model PropertyAccess {
   status InviteStatus
   property Property @relation(fields: [propertyId], references: [id])
   agent Entity @relation(fields: [agentId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   @@map("property_accesses")
   @@index([uuid])
