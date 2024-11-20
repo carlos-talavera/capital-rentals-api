@@ -9,13 +9,15 @@ datasource db {
 
 model User {
   id Int @id @default(autoincrement())
+  entityId Int @unique @map("entity_id")
+  invitedById Int? @map("invited_by_id") 
   uuid String @unique @db.Uuid @default(uuid())
   username String @unique @db.VarChar(50)
   email String @unique @db.VarChar(255)
   isVerified Boolean @default(false) @map("is_verified")
-  contacts Entity[]
-  properties Property[]
-  participants Participant[]
+  entity Entity @relation(fields: [entityId], references: [id])
+  invitedBy User? @relation("invites", fields: [invitedById], references: [id])
+  invites User[] @relation("invites")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -27,21 +29,24 @@ model User {
 model Entity {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  agentId Int @map("agent_id")
   professionId Int @map("profession_id")
   firstName String @db.VarChar(50) @map("first_name")
   lastName String @db.VarChar(30) @map("last_name")
   email String @unique @db.VarChar(255)
   phone String @unique @db.VarChar(13)
   type EntityType
-  agent User? @relation(fields: [agentId], references: [id])
   profession Profession @relation(fields: [professionId], references: [id])
+  user User?
   offers Offer[]
+  accesses PropertyAccess[]
   interests EntityInterest[]
   properties Property[]
+  participants Participant[]
+  connections EntityConnection[] @relation("connections")
+  connectionOf EntityConnection[] @relation("connection_of")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
+  deletedAt DateTime? @map("deleted_at")  
 
   @@map("entities")
   @@index([uuid])
@@ -51,6 +56,28 @@ enum EntityType {
   AGENT
   LEAD
   OWNER
+}
+
+model EntityConnection {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  entityId Int @map("entity_id")
+  entityOfId Int @map("entity_of_id")
+  status InviteStatus
+  entity Entity @relation("connections", fields: [entityId], references: [id])
+  entityOf Entity @relation("connection_of", fields: [entityOfId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("entity_connections")
+  @@index([uuid])
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
 }
 
 model Profession {
@@ -103,19 +130,18 @@ model EntityInterestCity {
 model Property {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  userId Int @map("user_id")
   ownerId Int @map("owner_id")
   cityId Int @map("city_id")
   propertyDetailId Int @unique @map("property_detail_id")
   address String @db.VarChar(70)
   description String
   code String? @unique @db.VarChar(7)
-  user User @relation(fields: [userId], references: [id])
   owner Entity @relation(fields: [ownerId], references: [id])
   media PropertyMedia[]
   city City @relation(fields: [cityId], references: [id])
   details PropertyDetail @relation(fields: [propertyDetailId], references: [id])
   transactions Transaction[]
+  accesses PropertyAccess[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -135,6 +161,19 @@ model PropertyMedia {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("property_media")
+}
+
+model PropertyAccess {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  propertyId Int @map("property_id")
+  agentId Int @map("entity_id")
+  status InviteStatus
+  property Property @relation(fields: [propertyId], references: [id])
+  agent Entity @relation(fields: [agentId], references: [id])
+
+  @@map("property_accesses")
+  @@index([uuid])
 }
 
 model PropertyDetail {
@@ -286,12 +325,12 @@ enum OfferStatus {
 model Participant {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  userId Int @map("user_id")
+  entityId Int @map("entity_id")
   transactionId Int @map("transaction_id")
   accessLevel ParticipantAccessLevel @map("access_level")
   feePercentage Int @db.SmallInt @map("fee_percentage")
   status ParticipantStatus
-  user User @relation(fields: [userId], references: [id])
+  entity Entity @relation(fields: [entityId], references: [id])
   transaction Transaction @relation(fields: [transactionId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
