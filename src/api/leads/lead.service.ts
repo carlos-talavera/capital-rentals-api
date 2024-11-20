@@ -20,20 +20,10 @@ export class LeadService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      const agent = await prisma.entity.findUnique({
-        where: {
-          uuid: data.agent.connect.uuid,
-        },
-        select: {
-          deletedAt: true,
-        },
-      });
-
-      if (agent.deletedAt) {
-        throw new GoneException(
-          'The agent has been deleted and a new lead cannot be created.',
-        );
-      }
+      await this.prismaService.checkRecordExistence(
+        'entity',
+        data.agent.connect.uuid,
+      );
 
       const { interests, ...leadData } = data;
       const { interestDetails, cities, moveInDate, ...interestData } =
