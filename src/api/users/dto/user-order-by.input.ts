@@ -1,5 +1,6 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
+import { EntityOrderByInput } from 'src/api/entities/dto';
 import { OrderByArg } from 'src/shared/utils';
 
 @InputType()
@@ -23,6 +24,10 @@ export class UserOrderByInput {
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
   isVerified?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => EntityOrderByInput, { nullable: true })
+  entity?: EntityOrderByInput;
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })

@@ -1,5 +1,6 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
+import { EntityWhereInput } from 'src/api/entities/dto';
 import {
   BooleanFilter,
   DateTimeFilter,
@@ -28,6 +29,14 @@ export class UserWhereInput {
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
   isVerified?: BooleanFilter;
+
+  @IsOptional()
+  @Field(() => EntityWhereInput, { nullable: true })
+  entity?: EntityWhereInput;
+
+  @IsOptional()
+  @Field(() => UserWhereInput, { nullable: true })
+  invitedBy?: UserWhereInput;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
