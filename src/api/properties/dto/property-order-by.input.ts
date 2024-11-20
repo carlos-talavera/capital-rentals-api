@@ -4,7 +4,6 @@ import { CityOrderByInput } from 'src/api/cities/dto';
 import { EntityOrderByInput } from 'src/api/entities/dto';
 import { PropertyDetailOrderByInput } from 'src/api/property-details/dto';
 import { PropertyMediaOrderByInput } from 'src/api/property-media/dto';
-import { UserOrderByInput } from 'src/api/users/dto';
 import { OrderByArg } from 'src/shared/utils';
 
 @InputType()
@@ -28,10 +27,6 @@ export class PropertyOrderByInput {
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
   code?: OrderByArg;
-
-  @IsOptional()
-  @Field(() => UserOrderByInput, { nullable: true })
-  user?: UserOrderByInput;
 
   @IsOptional()
   @Field(() => EntityOrderByInput, { nullable: true })

@@ -4,7 +4,6 @@ import { CityWhereInput } from 'src/api/cities/dto';
 import { EntityWhereInput } from 'src/api/entities/dto';
 import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
 import { PropertyMediaListRelationFilter } from 'src/api/property-media/dto/property-media-list-relation-filter.input';
-import { UserWhereInput } from 'src/api/users/dto';
 import {
   DateTimeFilter,
   NumberFilter,
@@ -32,10 +31,6 @@ export class PropertyWhereInput {
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
   code?: StringFilter;
-
-  @IsOptional()
-  @Field(() => UserWhereInput, { nullable: true })
-  user?: UserWhereInput;
 
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })
