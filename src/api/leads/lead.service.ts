@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { EntityType } from '@prisma/client';
+import { EntityType, InviteStatus } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { PrismaService } from 'src/shared/modules';
@@ -20,8 +20,7 @@ export class LeadService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      // TODO: change this for entity if the relationship changes to be between entity and entity
-      const agent = await prisma.user.findUnique({
+      const agent = await prisma.entity.findUnique({
         where: {
           uuid: data.agent.connect.uuid,
         },
@@ -44,6 +43,16 @@ export class LeadService {
         data: {
           ...leadData,
           type: EntityType.LEAD,
+          connections: {
+            create: {
+              status: InviteStatus.ACCEPTED,
+              entityOf: {
+                connect: {
+                  uuid: leadData.agent.connect.uuid,
+                },
+              },
+            },
+          },
           interests: {
             create: {
               ...interestData,
