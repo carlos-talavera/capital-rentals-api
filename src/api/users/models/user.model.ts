@@ -1,6 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { Entity } from 'src/api/entities/models';
-import { Property } from 'src/api/properties/models';
 
 @ObjectType()
 export class User {
@@ -19,11 +18,14 @@ export class User {
   @Field(() => Boolean)
   isVerified?: boolean;
 
-  @Field(() => [Entity])
-  contacts?: Entity[];
+  @Field(() => Entity)
+  entity?: Entity;
 
-  @Field(() => [Property])
-  properties?: Property[];
+  @Field(() => User, { nullable: true })
+  invitedBy?: User;
+
+  @Field(() => [User])
+  invites?: User[];
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;
