@@ -1,8 +1,10 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
+import { EntityConnection } from 'src/api/entity-connections/models';
 import { LeadInterest } from 'src/api/lead-interests/models';
 import { Profession } from 'src/api/professions/models';
 import { Property } from 'src/api/properties/models';
+import { PropertyAccess } from 'src/api/property-accesses/models';
 import { User } from 'src/api/users/models';
 
 @ObjectType()
@@ -28,17 +30,26 @@ export class Entity {
   @Field(() => EntityType)
   type?: EntityType;
 
-  @Field(() => User)
-  agent?: User;
-
   @Field(() => Profession)
   profession?: Profession;
+
+  @Field(() => User)
+  user?: User;
+
+  @Field(() => [PropertyAccess])
+  accesses?: PropertyAccess[];
 
   @Field(() => [LeadInterest])
   interests?: LeadInterest[];
 
   @Field(() => [Property])
   properties?: Property[];
+
+  @Field(() => [EntityConnection])
+  connections?: EntityConnection[];
+
+  @Field(() => [EntityConnection])
+  connectionOf?: EntityConnection[];
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;
