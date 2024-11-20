@@ -37,7 +37,7 @@ export class AgentService {
       const response = await prisma.user.create({
         data: {
           ...userData,
-          contacts: {
+          entity: {
             create: {
               ...entity,
               type: EntityType.AGENT,
@@ -66,7 +66,7 @@ export class AgentService {
 
       const user = await prisma.user.findUnique({
         where,
-        select: { id: true, deletedAt: true },
+        select: { deletedAt: true },
       });
 
       if (!user) {
@@ -77,23 +77,12 @@ export class AgentService {
         throw new GoneException('User has been deleted and cannot be updated');
       }
 
-      const userEntity = await prisma.entity.findFirst({
-        where: {
-          id: user.id,
-          type: EntityType.AGENT,
-        },
-        select: { uuid: true },
-      });
-
       const response = await prisma.user.update({
         where,
         data: {
           ...userData,
-          contacts: {
+          entity: {
             update: {
-              where: {
-                uuid: userEntity.uuid,
-              },
               data: {
                 ...entity,
               },
