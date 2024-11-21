@@ -1,9 +1,5 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { EntityType, InviteStatus, PrismaClient } from '@prisma/client';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { EntityType, InviteStatus, Prisma, PrismaClient } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { FileService, FilterService, PrismaService } from 'src/shared/modules';
 import { Entity } from '../entities/models';
@@ -86,13 +82,9 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsUpdatable(prisma, where, data.mediaToRemove);
-
-      const { mediaToAdd, mediaToRemove, ...rest } = data;
+      const { mediaToAdd, ...rest } = data;
 
       const uploadedMediaUrls = await this.uploadMediaForUpdate(mediaToAdd);
-
-      await this.softDeleteMedia(mediaToRemove);
 
       const updateData = await this.prepareUpdatePayload(
         rest,
@@ -144,52 +136,6 @@ export class PropertyService {
     return owner;
   }
 
-  private async ensurePropertyIsUpdatable(
-    prisma: Partial<PrismaClient>,
-    where: PropertyWhereUniqueInput,
-    mediaToRemove?: string[],
-  ) {
-    await this.prismaService.checkRecordExistence('property', where.uuid);
-
-    const property = await prisma.property.findUnique({
-      where: {
-        uuid: where.uuid,
-        media: {
-          every: {
-            deletedAt: null,
-          },
-        },
-      },
-      select: {
-        media: {
-          select: {
-            uuid: true,
-          },
-        },
-      },
-    });
-
-    if (mediaToRemove && mediaToRemove.length > 0) {
-      this.validateMediaExistenceForRemoval(property, mediaToRemove);
-    }
-  }
-
-  private validateMediaExistenceForRemoval(
-    property: Property,
-    mediaToRemove: string[],
-  ) {
-    const mediaUuids = property.media.map((m) => m.uuid);
-    const missingMedia = mediaToRemove.filter(
-      (mediaUuid) => !mediaUuids.includes(mediaUuid),
-    );
-
-    if (missingMedia.length > 0) {
-      throw new NotFoundException(
-        'Some media was not found associated to the property',
-      );
-    }
-  }
-
   private async uploadMediaForUpdate(
     mediaToAdd: GraphQLUpload[],
   ): Promise<string[]> {
@@ -199,28 +145,11 @@ export class PropertyService {
     return this.fileService.uploadMany(mediaToAdd);
   }
 
-  private async softDeleteMedia(mediaToRemove: string[]) {
-    if (!mediaToRemove || mediaToRemove.length === 0) {
-      return;
-    }
-
-    await this.prismaService.propertyMedia.updateMany({
-      where: {
-        uuid: {
-          in: mediaToRemove,
-        },
-      },
-      data: {
-        deletedAt: new Date(),
-      },
-    });
-  }
-
   private async prepareUpdatePayload(
     data: PropertyUpdateInput,
     uploadedMediaUrls: string[],
-  ) {
-    const updateData: any = {
+  ): Promise<Prisma.PropertyUpdateInput> {
+    const updateData: Prisma.PropertyUpdateInput = {
       ...data,
       media: {},
       details: {
@@ -236,6 +165,19 @@ export class PropertyService {
       updateData.media.create = uploadedMediaUrls.map((url) => ({
         url,
       }));
+    }
+
+    if (data.mediaToRemove && data.mediaToRemove.length > 0) {
+      updateData.media.updateMany = {
+        where: {
+          uuid: {
+            in: data.mediaToRemove,
+          },
+        },
+        data: {
+          deletedAt: new Date(),
+        },
+      };
     }
 
     return updateData;
