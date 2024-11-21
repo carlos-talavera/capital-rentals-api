@@ -1,9 +1,4 @@
-import {
-  ForbiddenException,
-  GoneException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
@@ -72,20 +67,12 @@ export class LeadService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
+      await this.prismaService.checkRecordExistence('entity', where.uuid);
+
       const lead = await prisma.entity.findUnique({
         where,
-        select: { type: true, deletedAt: true },
+        select: { type: true },
       });
-
-      if (!lead) {
-        throw new NotFoundException('Lead not found');
-      }
-
-      if (lead.deletedAt) {
-        throw new GoneException(
-          'The lead has been deleted and cannot be updated.',
-        );
-      }
 
       if (lead.type !== EntityType.LEAD) {
         throw new ForbiddenException(
