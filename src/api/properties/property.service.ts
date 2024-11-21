@@ -1,7 +1,13 @@
-import { GoneException, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import {
+  ForbiddenException,
+  GoneException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { EntityType, InviteStatus, PrismaClient } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { FileService, FilterService, PrismaService } from 'src/shared/modules';
+import { Entity } from '../entities/models';
 import {
   PropertiesArgs,
   PropertyArgs,
@@ -47,10 +53,14 @@ export class PropertyService {
       const response = await prisma.property.create({
         data: {
           ...data,
-          // TODO: change this to entity if the relationship changes to be between entity and entity
-          user: {
-            connect: {
-              uuid: owner.agent.uuid,
+          accesses: {
+            create: {
+              status: InviteStatus.ACCEPTED,
+              agent: {
+                connect: {
+                  uuid: owner.connections[0].uuid, // TODO: fix this using authenticated user
+                },
+              },
             },
           },
           media: {
@@ -101,14 +111,20 @@ export class PropertyService {
   private async ensurePropertyIsCreatable(
     prisma: Partial<PrismaClient>,
     data: PropertyCreateInput,
-  ) {
+  ): Promise<Entity> {
     const owner = await prisma.entity.findUnique({
       where: {
         uuid: data.owner.connect.uuid,
       },
       select: {
+        type: true,
         deletedAt: true,
-        agent: {
+        connections: {
+          where: {
+            entity: {
+              type: EntityType.AGENT,
+            },
+          },
           select: {
             uuid: true,
           },
@@ -116,10 +132,19 @@ export class PropertyService {
       },
     });
 
+    // TODO: use checkRecordExistence from prisma service
+    if (!owner) {
+      throw new NotFoundException('Owner not found.');
+    }
+
     if (owner.deletedAt) {
       throw new GoneException(
         'The owner has been deleted and a new property cannot be created.',
       );
+    }
+
+    if (owner.type === EntityType.LEAD) {
+      throw new ForbiddenException('Leads cannot have properties.');
     }
 
     return owner;
@@ -146,6 +171,11 @@ export class PropertyService {
     const property = await prisma.property.findUnique({
       where: {
         uuid: where.uuid,
+        media: {
+          every: {
+            deletedAt: null,
+          },
+        },
       },
       select: {
         deletedAt: true,
