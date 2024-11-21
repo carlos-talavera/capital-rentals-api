@@ -39,12 +39,6 @@ export class LeadInterest {
   @Field(() => Entity)
   entity?: Entity;
 
-  @Field(() => LeadInterest, { nullable: true })
-  previousVersion?: LeadInterest;
-
-  @Field(() => [LeadInterest], { nullable: true })
-  nextVersion?: LeadInterest[];
-
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;
 

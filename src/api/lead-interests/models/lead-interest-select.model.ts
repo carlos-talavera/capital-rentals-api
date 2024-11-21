@@ -14,8 +14,6 @@ interface LeadInterestPrismaSelect {
   cities?: LeadInterestCitySelect;
   interestDetails?: PropertyDetailSelect;
   entity?: EntitySelect;
-  previousVersion?: LeadInterestSelect;
-  nextVersion?: LeadInterestSelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;
