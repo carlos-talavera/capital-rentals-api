@@ -27,7 +27,7 @@ export class PropertyOwnerService {
         data.agent.connect.uuid,
       );
 
-      const { property, ...ownerData } = data;
+      const { property, agent, ...ownerData } = data;
 
       const uploadedMediaUrls = await this.fileService.uploadMany(
         property.media,
@@ -42,7 +42,7 @@ export class PropertyOwnerService {
               status: InviteStatus.ACCEPTED,
               entityOf: {
                 connect: {
-                  uuid: ownerData.agent.connect.uuid,
+                  uuid: agent.connect.uuid,
                 },
               },
             },
@@ -55,7 +55,7 @@ export class PropertyOwnerService {
                   status: InviteStatus.ACCEPTED,
                   agent: {
                     connect: {
-                      uuid: ownerData.agent.connect.uuid,
+                      uuid: agent.connect.uuid,
                     },
                   },
                 },
