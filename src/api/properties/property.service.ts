@@ -88,9 +88,11 @@ export class PropertyService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensurePropertyIsUpdatable(prisma, where, data.mediaToRemove);
 
-      const { mediaToAdd, ...rest } = data;
+      const { mediaToAdd, mediaToRemove, ...rest } = data;
 
       const uploadedMediaUrls = await this.uploadMediaForUpdate(mediaToAdd);
+
+      await this.softDeleteMedia(mediaToRemove);
 
       const updateData = await this.prepareUpdatePayload(
         rest,
@@ -197,14 +199,29 @@ export class PropertyService {
     return this.fileService.uploadMany(mediaToAdd);
   }
 
+  private async softDeleteMedia(mediaToRemove: string[]) {
+    if (!mediaToRemove || mediaToRemove.length === 0) {
+      return;
+    }
+
+    await this.prismaService.propertyMedia.updateMany({
+      where: {
+        uuid: {
+          in: mediaToRemove,
+        },
+      },
+      data: {
+        deletedAt: new Date(),
+      },
+    });
+  }
+
   private async prepareUpdatePayload(
     data: PropertyUpdateInput,
     uploadedMediaUrls: string[],
   ) {
-    const { mediaToRemove, ...rest } = data;
-
     const updateData: any = {
-      ...rest,
+      ...data,
       media: {},
       details: {
         update: {
@@ -214,14 +231,6 @@ export class PropertyService {
         },
       },
     };
-
-    if (mediaToRemove && mediaToRemove.length > 0) {
-      updateData.media.deleteMany = {
-        uuid: {
-          in: data.mediaToRemove,
-        },
-      };
-    }
 
     if (uploadedMediaUrls.length > 0) {
       updateData.media.create = uploadedMediaUrls.map((url) => ({
