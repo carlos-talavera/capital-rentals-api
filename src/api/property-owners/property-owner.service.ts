@@ -1,9 +1,4 @@
-import {
-  ForbiddenException,
-  GoneException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
@@ -87,20 +82,12 @@ export class PropertyOwnerService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
+      await this.prismaService.checkRecordExistence('entity', where.uuid);
+
       const owner = await prisma.entity.findUnique({
         where,
-        select: { type: true, deletedAt: true },
+        select: { type: true },
       });
-
-      if (!owner) {
-        throw new NotFoundException('Property owner not found');
-      }
-
-      if (owner.deletedAt) {
-        throw new GoneException(
-          'The property owner has been deleted and cannot be updated.',
-        );
-      }
 
       if (owner.type !== EntityType.OWNER) {
         throw new ForbiddenException(
