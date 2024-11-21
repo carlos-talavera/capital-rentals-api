@@ -97,7 +97,6 @@ model EntityInterest {
   uuid String @unique @db.Uuid @default(uuid())
   entityId Int @map("entity_id")
   propertyDetailId Int @unique @map("property_detail_id")
-  previousVersionId Int? @map("previous_version_id")
   minBudget Int @db.Integer @map("min_budget")
   maxBudget Int @db.Integer @map("max_budget")
   budgetCurrency Currency @map("budget_currency")
@@ -106,8 +105,6 @@ model EntityInterest {
   deal TransactionType
   entity Entity @relation(fields: [entityId], references: [id])
   interestDetails PropertyDetail @relation(fields: [propertyDetailId], references: [id])
-  previousVersion EntityInterest? @relation("version_history", fields: [previousVersionId], references: [id])
-  nextVersion EntityInterest[] @relation("version_history")
   cities EntityInterestCity[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
