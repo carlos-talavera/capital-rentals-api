@@ -20,7 +20,7 @@ export class LeadService {
         data.agent.connect.uuid,
       );
 
-      const { interests, ...leadData } = data;
+      const { interests, agent, ...leadData } = data;
       const { interestDetails, cities, moveInDate, ...interestData } =
         interests;
 
@@ -33,7 +33,7 @@ export class LeadService {
               status: InviteStatus.ACCEPTED,
               entityOf: {
                 connect: {
-                  uuid: leadData.agent.connect.uuid,
+                  uuid: agent.connect.uuid,
                 },
               },
             },
