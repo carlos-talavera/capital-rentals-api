@@ -1,6 +1,5 @@
 import {
   ForbiddenException,
-  GoneException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -112,13 +111,17 @@ export class PropertyService {
     prisma: Partial<PrismaClient>,
     data: PropertyCreateInput,
   ): Promise<Entity> {
+    await this.prismaService.checkRecordExistence(
+      'entity',
+      data.owner.connect.uuid,
+    );
+
     const owner = await prisma.entity.findUnique({
       where: {
         uuid: data.owner.connect.uuid,
       },
       select: {
         type: true,
-        deletedAt: true,
         connections: {
           where: {
             entity: {
@@ -132,17 +135,6 @@ export class PropertyService {
       },
     });
 
-    // TODO: use checkRecordExistence from prisma service
-    if (!owner) {
-      throw new NotFoundException('Owner not found.');
-    }
-
-    if (owner.deletedAt) {
-      throw new GoneException(
-        'The owner has been deleted and a new property cannot be created.',
-      );
-    }
-
     if (owner.type === EntityType.LEAD) {
       throw new ForbiddenException('Leads cannot have properties.');
     }
@@ -155,19 +147,8 @@ export class PropertyService {
     where: PropertyWhereUniqueInput,
     mediaToRemove?: string[],
   ) {
-    const property = await this.getProperty(prisma, where);
+    await this.prismaService.checkRecordExistence('property', where.uuid);
 
-    this.checkPropertyIsActive(property);
-
-    if (mediaToRemove && mediaToRemove.length > 0) {
-      this.validateMediaExistenceForRemoval(property, mediaToRemove);
-    }
-  }
-
-  private async getProperty(
-    prisma: Partial<PrismaClient>,
-    where: PropertyWhereUniqueInput,
-  ) {
     const property = await prisma.property.findUnique({
       where: {
         uuid: where.uuid,
@@ -178,7 +159,6 @@ export class PropertyService {
         },
       },
       select: {
-        deletedAt: true,
         media: {
           select: {
             uuid: true,
@@ -187,18 +167,8 @@ export class PropertyService {
       },
     });
 
-    if (!property) {
-      throw new NotFoundException('Property not found');
-    }
-
-    return property;
-  }
-
-  private checkPropertyIsActive(property: Property) {
-    if (property.deletedAt) {
-      throw new GoneException(
-        'The property has been deleted and cannot be updated.',
-      );
+    if (mediaToRemove && mediaToRemove.length > 0) {
+      this.validateMediaExistenceForRemoval(property, mediaToRemove);
     }
   }
 
