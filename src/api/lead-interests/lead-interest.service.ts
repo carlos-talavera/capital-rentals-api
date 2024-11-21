@@ -1,4 +1,4 @@
-import { GoneException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { FilterService, PrismaService } from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
 import { EntityWhereUniqueInput } from '../entities/dto';
@@ -32,20 +32,10 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      const lead = await prisma.entity.findUnique({
-        where: {
-          uuid: data.entity.connect.uuid,
-        },
-        select: {
-          deletedAt: true,
-        },
-      });
-
-      if (lead.deletedAt) {
-        throw new GoneException(
-          'Lead has been deleted and a new interest cannot be created',
-        );
-      }
+      await this.prismaService.checkRecordExistence(
+        'entity',
+        data.entity.connect.uuid,
+      );
 
       const { interestDetails, cities, moveInDate, ...interestData } = data;
 
@@ -76,22 +66,10 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      const entityInterest = await prisma.entityInterest.findUnique({
-        where,
-        select: {
-          deletedAt: true,
-        },
-      });
-
-      if (!entityInterest) {
-        throw new NotFoundException('Lead interest not found');
-      }
-
-      if (entityInterest.deletedAt) {
-        throw new GoneException(
-          'Lead interest has been deleted and cannot be updated',
-        );
-      }
+      await this.prismaService.checkRecordExistence(
+        'entityInterest',
+        where.uuid,
+      );
 
       const { interestDetails, cities, moveInDate, ...interestData } = data;
 
