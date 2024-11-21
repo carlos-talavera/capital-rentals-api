@@ -2,13 +2,21 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import * as graphqlUploadExpress from 'graphql-upload/graphqlUploadExpress.js';
 import { AppModule } from './app.module';
+import { ConfigService } from './shared/modules';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const config = app.get<ConfigService>(ConfigService);
+
+  const PORT = config.get('PORT') as number;
+
   app.useGlobalPipes(new ValidationPipe());
+
   app.use(
     graphqlUploadExpress({ maxFileSize: 1024 * 1024 * 10, maxFiles: 10 }),
   );
-  await app.listen(process.env.PORT ?? 3000);
+
+  await app.listen(PORT);
 }
 bootstrap();

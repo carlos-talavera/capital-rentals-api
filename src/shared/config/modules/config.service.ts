@@ -1,9 +1,40 @@
+import { InternalServerErrorException } from '@nestjs/common';
 import { GqlModuleOptions } from '@nestjs/graphql';
+import * as dotenv from 'dotenv';
+import * as fs from 'fs';
+import ENV_VARIABLES_SCHEMA, {
+  EnvVariables,
+} from '../models/env-variables.model';
 
 export class ConfigService {
+  private readonly envVariables: EnvVariables;
+
+  constructor(filePath: string) {
+    const config = dotenv.parse(fs.readFileSync(filePath));
+    this.envVariables = this.validateInput(config);
+
+    this.get = this.get.bind(this);
+  }
+
+  public get(key: keyof EnvVariables): string | number | boolean {
+    return this.envVariables[key];
+  }
+
   public get graphql(): GqlModuleOptions {
     return {
       autoSchemaFile: true,
     };
+  }
+
+  private validateInput(envVariables: any): EnvVariables {
+    const { error, value } = ENV_VARIABLES_SCHEMA.validate(envVariables);
+
+    if (error) {
+      throw new InternalServerErrorException(
+        `Config validation error: ${error.message}`,
+      );
+    }
+
+    return value;
   }
 }
