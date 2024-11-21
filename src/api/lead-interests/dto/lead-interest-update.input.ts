@@ -27,7 +27,12 @@ export class LeadInterestUpdateInput {
   @IsOptional()
   @IsUUID(null, { each: true })
   @Field(() => [String])
-  cities?: string[];
+  citiesToAdd?: string[];
+
+  @IsOptional()
+  @Min(1, { each: true })
+  @Field(() => [Int])
+  citiesToRemove?: number[];
 
   @IsOptional()
   @Field(() => PropertyDetailUpdateForLeadInput, { nullable: true })

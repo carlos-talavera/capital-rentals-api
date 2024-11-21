@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FilterService, PrismaService } from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
-import { EntityWhereUniqueInput } from '../entities/dto';
 import {
   LeadInterestCreateInput,
   LeadInterestsArgs,
@@ -71,14 +70,13 @@ export class LeadInterestService {
         where.uuid,
       );
 
-      const { interestDetails, cities, moveInDate, ...interestData } = data;
-
-      const currentCities = await this.getCitiesForLeadInterest(where);
-
-      const { citiesToAdd, citiesToRemove } = this.computeCityDifferences(
-        currentCities,
-        cities,
-      );
+      const {
+        interestDetails,
+        citiesToAdd,
+        citiesToRemove,
+        moveInDate,
+        ...interestData
+      } = data;
 
       const response = await prisma.entityInterest.update({
         where,
@@ -106,48 +104,5 @@ export class LeadInterestService {
 
       return response;
     });
-  }
-
-  private async getCitiesForLeadInterest(
-    where: EntityWhereUniqueInput,
-  ): Promise<{ cityId: number; uuid: string }[]> {
-    const currentCities = await this.prismaService.entityInterest.findUnique({
-      where,
-      select: {
-        cities: {
-          select: {
-            cityId: true,
-            city: {
-              select: {
-                uuid: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    const formattedCurrentCities =
-      currentCities?.cities?.map((c) => ({
-        cityId: c.cityId,
-        uuid: c.city.uuid,
-      })) || [];
-
-    return formattedCurrentCities;
-  }
-
-  private computeCityDifferences(
-    currentCities: { cityId: number; uuid: string }[],
-    newCityUuids: string[],
-  ): { citiesToAdd: string[]; citiesToRemove: number[] } {
-    const currentCityUuids = currentCities.map((c) => c.uuid);
-
-    const citiesToAdd = newCityUuids.filter(
-      (uuid) => !currentCityUuids.includes(uuid),
-    );
-    const citiesToRemove = currentCities
-      .filter((city) => !newCityUuids.includes(city.uuid))
-      .map((city) => city.cityId);
-    return { citiesToAdd, citiesToRemove };
   }
 }
