@@ -21,6 +21,10 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest[]> {
     args.where = this.filterService.transformWhere(args.where);
+    args.where = {
+      ...args.where,
+      deletedAt: null,
+    };
 
     return this.prismaService.entityInterest.findMany({ ...args, select });
   }
