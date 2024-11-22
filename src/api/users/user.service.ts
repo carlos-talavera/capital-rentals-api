@@ -11,11 +11,22 @@ export class UserService {
   ) {}
 
   async findOne(args: UserArgs, { select }: UserSelect): Promise<User> {
-    return this.prismaService.user.findUnique({ ...args, select });
+    const response = await this.prismaService.user.findUnique({
+      ...args,
+      select,
+    });
+
+    if (!response || response.deletedAt) {
+      return null;
+    }
   }
 
   async findAll(args: UsersArgs, { select }: UserSelect): Promise<User[]> {
     args.where = this.filterService.transformWhere(args.where);
+    args.where = {
+      ...args.where,
+      deletedAt: null,
+    };
 
     return this.prismaService.user.findMany({ ...args, select });
   }
