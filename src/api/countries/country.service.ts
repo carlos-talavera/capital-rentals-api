@@ -15,6 +15,10 @@ export class CountryService {
     { select }: CountrySelect,
   ): Promise<Country[]> {
     args.where = this.filterService.transformWhere(args.where);
+    args.where = {
+      ...args.where,
+      deletedAt: null,
+    };
 
     return this.prismaService.country.findMany({ ...args, select });
   }
