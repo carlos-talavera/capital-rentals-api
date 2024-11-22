@@ -24,7 +24,14 @@ export class PropertyService {
     args: PropertyArgs,
     { select }: PropertySelect,
   ): Promise<Property> {
-    return this.prismaService.property.findUnique({ ...args, select });
+    const response = await this.prismaService.property.findUnique({
+      ...args,
+      select,
+    });
+
+    if (!response || response.deletedAt) {
+      return null;
+    }
   }
 
   async findAll(
@@ -32,6 +39,15 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     args.where = this.filterService.transformWhere(args.where);
+    args.where = {
+      ...args.where,
+      deletedAt: null,
+      media: {
+        every: {
+          deletedAt: null,
+        },
+      },
+    };
 
     return this.prismaService.property.findMany({ ...args, select });
   }
