@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FilterService, PrismaService } from 'src/shared/modules';
-import { EntitiesArgs, EntityArgs } from './dto';
+import { EntitiesArgs, EntityArgs, EntityWhereInput } from './dto';
 import { Entity, EntitySelect } from './models';
 
 @Injectable()
@@ -11,7 +11,10 @@ export class EntityService {
   ) {}
 
   async findOne(args: EntityArgs, { select }: EntitySelect): Promise<Entity> {
-    return this.prismaService.entity.findUnique({ ...args, select });
+    return await this.prismaService.entity.findFirst({
+      where: this.addSoftDeleteFilter(args.where),
+      select,
+    });
   }
 
   async findAll(
@@ -19,7 +22,20 @@ export class EntityService {
     { select }: EntitySelect,
   ): Promise<Entity[]> {
     args.where = this.filterService.transformWhere(args.where);
+    args.where = this.addSoftDeleteFilter(args.where);
 
     return this.prismaService.entity.findMany({ ...args, select });
+  }
+
+  private addSoftDeleteFilter(where: EntityWhereInput): EntityWhereInput {
+    return {
+      ...where,
+      deletedAt: null,
+      connections: {
+        every: {
+          deletedAt: null,
+        },
+      },
+    };
   }
 }
