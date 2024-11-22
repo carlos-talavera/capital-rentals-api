@@ -15,6 +15,10 @@ export class ProfessionService {
     { select }: ProfessionSelect,
   ): Promise<Profession[]> {
     args.where = this.filterService.transformWhere(args.where);
+    args.where = {
+      ...args.where,
+      deletedAt: null,
+    };
 
     return this.prismaService.profession.findMany({ ...args, select });
   }
