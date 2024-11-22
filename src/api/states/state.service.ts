@@ -12,6 +12,10 @@ export class StateService {
 
   async findAll(args: StatesArgs, { select }: StateSelect): Promise<State[]> {
     args.where = this.filterService.transformWhere(args.where);
+    args.where = {
+      ...args.where,
+      deletedAt: null,
+    };
 
     return this.prismaService.state.findMany({ ...args, select });
   }
