@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
+import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
 import { LeadCreateInput, LeadUpdateInput } from './dto';
@@ -13,14 +14,12 @@ export class LeadService {
   async create(
     data: LeadCreateInput,
     { select }: EntitySelect,
+    user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.prismaService.checkRecordExistence(
-        'entity',
-        data.agent.connect.uuid,
-      );
+      await this.prismaService.checkRecordExistence('entity', user.entity.uuid);
 
-      const { interests, agent, ...leadData } = data;
+      const { interests, ...leadData } = data;
       const { interestDetails, cities, moveInDate, ...interestData } =
         interests;
 
@@ -33,7 +32,7 @@ export class LeadService {
               status: InviteStatus.ACCEPTED,
               entityOf: {
                 connect: {
-                  uuid: agent.connect.uuid,
+                  uuid: user.entity.uuid,
                 },
               },
             },
@@ -70,8 +69,12 @@ export class LeadService {
       await this.prismaService.checkRecordExistence('entity', where.uuid);
 
       const lead = await prisma.entity.findUnique({
-        where,
-        select: { type: true },
+        where: {
+          uuid: where.uuid,
+        },
+        select: {
+          type: true,
+        },
       });
 
       if (lead.type !== EntityType.LEAD) {
