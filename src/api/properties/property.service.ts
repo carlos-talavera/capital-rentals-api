@@ -8,6 +8,7 @@ import {
   PropertyArgs,
   PropertyCreateInput,
   PropertyUpdateInput,
+  PropertyWhereInput,
   PropertyWhereUniqueInput,
 } from './dto';
 import { Property, PropertySelect } from './models';
@@ -24,14 +25,10 @@ export class PropertyService {
     args: PropertyArgs,
     { select }: PropertySelect,
   ): Promise<Property> {
-    const response = await this.prismaService.property.findUnique({
-      ...args,
+    return await this.prismaService.property.findFirst({
+      where: this.addSoftDeleteFilter(args.where),
       select,
     });
-
-    if (!response || response.deletedAt) {
-      return null;
-    }
   }
 
   async findAll(
@@ -39,15 +36,7 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     args.where = this.filterService.transformWhere(args.where);
-    args.where = {
-      ...args.where,
-      deletedAt: null,
-      media: {
-        every: {
-          deletedAt: null,
-        },
-      },
-    };
+    args.where = this.addSoftDeleteFilter(args.where);
 
     return this.prismaService.property.findMany({ ...args, select });
   }
@@ -115,6 +104,18 @@ export class PropertyService {
 
       return response;
     });
+  }
+
+  private addSoftDeleteFilter(where: PropertyWhereInput): PropertyWhereInput {
+    return {
+      ...where,
+      deletedAt: null,
+      media: {
+        every: {
+          deletedAt: null,
+        },
+      },
+    };
   }
 
   private async ensurePropertyIsCreatable(
