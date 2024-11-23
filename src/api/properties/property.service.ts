@@ -62,7 +62,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsCreatable(prisma, data);
+      await this.ensurePropertyIsCreatable(prisma, data.owner.connect.uuid);
 
       const uploadedMediaUrls = await this.fileService.uploadMany(data.media);
 
@@ -177,16 +177,13 @@ export class PropertyService {
   // TODO: check if the user is the agent who created the owner
   private async ensurePropertyIsCreatable(
     prisma: Partial<PrismaClient>,
-    data: PropertyCreateInput,
+    ownerUuid: string,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence(
-      'entity',
-      data.owner.connect.uuid,
-    );
+    await this.prismaService.checkRecordExistence('entity', ownerUuid);
 
     const owner = await prisma.entity.findUnique({
       where: {
-        uuid: data.owner.connect.uuid,
+        uuid: ownerUuid,
       },
       select: {
         type: true,
