@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { FilterService, PrismaService } from 'src/shared/modules';
 import { UserArgs, UsersArgs } from './dto';
 import { User, UserSelect } from './models';
 
 @Injectable()
 export class UserService {
+  private filter: Prisma.UserWhereInput = {};
+
   constructor(
     private prismaService: PrismaService,
     private filterService: FilterService,
@@ -23,11 +26,34 @@ export class UserService {
 
   async findAll(args: UsersArgs, { select }: UserSelect): Promise<User[]> {
     args.where = this.filterService.transformWhere(args.where);
-    args.where = {
-      ...args.where,
+    const filter = this.addNonDeletedFilter()
+      .addExtraFilters(args.where)
+      .buildFilter();
+
+    return this.prismaService.user.findMany({ ...args, where: filter, select });
+  }
+
+  addNonDeletedFilter(): this {
+    this.filter = {
+      ...this.filter,
       deletedAt: null,
     };
 
-    return this.prismaService.user.findMany({ ...args, select });
+    return this;
+  }
+
+  addExtraFilters(filters: Prisma.UserWhereInput): this {
+    this.filter = {
+      ...this.filter,
+      ...filters,
+    };
+
+    return this;
+  }
+
+  buildFilter(): Prisma.UserWhereInput {
+    const builtFilter = this.filter;
+    this.filter = {};
+    return builtFilter;
   }
 }
