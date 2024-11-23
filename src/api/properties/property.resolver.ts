@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
 import {
   PropertiesArgs,
@@ -18,9 +19,10 @@ export class PropertyResolver {
   @Query(() => Property)
   async property(
     @Args() args: PropertyArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
-    const response = await this.propertyService.findOne(args, fields);
+    const response = await this.propertyService.findOne(args, fields, user);
 
     if (!response) {
       throw new NotFoundException();
@@ -40,9 +42,10 @@ export class PropertyResolver {
   @Mutation(() => Property)
   async createProperty(
     @Args('data') args: PropertyCreateInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
-    return this.propertyService.create(args, fields);
+    return this.propertyService.create(args, fields, user);
   }
 
   @Mutation(() => Property)

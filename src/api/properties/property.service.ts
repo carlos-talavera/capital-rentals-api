@@ -1,20 +1,21 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma, PrismaClient } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { AuthUser } from 'src/shared/auth/models';
 import { FileService, FilterService, PrismaService } from 'src/shared/modules';
-import { Entity } from '../entities/models';
 import {
   PropertiesArgs,
   PropertyArgs,
   PropertyCreateInput,
   PropertyUpdateInput,
-  PropertyWhereInput,
   PropertyWhereUniqueInput,
 } from './dto';
 import { Property, PropertySelect } from './models';
 
 @Injectable()
 export class PropertyService {
+  private filter: Prisma.PropertyWhereInput = {};
+
   constructor(
     private prismaService: PrismaService,
     private filterService: FilterService,
@@ -24,9 +25,16 @@ export class PropertyService {
   async findOne(
     args: PropertyArgs,
     { select }: PropertySelect,
+    user: AuthUser,
   ): Promise<Property> {
+    const filter = this.addNonDeletedFilter()
+      .addNonDeletedMediaFilter()
+      .addAgentAccessFilter(user.entity.uuid)
+      .addExtraFilters(args.where)
+      .buildFilter();
+
     return await this.prismaService.property.findFirst({
-      where: this.addSoftDeleteFilter(args.where),
+      where: filter,
       select,
     });
   }
@@ -36,17 +44,25 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     args.where = this.filterService.transformWhere(args.where);
-    args.where = this.addSoftDeleteFilter(args.where);
+    const filter = this.addNonDeletedFilter()
+      .addNonDeletedMediaFilter()
+      .addExtraFilters(args.where)
+      .buildFilter();
 
-    return this.prismaService.property.findMany({ ...args, select });
+    return this.prismaService.property.findMany({
+      ...args,
+      where: filter,
+      select,
+    });
   }
 
   async create(
     data: PropertyCreateInput,
     { select }: PropertySelect,
+    user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      const owner = await this.ensurePropertyIsCreatable(prisma, data);
+      await this.ensurePropertyIsCreatable(prisma, data);
 
       const uploadedMediaUrls = await this.fileService.uploadMany(data.media);
 
@@ -58,7 +74,7 @@ export class PropertyService {
               status: InviteStatus.ACCEPTED,
               agent: {
                 connect: {
-                  uuid: owner.connections[0].uuid, // TODO: fix this using authenticated user
+                  uuid: user.entity.uuid,
                 },
               },
             },
@@ -106,22 +122,63 @@ export class PropertyService {
     });
   }
 
-  private addSoftDeleteFilter(where: PropertyWhereInput): PropertyWhereInput {
-    return {
-      ...where,
+  addNonDeletedFilter(): this {
+    this.filter = {
+      ...this.filter,
       deletedAt: null,
+    };
+
+    return this;
+  }
+
+  addNonDeletedMediaFilter(): this {
+    this.filter = {
+      ...this.filter,
       media: {
         every: {
           deletedAt: null,
         },
       },
     };
+
+    return this;
   }
 
+  addAgentAccessFilter(uuid: string): this {
+    this.filter = {
+      ...this.filter,
+      accesses: {
+        some: {
+          agent: {
+            uuid,
+          },
+        },
+      },
+    };
+
+    return this;
+  }
+
+  addExtraFilters(filters: Prisma.PropertyWhereInput): this {
+    this.filter = {
+      ...this.filter,
+      ...filters,
+    };
+
+    return this;
+  }
+
+  buildFilter(): Prisma.PropertyWhereInput {
+    const builtFilter = this.filter;
+    this.filter = {};
+    return builtFilter;
+  }
+
+  // TODO: check if the user is the agent who created the owner
   private async ensurePropertyIsCreatable(
     prisma: Partial<PrismaClient>,
     data: PropertyCreateInput,
-  ): Promise<Entity> {
+  ): Promise<void> {
     await this.prismaService.checkRecordExistence(
       'entity',
       data.owner.connect.uuid,
@@ -133,24 +190,12 @@ export class PropertyService {
       },
       select: {
         type: true,
-        connections: {
-          where: {
-            entity: {
-              type: EntityType.AGENT,
-            },
-          },
-          select: {
-            uuid: true,
-          },
-        },
       },
     });
 
     if (owner.type === EntityType.LEAD) {
       throw new ForbiddenException('Leads cannot have properties.');
     }
-
-    return owner;
   }
 
   private async uploadMediaForUpdate(
