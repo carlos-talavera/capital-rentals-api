@@ -52,8 +52,9 @@ export class PropertyResolver {
   async updateProperty(
     @Args('data') args: PropertyUpdateInput,
     @Args('where') where: PropertyWhereUniqueInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
-    return this.propertyService.update(args, where, fields);
+    return this.propertyService.update(args, where, user, fields);
   }
 }

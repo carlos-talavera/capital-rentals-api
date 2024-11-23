@@ -100,9 +100,11 @@ export class PropertyService {
   async update(
     data: PropertyUpdateInput,
     where: PropertyWhereUniqueInput,
+    user: AuthUser,
     { select }: PropertySelect,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
+      await this.ensurePropertyIsUpdatable(prisma, where.uuid, user);
       const { mediaToAdd, ...rest } = data;
 
       const uploadedMediaUrls = await this.uploadMediaForUpdate(mediaToAdd);
@@ -192,6 +194,29 @@ export class PropertyService {
 
     if (owner.type === EntityType.LEAD) {
       throw new ForbiddenException('Leads cannot have properties.');
+    }
+  }
+
+  private async ensurePropertyIsUpdatable(
+    prisma: Partial<PrismaClient>,
+    propertyUuid: string,
+    user: AuthUser,
+  ): Promise<void> {
+    await this.prismaService.checkRecordExistence('property', propertyUuid);
+
+    const filter = this.addAgentAccessFilter(user.entity.uuid)
+      .addExtraFilters({
+        uuid: propertyUuid,
+      })
+      .buildFilter();
+
+    const agentAccess = await prisma.property.findFirst({
+      where: filter,
+      select: { uuid: true },
+    });
+
+    if (!agentAccess) {
+      throw new ForbiddenException('You do not have access to this property.');
     }
   }
 
