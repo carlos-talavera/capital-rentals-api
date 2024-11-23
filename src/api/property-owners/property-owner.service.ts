@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
+import { AuthUser } from 'src/shared/auth/models';
 import { FileService, PrismaService } from 'src/shared/modules';
 import { PropertyOwnerCreateInput, PropertyOwnerUpdateInput } from './dto';
 
@@ -14,15 +15,13 @@ export class PropertyOwnerService {
 
   async create(
     data: PropertyOwnerCreateInput,
+    user: AuthUser,
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.prismaService.checkRecordExistence(
-        'entity',
-        data.agent.connect.uuid,
-      );
+      await this.prismaService.checkRecordExistence('entity', user.entity.uuid);
 
-      const { property, agent, ...ownerData } = data;
+      const { property, ...ownerData } = data;
 
       const uploadedMediaUrls = await this.fileService.uploadMany(
         property.media,
@@ -37,7 +36,7 @@ export class PropertyOwnerService {
               status: InviteStatus.ACCEPTED,
               entityOf: {
                 connect: {
-                  uuid: agent.connect.uuid,
+                  uuid: user.entity.uuid,
                 },
               },
             },
@@ -50,7 +49,7 @@ export class PropertyOwnerService {
                   status: InviteStatus.ACCEPTED,
                   agent: {
                     connect: {
-                      uuid: agent.connect.uuid,
+                      uuid: user.entity.uuid,
                     },
                   },
                 },

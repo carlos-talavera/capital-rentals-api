@@ -1,6 +1,7 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
+import { AuthUser } from 'src/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
 import { PropertyOwnerCreateInput, PropertyOwnerUpdateInput } from './dto';
 import { PropertyOwnerService } from './property-owner.service';
@@ -12,9 +13,10 @@ export class PropertyOwnerResolver {
   @Mutation(() => Entity)
   public async createPropertyOwner(
     @Args('data') data: PropertyOwnerCreateInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
   ): Promise<Entity> {
-    return this.propertyOwnerService.create(data, fields);
+    return this.propertyOwnerService.create(data, user, fields);
   }
 
   @Mutation(() => Entity)
