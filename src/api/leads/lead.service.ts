@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus } from '@prisma/client';
+import { EntityType, InviteStatus, PrismaClient } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
@@ -66,22 +66,7 @@ export class LeadService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.prismaService.checkRecordExistence('entity', where.uuid);
-
-      const lead = await prisma.entity.findUnique({
-        where: {
-          uuid: where.uuid,
-        },
-        select: {
-          type: true,
-        },
-      });
-
-      if (lead.type !== EntityType.LEAD) {
-        throw new ForbiddenException(
-          'The specified entity is not a lead. Please verify the entity type and try again.',
-        );
-      }
+      await this.ensureLeadIsUpdatable(prisma, where);
 
       const response = await prisma.entity.update({
         where,
@@ -101,6 +86,28 @@ export class LeadService {
 
     for (const cityUuid of data.interests.cities) {
       await this.prismaService.checkRecordExistence('city', cityUuid);
+    }
+  }
+
+  private async ensureLeadIsUpdatable(
+    prisma: Partial<PrismaClient>,
+    where: EntityWhereUniqueInput,
+  ): Promise<void> {
+    await this.prismaService.checkRecordExistence('entity', where.uuid);
+
+    const lead = await prisma.entity.findUnique({
+      where: {
+        uuid: where.uuid,
+      },
+      select: {
+        type: true,
+      },
+    });
+
+    if (lead.type !== EntityType.LEAD) {
+      throw new ForbiddenException(
+        'The specified entity is not a lead. Please verify the entity type and try again.',
+      );
     }
   }
 }
