@@ -51,7 +51,9 @@ export class PrismaService
     });
 
     if (!record || record.deletedAt) {
-      throw new NotFoundException('Record not found');
+      throw new NotFoundException(
+        `Record in model '${model.toString()}' not found`,
+      );
     }
   }
 }
