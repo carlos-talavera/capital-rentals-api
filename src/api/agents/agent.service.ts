@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { EntityType } from '@prisma/client';
+import { EntityType, PrismaClient } from '@prisma/client';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
@@ -12,15 +12,9 @@ export class AgentService {
 
   async create(data: AgentCreateInput, { select }: UserSelect): Promise<User> {
     return this.prismaService.$transaction(async (prisma) => {
-      const { entity, ...userData } = data;
+      const { entity, email, ...userData } = data;
 
-      const userExists = await prisma.user.findFirst({
-        where: { email: userData.email },
-      });
-
-      if (userExists) {
-        throw new ConflictException('User already exists');
-      }
+      await this.ensureAgentIsCreatable(prisma, email);
 
       const { uuid: realtorProfessionUuid } = await prisma.profession.findFirst(
         {
@@ -32,6 +26,7 @@ export class AgentService {
       const response = await prisma.user.create({
         data: {
           ...userData,
+          email,
           entity: {
             create: {
               ...entity,
@@ -59,7 +54,7 @@ export class AgentService {
     return this.prismaService.$transaction(async (prisma) => {
       const { entity, ...userData } = data;
 
-      await this.prismaService.checkRecordExistence('user', where.uuid);
+      await this.ensureAgentIsUpdatable(where.uuid);
 
       const response = await prisma.user.update({
         where,
@@ -78,5 +73,22 @@ export class AgentService {
 
       return response;
     });
+  }
+
+  private async ensureAgentIsCreatable(
+    prisma: Partial<PrismaClient>,
+    email: string,
+  ): Promise<void> {
+    const userExists = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (userExists) {
+      throw new ConflictException('User already exists');
+    }
+  }
+
+  private async ensureAgentIsUpdatable(agentUuid: string): Promise<void> {
+    await this.prismaService.checkRecordExistence('user', agentUuid);
   }
 }
