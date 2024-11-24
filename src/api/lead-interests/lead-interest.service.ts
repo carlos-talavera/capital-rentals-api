@@ -41,10 +41,7 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.prismaService.checkRecordExistence(
-        'entity',
-        data.entity.connect.uuid,
-      );
+      await this.ensureLeadInterestIsCreatable(data);
 
       const { interestDetails, cities, moveInDate, ...interestData } = data;
 
@@ -75,10 +72,7 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.prismaService.checkRecordExistence(
-        'entityInterest',
-        where.uuid,
-      );
+      await this.ensureLeadInterestIsUpdatable(where, data);
 
       const {
         interestDetails,
@@ -138,5 +132,29 @@ export class LeadInterestService {
     const builtFilter = this.filter;
     this.filter = {};
     return builtFilter;
+  }
+
+  private async ensureLeadInterestIsCreatable(
+    data: LeadInterestCreateInput,
+  ): Promise<void> {
+    await this.prismaService.checkRecordExistence(
+      'entity',
+      data.entity.connect.uuid,
+    );
+
+    for (const cityUuid of data.cities) {
+      await this.prismaService.checkRecordExistence('city', cityUuid);
+    }
+  }
+
+  private async ensureLeadInterestIsUpdatable(
+    where: LeadInterestWhereUniqueInput,
+    data: LeadInterestUpdateInput,
+  ): Promise<void> {
+    await this.prismaService.checkRecordExistence('entityInterest', where.uuid);
+
+    for (const cityUuid of data.citiesToAdd) {
+      await this.prismaService.checkRecordExistence('city', cityUuid);
+    }
   }
 }
