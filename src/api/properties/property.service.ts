@@ -204,10 +204,10 @@ export class PropertyService {
   ): Promise<void> {
     await this.prismaService.checkRecordExistence('property', propertyUuid);
 
-    const filter = this.addAgentAccessFilter(user.entity.uuid)
-      .addExtraFilters({
-        uuid: propertyUuid,
-      })
+    const filter = this.addExtraFilters({
+      uuid: propertyUuid,
+    })
+      .addAgentAccessFilter(user.entity.uuid)
       .buildFilter();
 
     const agentAccess = await prisma.property.findFirst({
