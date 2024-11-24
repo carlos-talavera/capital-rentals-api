@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus } from '@prisma/client';
+import { EntityType, InviteStatus, PrismaClient } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
@@ -81,18 +81,7 @@ export class PropertyOwnerService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.prismaService.checkRecordExistence('entity', where.uuid);
-
-      const owner = await prisma.entity.findUnique({
-        where,
-        select: { type: true },
-      });
-
-      if (owner.type !== EntityType.OWNER) {
-        throw new ForbiddenException(
-          'The specified entity is not a property owner. Please verify the entity type and try again.',
-        );
-      }
+      await this.ensurePropertyOwnerIsUpdatable(prisma, where.uuid);
 
       const response = await prisma.entity.update({
         where,
@@ -111,5 +100,25 @@ export class PropertyOwnerService {
       'city',
       data.property.city.connect.uuid,
     );
+  }
+
+  private async ensurePropertyOwnerIsUpdatable(
+    prisma: Partial<PrismaClient>,
+    ownerUuid: string,
+  ): Promise<void> {
+    await this.prismaService.checkRecordExistence('entity', ownerUuid);
+
+    const owner = await prisma.entity.findUnique({
+      where: {
+        uuid: ownerUuid,
+      },
+      select: { type: true },
+    });
+
+    if (owner.type !== EntityType.OWNER) {
+      throw new ForbiddenException(
+        'The specified entity is not a property owner. Please verify the entity type and try again.',
+      );
+    }
   }
 }
