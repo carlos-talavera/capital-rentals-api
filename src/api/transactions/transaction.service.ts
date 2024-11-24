@@ -135,6 +135,19 @@ export class TransactionService {
     return this;
   }
 
+  addParticipantFullAccessFilter(): this {
+    if (!this.filter.participants) {
+      this.filter.participants = { some: {} };
+    }
+
+    this.filter.participants.some = {
+      ...this.filter.participants.some,
+      accessLevel: ParticipantAccessLevel.FULL,
+    };
+
+    return this;
+  }
+
   addExtraFilters(filters: Prisma.TransactionWhereInput): this {
     this.filter = {
       ...this.filter,
