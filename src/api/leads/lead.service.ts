@@ -66,7 +66,7 @@ export class LeadService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadIsUpdatable(prisma, where);
+      await this.ensureLeadIsUpdatable(prisma, where.uuid);
 
       const response = await prisma.entity.update({
         where,
@@ -86,13 +86,13 @@ export class LeadService {
 
   private async ensureLeadIsUpdatable(
     prisma: Partial<PrismaClient>,
-    where: EntityWhereUniqueInput,
+    leadUuid: string,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence('entity', where.uuid);
+    await this.prismaService.checkRecordExistence('entity', leadUuid);
 
     const lead = await prisma.entity.findUnique({
       where: {
-        uuid: where.uuid,
+        uuid: leadUuid,
       },
       select: {
         type: true,
