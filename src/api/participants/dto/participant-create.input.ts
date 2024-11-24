@@ -1,19 +1,9 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
-import { ParticipantAccessLevel } from '@prisma/client';
-import { IsEnum, IsInt, Min } from 'class-validator';
-import { EntityCreateNestedOneWithoutParticipantsInput } from 'src/api/entities/dto';
+import { Field, InputType } from '@nestjs/graphql';
+import { TransactionCreateNestedOneWithoutParticipantsInput } from 'src/api/transactions/dto';
+import { ParticipantCreateWithoutTransactionInput } from './';
 
 @InputType()
-export class ParticipantCreateInput {
-  @IsEnum(ParticipantAccessLevel)
-  @Field(() => ParticipantAccessLevel)
-  accessLevel: ParticipantAccessLevel;
-
-  @IsInt()
-  @Min(1)
-  @Field(() => Int)
-  feePercentage: number;
-
-  @Field(() => EntityCreateNestedOneWithoutParticipantsInput)
-  entity: EntityCreateNestedOneWithoutParticipantsInput;
+export class ParticipantCreateInput extends ParticipantCreateWithoutTransactionInput {
+  @Field(() => TransactionCreateNestedOneWithoutParticipantsInput)
+  transaction: TransactionCreateNestedOneWithoutParticipantsInput;
 }
