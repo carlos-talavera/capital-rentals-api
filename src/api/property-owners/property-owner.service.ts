@@ -15,8 +15,8 @@ export class PropertyOwnerService {
 
   async create(
     data: PropertyOwnerCreateInput,
-    user: AuthUser,
     { select }: EntitySelect,
+    user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
       await this.prismaService.checkRecordExistence('entity', user.entity.uuid);

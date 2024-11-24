@@ -16,7 +16,7 @@ export class PropertyOwnerResolver {
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
   ): Promise<Entity> {
-    return this.propertyOwnerService.create(data, user, fields);
+    return this.propertyOwnerService.create(data, fields, user);
   }
 
   @Mutation(() => Entity)

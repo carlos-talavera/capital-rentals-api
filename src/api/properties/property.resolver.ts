@@ -55,6 +55,6 @@ export class PropertyResolver {
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
-    return this.propertyService.update(args, where, user, fields);
+    return this.propertyService.update(args, where, fields, user);
   }
 }

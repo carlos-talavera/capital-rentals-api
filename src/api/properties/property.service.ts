@@ -100,8 +100,8 @@ export class PropertyService {
   async update(
     data: PropertyUpdateInput,
     where: PropertyWhereUniqueInput,
-    user: AuthUser,
     { select }: PropertySelect,
+    user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensurePropertyIsUpdatable(prisma, where.uuid, user);
