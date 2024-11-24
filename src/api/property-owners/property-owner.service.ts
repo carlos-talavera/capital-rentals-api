@@ -19,7 +19,7 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.prismaService.checkRecordExistence('entity', user.entity.uuid);
+      await this.ensurePropertyOwnerIsCreatable(data);
 
       const { property, ...ownerData } = data;
 
@@ -102,5 +102,14 @@ export class PropertyOwnerService {
 
       return response;
     });
+  }
+
+  private async ensurePropertyOwnerIsCreatable(
+    data: PropertyOwnerCreateInput,
+  ): Promise<void> {
+    await this.prismaService.checkRecordExistence(
+      'city',
+      data.property.city.connect.uuid,
+    );
   }
 }
