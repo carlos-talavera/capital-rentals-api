@@ -23,7 +23,6 @@ model User {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("users")
-  @@index([uuid])
 }
 
 model Entity {
@@ -49,7 +48,6 @@ model Entity {
   deletedAt DateTime? @map("deleted_at")  
 
   @@map("entities")
-  @@index([uuid])
 }
 
 enum EntityType {
@@ -71,7 +69,6 @@ model EntityConnection {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("entity_connections")
-  @@index([uuid])
 }
 
 enum InviteStatus {
@@ -111,7 +108,6 @@ model EntityInterest {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("entity_interests")
-  @@index([uuid])
 }
 
 model EntityInterestCity {
@@ -147,7 +143,7 @@ model Property {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("properties")
-  @@index([uuid, code])
+  @@index([code])
 }
 
 model PropertyMedia {
@@ -176,7 +172,6 @@ model PropertyAccess {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("property_accesses")
-  @@index([uuid])
 }
 
 model PropertyDetail {
@@ -206,7 +201,6 @@ model PropertyDetail {
   deletedAt DateTime? @map("deleted_at")
   
   @@map("property_details")
-  @@index([uuid])
 }
 
 enum PropertyFurnishing {
@@ -278,7 +272,6 @@ model Transaction {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("transactions")
-  @@index([uuid])
 }
 
 enum TransactionType {
