@@ -121,14 +121,14 @@ export class TransactionService {
   }
 
   addParticipantAccessFilter(uuid: string): this {
-    this.filter = {
-      ...this.filter,
-      participants: {
-        some: {
-          entity: {
-            uuid,
-          },
-        },
+    if (!this.filter.participants) {
+      this.filter.participants = { some: {} };
+    }
+
+    this.filter.participants.some = {
+      ...this.filter.participants.some,
+      entity: {
+        uuid,
       },
     };
 
