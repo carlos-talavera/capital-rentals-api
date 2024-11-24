@@ -15,8 +15,8 @@ export class CityService {
 
   async findAll(args: CitiesArgs, { select }: CitySelect): Promise<City[]> {
     args.where = this.filterService.transformWhere(args.where);
-    const filter = this.addNonDeletedFilter()
-      .addExtraFilters(args.where)
+    const filter = this.addExtraFilters(args.where)
+      .addNonDeletedFilter()
       .buildFilter();
 
     return this.prismaService.city.findMany({ ...args, where: filter, select });

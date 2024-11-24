@@ -27,10 +27,10 @@ export class PropertyService {
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property> {
-    const filter = this.addNonDeletedFilter()
+    const filter = this.addExtraFilters(args.where)
+      .addNonDeletedFilter()
       .addNonDeletedMediaFilter()
       .addAgentAccessFilter(user.entity.uuid)
-      .addExtraFilters(args.where)
       .buildFilter();
 
     return await this.prismaService.property.findFirst({
@@ -44,9 +44,9 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     args.where = this.filterService.transformWhere(args.where);
-    const filter = this.addNonDeletedFilter()
+    const filter = this.addExtraFilters(args.where)
+      .addNonDeletedFilter()
       .addNonDeletedMediaFilter()
-      .addExtraFilters(args.where)
       .buildFilter();
 
     return this.prismaService.property.findMany({
