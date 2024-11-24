@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { FilterService, PrismaService } from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
 import {
@@ -11,6 +12,8 @@ import { LeadInterest, LeadInterestSelect } from './models';
 
 @Injectable()
 export class LeadInterestService {
+  private filter: Prisma.EntityInterestWhereInput = {};
+
   constructor(
     private prismaService: PrismaService,
     private filterService: FilterService,
@@ -21,12 +24,15 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest[]> {
     args.where = this.filterService.transformWhere(args.where);
-    args.where = {
-      ...args.where,
-      deletedAt: null,
-    };
+    const filter = this.addExtraFilters(args.where)
+      .addNonDeletedFilter()
+      .buildFilter();
 
-    return this.prismaService.entityInterest.findMany({ ...args, select });
+    return this.prismaService.entityInterest.findMany({
+      ...args,
+      where: filter,
+      select,
+    });
   }
 
   // TODO: add validation to check if the user is allowed to create the lead interest
@@ -108,5 +114,29 @@ export class LeadInterestService {
 
       return response;
     });
+  }
+
+  addNonDeletedFilter(): this {
+    this.filter = {
+      ...this.filter,
+      deletedAt: null,
+    };
+
+    return this;
+  }
+
+  addExtraFilters(filters: Prisma.EntityInterestWhereInput): this {
+    this.filter = {
+      ...this.filter,
+      ...filters,
+    };
+
+    return this;
+  }
+
+  buildFilter(): Prisma.EntityInterestWhereInput {
+    const builtFilter = this.filter;
+    this.filter = {};
+    return builtFilter;
   }
 }
