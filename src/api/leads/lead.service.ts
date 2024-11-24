@@ -17,7 +17,7 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadIsCreatable(data, user);
+      await this.ensureLeadIsCreatable(data);
 
       const { interests, ...leadData } = data;
       const { interestDetails, cities, moveInDate, ...interestData } =
@@ -78,12 +78,7 @@ export class LeadService {
     });
   }
 
-  private async ensureLeadIsCreatable(
-    data: LeadCreateInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await this.prismaService.checkRecordExistence('entity', user.entity.uuid);
-
+  private async ensureLeadIsCreatable(data: LeadCreateInput): Promise<void> {
     for (const cityUuid of data.interests.cities) {
       await this.prismaService.checkRecordExistence('city', cityUuid);
     }
