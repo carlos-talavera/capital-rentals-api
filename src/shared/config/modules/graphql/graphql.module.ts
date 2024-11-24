@@ -15,6 +15,7 @@ import {
   PropertyModule,
   PropertyOwnerModule,
   StateModule,
+  TransactionModule,
   UserModule,
 } from 'src/api';
 import { IGraphQLError } from './models/context.interface';
@@ -35,6 +36,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
     LeadModule,
     PropertyModule,
     PropertyOwnerModule,
+    TransactionModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({

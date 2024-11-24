@@ -1,0 +1,48 @@
+import { NotFoundException } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
+import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  TransactionArgs,
+  TransactionCreateInput,
+  TransactionsArgs,
+} from './dto';
+import { Transaction, TransactionSelect } from './models';
+import { TransactionService } from './transaction.service';
+
+@Resolver(() => Transaction)
+export class TransactionResolver {
+  constructor(private transactionService: TransactionService) {}
+
+  @Query(() => Transaction)
+  async transaction(
+    @Args() args: TransactionArgs,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
+  ): Promise<Transaction> {
+    const response = await this.transactionService.findOne(args, fields, user);
+
+    if (!response) {
+      throw new NotFoundException();
+    }
+
+    return response;
+  }
+
+  @Query(() => [Transaction])
+  async transactions(
+    @Args() args: TransactionsArgs,
+    @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
+  ): Promise<Transaction[]> {
+    return this.transactionService.findAll(args, fields);
+  }
+
+  @Mutation(() => Transaction)
+  public async createTransaction(
+    @Args('data') data: TransactionCreateInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
+  ): Promise<Transaction> {
+    return this.transactionService.create(data, fields, user);
+  }
+}
