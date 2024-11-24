@@ -1,18 +1,26 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { FilterService, PrismaService } from 'src/shared/modules';
-import { EntitiesArgs, EntityArgs, EntityWhereInput } from './dto';
+import { EntitiesArgs, EntityArgs } from './dto';
 import { Entity, EntitySelect } from './models';
 
 @Injectable()
 export class EntityService {
+  private filter: Prisma.EntityWhereInput = {};
+
   constructor(
     private prismaService: PrismaService,
     private filterService: FilterService,
   ) {}
 
   async findOne(args: EntityArgs, { select }: EntitySelect): Promise<Entity> {
+    const filter = this.addExtraFilters(args.where)
+      .addNonDeletedFilter()
+      .addNonDeletedConnectionsFilter()
+      .buildFilter();
+
     return await this.prismaService.entity.findFirst({
-      where: this.addSoftDeleteFilter(args.where),
+      where: filter,
       select,
     });
   }
@@ -22,20 +30,52 @@ export class EntityService {
     { select }: EntitySelect,
   ): Promise<Entity[]> {
     args.where = this.filterService.transformWhere(args.where);
-    args.where = this.addSoftDeleteFilter(args.where);
+    const filter = this.addExtraFilters(args.where)
+      .addNonDeletedFilter()
+      .addNonDeletedConnectionsFilter()
+      .buildFilter();
 
-    return this.prismaService.entity.findMany({ ...args, select });
+    return this.prismaService.entity.findMany({
+      ...args,
+      where: filter,
+      select,
+    });
   }
 
-  private addSoftDeleteFilter(where: EntityWhereInput): EntityWhereInput {
-    return {
-      ...where,
+  addNonDeletedFilter(): this {
+    this.filter = {
+      ...this.filter,
       deletedAt: null,
+    };
+
+    return this;
+  }
+
+  addNonDeletedConnectionsFilter(): this {
+    this.filter = {
+      ...this.filter,
       connections: {
         every: {
           deletedAt: null,
         },
       },
     };
+
+    return this;
+  }
+
+  addExtraFilters(filters: Prisma.EntityWhereInput): this {
+    this.filter = {
+      ...this.filter,
+      ...filters,
+    };
+
+    return this;
+  }
+
+  buildFilter(): Prisma.EntityWhereInput {
+    const builtFilter = this.filter;
+    this.filter = {};
+    return builtFilter;
   }
 }
