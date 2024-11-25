@@ -15,7 +15,7 @@ interface FilterObject {
 }
 
 @Injectable()
-export class FilterService {
+export class FilterTransformationService {
   transformWhere(where: any): any {
     if (!where) return undefined;
 
