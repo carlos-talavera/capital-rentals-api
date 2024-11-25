@@ -1,5 +1,9 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { ParticipantStatus, PrismaClient } from '@prisma/client';
+import {
+  ParticipantAccessLevel,
+  ParticipantStatus,
+  PrismaClient,
+} from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import {
   FilterTransformationService,
@@ -76,7 +80,7 @@ export class ParticipantService {
         uuid: data.transaction.connect.uuid,
       })
       .addParticipantAccessFilter(user.entity.uuid)
-      .addParticipantFullAccessFilter()
+      .addParticipantAccessLevelFilter(ParticipantAccessLevel.FULL)
       .buildFilter();
 
     const participantAccess = await prisma.transaction.findFirst({
