@@ -3,14 +3,17 @@ import {
   OfferStatus,
   ParticipantAccessLevel,
   ParticipantStatus,
-  Prisma,
   PrismaClient,
   TransactionStatus,
 } from '@prisma/client';
 import { Property } from 'src/api/properties/models';
-import { PropertyService } from 'src/api/properties/property.service';
 import { AuthUser } from 'src/shared/auth/models';
-import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import {
+  FilterTransformationService,
+  PrismaService,
+  PropertyFilterService,
+  TransactionFilterService,
+} from 'src/shared/modules';
 import {
   TransactionArgs,
   TransactionCreateInput,
@@ -20,12 +23,11 @@ import { Transaction, TransactionSelect } from './models';
 
 @Injectable()
 export class TransactionService {
-  private filter: Prisma.TransactionWhereInput = {};
-
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private propertyService: PropertyService,
+    private transactionFilterService: TransactionFilterService,
+    private propertyFilterService: PropertyFilterService,
   ) {}
 
   async findOne(
@@ -33,7 +35,8 @@ export class TransactionService {
     { select }: TransactionSelect,
     user: AuthUser,
   ): Promise<Transaction> {
-    const filter = this.addExtraFilters(args.where)
+    const filter = this.transactionFilterService
+      .addExtraFilters(args.where)
       .addNonDeletedFilter()
       .addParticipantAccessFilter(user.entity.uuid)
       .buildFilter();
@@ -111,64 +114,12 @@ export class TransactionService {
     });
   }
 
-  addNonDeletedFilter(): this {
-    this.filter = {
-      ...this.filter,
-      deletedAt: null,
-    };
-
-    return this;
-  }
-
-  addParticipantAccessFilter(uuid: string): this {
-    if (!this.filter.participants) {
-      this.filter.participants = { some: {} };
-    }
-
-    this.filter.participants.some = {
-      ...this.filter.participants.some,
-      entity: {
-        uuid,
-      },
-    };
-
-    return this;
-  }
-
-  addParticipantFullAccessFilter(): this {
-    if (!this.filter.participants) {
-      this.filter.participants = { some: {} };
-    }
-
-    this.filter.participants.some = {
-      ...this.filter.participants.some,
-      accessLevel: ParticipantAccessLevel.FULL,
-    };
-
-    return this;
-  }
-
-  addExtraFilters(filters: Prisma.TransactionWhereInput): this {
-    this.filter = {
-      ...this.filter,
-      ...filters,
-    };
-
-    return this;
-  }
-
-  buildFilter(): Prisma.TransactionWhereInput {
-    const builtFilter = this.filter;
-    this.filter = {};
-    return builtFilter;
-  }
-
   private async findAccessibleProperty(
     prisma: Partial<PrismaClient>,
     propertyUuid: string,
     user: AuthUser,
   ): Promise<Property> {
-    const filter = this.propertyService
+    const filter = this.propertyFilterService
       .addExtraFilters({
         uuid: propertyUuid,
       })
