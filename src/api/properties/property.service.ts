@@ -6,6 +6,7 @@ import {
   FileService,
   FilterTransformationService,
   PrismaService,
+  PropertyFilterService,
 } from 'src/shared/modules';
 import {
   PropertiesArgs,
@@ -18,12 +19,11 @@ import { Property, PropertySelect } from './models';
 
 @Injectable()
 export class PropertyService {
-  private filter: Prisma.PropertyWhereInput = {};
-
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
     private fileService: FileService,
+    private propertyFilterService: PropertyFilterService,
   ) {}
 
   async findOne(
@@ -31,7 +31,8 @@ export class PropertyService {
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property> {
-    const filter = this.addExtraFilters(args.where)
+    const filter = this.propertyFilterService
+      .addExtraFilters(args.where)
       .addNonDeletedFilter()
       .addNonDeletedMediaFilter()
       .addAgentAccessFilter(user.entity.uuid)
@@ -48,7 +49,8 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.addExtraFilters(args.where)
+    const filter = this.propertyFilterService
+      .addExtraFilters(args.where)
       .addNonDeletedFilter()
       .addNonDeletedMediaFilter()
       .buildFilter();
@@ -128,58 +130,6 @@ export class PropertyService {
     });
   }
 
-  addNonDeletedFilter(): this {
-    this.filter = {
-      ...this.filter,
-      deletedAt: null,
-    };
-
-    return this;
-  }
-
-  addNonDeletedMediaFilter(): this {
-    this.filter = {
-      ...this.filter,
-      media: {
-        every: {
-          deletedAt: null,
-        },
-      },
-    };
-
-    return this;
-  }
-
-  addAgentAccessFilter(uuid: string): this {
-    this.filter = {
-      ...this.filter,
-      accesses: {
-        some: {
-          agent: {
-            uuid,
-          },
-        },
-      },
-    };
-
-    return this;
-  }
-
-  addExtraFilters(filters: Prisma.PropertyWhereInput): this {
-    this.filter = {
-      ...this.filter,
-      ...filters,
-    };
-
-    return this;
-  }
-
-  buildFilter(): Prisma.PropertyWhereInput {
-    const builtFilter = this.filter;
-    this.filter = {};
-    return builtFilter;
-  }
-
   // TODO: check if the user is the agent who created the owner
   private async ensurePropertyIsCreatable(
     prisma: Partial<PrismaClient>,
@@ -216,9 +166,10 @@ export class PropertyService {
   ): Promise<void> {
     await this.prismaService.checkRecordExistence('property', propertyUuid);
 
-    const filter = this.addExtraFilters({
-      uuid: propertyUuid,
-    })
+    const filter = this.propertyFilterService
+      .addExtraFilters({
+        uuid: propertyUuid,
+      })
       .addAgentAccessFilter(user.entity.uuid)
       .buildFilter();
 
