@@ -1,19 +1,22 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { ParticipantStatus, Prisma, PrismaClient } from '@prisma/client';
-import { TransactionService } from 'src/api/transactions/transaction.service';
+import { ParticipantStatus, PrismaClient } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
-import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import {
+  FilterTransformationService,
+  ParticipantFilterService,
+  PrismaService,
+  TransactionFilterService,
+} from 'src/shared/modules';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
 
 @Injectable()
 export class ParticipantService {
-  private filter: Prisma.ParticipantWhereInput = {};
-
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private transactionService: TransactionService,
+    private participantFilterService: ParticipantFilterService,
+    private transactionFilterService: TransactionFilterService,
   ) {}
 
   async findAll(
@@ -21,7 +24,8 @@ export class ParticipantService {
     { select }: ParticipantSelect,
   ): Promise<Participant[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.addExtraFilters(args.where)
+    const filter = this.participantFilterService
+      .addExtraFilters(args.where)
       .addNonDeletedFilter()
       .buildFilter();
 
@@ -52,30 +56,6 @@ export class ParticipantService {
     });
   }
 
-  addNonDeletedFilter(): this {
-    this.filter = {
-      ...this.filter,
-      deletedAt: null,
-    };
-
-    return this;
-  }
-
-  addExtraFilters(filters: Prisma.ParticipantWhereInput): this {
-    this.filter = {
-      ...this.filter,
-      ...filters,
-    };
-
-    return this;
-  }
-
-  buildFilter(): Prisma.ParticipantWhereInput {
-    const builtFilter = this.filter;
-    this.filter = {};
-    return builtFilter;
-  }
-
   async ensureParticipantIsCreatable(
     prisma: Partial<PrismaClient>,
     data: ParticipantCreateInput,
@@ -91,7 +71,7 @@ export class ParticipantService {
       data.transaction.connect.uuid,
     );
 
-    const filter = this.transactionService
+    const filter = this.transactionFilterService
       .addExtraFilters({
         uuid: data.transaction.connect.uuid,
       })
