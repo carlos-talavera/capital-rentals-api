@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ParticipantStatus, Prisma, PrismaClient } from '@prisma/client';
 import { TransactionService } from 'src/api/transactions/transaction.service';
 import { AuthUser } from 'src/shared/auth/models';
-import { FilterService, PrismaService } from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
 
@@ -12,7 +12,7 @@ export class ParticipantService {
 
   constructor(
     private prismaService: PrismaService,
-    private filterService: FilterService,
+    private filterTransformationService: FilterTransformationService,
     private transactionService: TransactionService,
   ) {}
 
@@ -20,7 +20,7 @@ export class ParticipantService {
     args: ParticipantsArgs,
     { select }: ParticipantSelect,
   ): Promise<Participant[]> {
-    args.where = this.filterService.transformWhere(args.where);
+    args.where = this.filterTransformationService.transformWhere(args.where);
     const filter = this.addExtraFilters(args.where)
       .addNonDeletedFilter()
       .buildFilter();

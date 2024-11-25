@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { FilterService, PrismaService } from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import { UserArgs, UsersArgs } from './dto';
 import { User, UserSelect } from './models';
 
@@ -10,7 +10,7 @@ export class UserService {
 
   constructor(
     private prismaService: PrismaService,
-    private filterService: FilterService,
+    private filterTransformationService: FilterTransformationService,
   ) {}
 
   async findOne(args: UserArgs, { select }: UserSelect): Promise<User> {
@@ -25,7 +25,7 @@ export class UserService {
   }
 
   async findAll(args: UsersArgs, { select }: UserSelect): Promise<User[]> {
-    args.where = this.filterService.transformWhere(args.where);
+    args.where = this.filterTransformationService.transformWhere(args.where);
     const filter = this.addExtraFilters(args.where)
       .addNonDeletedFilter()
       .buildFilter();

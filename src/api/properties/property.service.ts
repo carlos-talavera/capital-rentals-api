@@ -2,7 +2,11 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma, PrismaClient } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { AuthUser } from 'src/shared/auth/models';
-import { FileService, FilterService, PrismaService } from 'src/shared/modules';
+import {
+  FileService,
+  FilterTransformationService,
+  PrismaService,
+} from 'src/shared/modules';
 import {
   PropertiesArgs,
   PropertyArgs,
@@ -18,7 +22,7 @@ export class PropertyService {
 
   constructor(
     private prismaService: PrismaService,
-    private filterService: FilterService,
+    private filterTransformationService: FilterTransformationService,
     private fileService: FileService,
   ) {}
 
@@ -43,7 +47,7 @@ export class PropertyService {
     args: PropertiesArgs,
     { select }: PropertySelect,
   ): Promise<Property[]> {
-    args.where = this.filterService.transformWhere(args.where);
+    args.where = this.filterTransformationService.transformWhere(args.where);
     const filter = this.addExtraFilters(args.where)
       .addNonDeletedFilter()
       .addNonDeletedMediaFilter()

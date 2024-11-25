@@ -10,7 +10,7 @@ import {
 import { Property } from 'src/api/properties/models';
 import { PropertyService } from 'src/api/properties/property.service';
 import { AuthUser } from 'src/shared/auth/models';
-import { FilterService, PrismaService } from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import {
   TransactionArgs,
   TransactionCreateInput,
@@ -24,7 +24,7 @@ export class TransactionService {
 
   constructor(
     private prismaService: PrismaService,
-    private filterService: FilterService,
+    private filterTransformationService: FilterTransformationService,
     private propertyService: PropertyService,
   ) {}
 
@@ -49,7 +49,7 @@ export class TransactionService {
     args: TransactionsArgs,
     { select }: TransactionSelect,
   ): Promise<Transaction[]> {
-    args.where = this.filterService.transformWhere(args.where);
+    args.where = this.filterTransformationService.transformWhere(args.where);
 
     return this.prismaService.transaction.findMany({ ...args, select });
   }
