@@ -1,10 +1,10 @@
-interface BuildFilter<T> {
+interface FilterBuilder<T> {
   buildFilter(): T;
   addExtraFilters(filters: T): this;
   addNonDeletedFilter(): this;
 }
 
-export abstract class BaseFilterService<T> implements BuildFilter<T> {
+export abstract class BaseFilterService<T> implements FilterBuilder<T> {
   protected filter: T = {} as T;
 
   buildFilter(): T {
