@@ -1,0 +1,28 @@
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
+import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import { ParticipantCreateInput, ParticipantsArgs } from './dto';
+import { Participant, ParticipantSelect } from './models';
+import { ParticipantService } from './participant.service';
+
+@Resolver(() => Participant)
+export class ParticipantResolver {
+  constructor(private participantService: ParticipantService) {}
+
+  @Query(() => [Participant])
+  async participants(
+    @Args() args: ParticipantsArgs,
+    @GraphQLFields() { fields }: IGraphQLFields<ParticipantSelect>,
+  ): Promise<Participant[]> {
+    return this.participantService.findAll(args, fields);
+  }
+
+  @Mutation(() => Participant)
+  public async createParticipant(
+    @Args('data') data: ParticipantCreateInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<ParticipantSelect>,
+  ): Promise<Participant> {
+    return this.participantService.create(data, fields, user);
+  }
+}
