@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
-import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import {
+  FilterTransformationService,
+  LeadInterestFilterService,
+  PrismaService,
+} from 'src/shared/modules';
 import { formatCitiesForConnection } from 'src/shared/utils';
 import {
   LeadInterestCreateInput,
@@ -12,11 +15,10 @@ import { LeadInterest, LeadInterestSelect } from './models';
 
 @Injectable()
 export class LeadInterestService {
-  private filter: Prisma.EntityInterestWhereInput = {};
-
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
+    private leadInterestFilterService: LeadInterestFilterService,
   ) {}
 
   async findAll(
@@ -24,7 +26,8 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.addExtraFilters(args.where)
+    const filter = this.leadInterestFilterService
+      .addExtraFilters(args.where)
       .addNonDeletedFilter()
       .buildFilter();
 
@@ -108,30 +111,6 @@ export class LeadInterestService {
 
       return response;
     });
-  }
-
-  addNonDeletedFilter(): this {
-    this.filter = {
-      ...this.filter,
-      deletedAt: null,
-    };
-
-    return this;
-  }
-
-  addExtraFilters(filters: Prisma.EntityInterestWhereInput): this {
-    this.filter = {
-      ...this.filter,
-      ...filters,
-    };
-
-    return this;
-  }
-
-  buildFilter(): Prisma.EntityInterestWhereInput {
-    const builtFilter = this.filter;
-    this.filter = {};
-    return builtFilter;
   }
 
   private async ensureLeadInterestIsCreatable(
