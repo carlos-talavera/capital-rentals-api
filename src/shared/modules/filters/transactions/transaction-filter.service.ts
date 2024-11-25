@@ -19,14 +19,14 @@ export class TransactionFilterService extends BaseFilterService<Prisma.Transacti
     return this;
   }
 
-  addParticipantFullAccessFilter(): this {
+  addParticipantAccessLevelFilter(accessLevel: ParticipantAccessLevel): this {
     if (!this.filter.participants) {
       this.filter.participants = { some: {} };
     }
 
     this.filter.participants.some = {
       ...this.filter.participants.some,
-      accessLevel: ParticipantAccessLevel.FULL,
+      accessLevel,
     };
 
     return this;
