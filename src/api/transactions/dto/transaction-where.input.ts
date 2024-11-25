@@ -7,7 +7,7 @@ import {
   BooleanFilter,
   DateTimeFilter,
   NumberFilter,
-} from 'src/shared/modules/filters/dto';
+} from 'src/shared/modules/filters/common/dto';
 
 @InputType()
 export class TransactionWhereInput {

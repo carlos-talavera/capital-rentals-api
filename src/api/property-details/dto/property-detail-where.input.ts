@@ -6,7 +6,7 @@ import {
   DateTimeFilter,
   NumberFilter,
   StringFilter,
-} from 'src/shared/modules/filters/dto';
+} from 'src/shared/modules/filters/common/dto';
 
 @InputType()
 export class PropertyDetailWhereInput {

@@ -2,7 +2,10 @@ import { Field, InputType } from '@nestjs/graphql';
 import { Currency, OfferStatus } from '@prisma/client';
 import { IsOptional } from 'class-validator';
 import { EntityWhereInput } from 'src/api/entities/dto';
-import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
+import {
+  DateTimeFilter,
+  NumberFilter,
+} from 'src/shared/modules/filters/common/dto';
 
 @InputType()
 export class OfferWhereInput {

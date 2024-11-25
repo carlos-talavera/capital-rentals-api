@@ -3,12 +3,12 @@ import { IsOptional } from 'class-validator';
 import { CityWhereInput } from 'src/api/cities/dto';
 import { EntityWhereInput } from 'src/api/entities/dto';
 import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
-import { PropertyMediaListRelationFilter } from 'src/api/property-media/dto/property-media-list-relation-filter.input';
+import { PropertyMediaListRelationFilter } from 'src/api/property-media/dto';
 import {
   DateTimeFilter,
   NumberFilter,
   StringFilter,
-} from 'src/shared/modules/filters/dto';
+} from 'src/shared/modules/filters/common/dto';
 
 @InputType()
 export class PropertyWhereInput {

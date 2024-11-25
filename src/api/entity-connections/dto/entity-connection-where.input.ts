@@ -1,7 +1,10 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { InviteStatus } from '@prisma/client';
 import { IsOptional } from 'class-validator';
-import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
+import {
+  DateTimeFilter,
+  NumberFilter,
+} from 'src/shared/modules/filters/common/dto';
 
 @InputType()
 export class EntityConnectionWhereInput {
