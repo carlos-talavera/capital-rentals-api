@@ -9,24 +9,20 @@ import {
 import { Property } from 'src/api/properties/models';
 import { PropertyQuery } from 'src/api/properties/property.query';
 import { AuthUser } from 'src/shared/auth/models';
-import {
-  FilterTransformationService,
-  PrismaService,
-  TransactionFilterService,
-} from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import {
   TransactionArgs,
   TransactionCreateInput,
   TransactionsArgs,
 } from './dto';
 import { Transaction, TransactionSelect } from './models';
+import { TransactionQuery } from './transaction.query';
 
 @Injectable()
 export class TransactionService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private transactionFilterService: TransactionFilterService,
   ) {}
 
   async findOne(
@@ -34,17 +30,11 @@ export class TransactionService {
     { select }: TransactionSelect,
     user: AuthUser,
   ): Promise<Transaction> {
-    const filter = this.transactionFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .addParticipantAccessFilter(user.entity.uuid)
-      .buildFilter();
+    const query = new TransactionQuery(select, args.where);
+    query.filterByNonDeleted();
+    query.filterByParticipantAccess(user.entity.uuid);
 
-    return this.prismaService.transaction.findFirst({
-      ...args,
-      where: filter,
-      select,
-    });
+    return this.prismaService.transaction.findFirst(query.build());
   }
 
   async findAll(

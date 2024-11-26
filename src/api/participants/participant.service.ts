@@ -5,12 +5,12 @@ import {
   FilterTransformationService,
   ParticipantFilterService,
   PrismaService,
-  TransactionFilterService,
 } from 'src/shared/modules';
 import {
   checkRecordExistence,
   PrismaTransactionClient,
 } from 'src/shared/utils';
+import { TransactionQuery } from '../transactions/transaction.query';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
 
@@ -20,7 +20,6 @@ export class ParticipantService {
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
     private participantFilterService: ParticipantFilterService,
-    private transactionFilterService: TransactionFilterService,
   ) {}
 
   async findAll(
@@ -73,18 +72,12 @@ export class ParticipantService {
       data.transaction.connect.uuid,
     );
 
-    const filter = this.transactionFilterService
-      .addExtraFilters({
-        uuid: data.transaction.connect.uuid,
-      })
-      .addParticipantAccessFilter(user.entity.uuid)
-      .addParticipantAccessLevelFilter(ParticipantAccessLevel.FULL)
-      .buildFilter();
+    const query = new TransactionQuery({ uuid: true }, {});
+    query.filterByUuid(data.transaction.connect.uuid);
+    query.filterByParticipantAccess(user.entity.uuid);
+    query.filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
 
-    const participantAccess = await prisma.transaction.findFirst({
-      where: filter,
-      select: { uuid: true },
-    });
+    const participantAccess = await prisma.transaction.findFirst(query.build());
 
     if (!participantAccess) {
       throw new ForbiddenException(
