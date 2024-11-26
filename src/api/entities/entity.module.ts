@@ -5,5 +5,6 @@ import { EntityService } from './entity.service';
 @Module({
   imports: [],
   providers: [EntityService, EntityResolver],
+  exports: [EntityService],
 })
 export class EntityModule {}
