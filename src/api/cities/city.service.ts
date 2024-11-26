@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import {
-  CityFilterService,
-  FilterTransformationService,
-  PrismaService,
-} from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { CityQuery } from './city.query';
 import { CitiesArgs } from './dto';
 import { City, CitySelect } from './models';
 
@@ -12,16 +9,13 @@ export class CityService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private cityFilterService: CityFilterService,
   ) {}
 
   async findAll(args: CitiesArgs, { select }: CitySelect): Promise<City[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.cityFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .buildFilter();
+    const query = new CityQuery(select, args.where, args.orderBy);
+    query.filterByNonDeleted();
 
-    return this.prismaService.city.findMany({ ...args, where: filter, select });
+    return this.prismaService.city.findMany({ ...args, ...query.build() });
   }
 }
