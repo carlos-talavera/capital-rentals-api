@@ -1,31 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import {
-  FilterTransformationService,
-  PrismaService,
-  StateFilterService,
-} from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import { StatesArgs } from './dto';
 import { State, StateSelect } from './models';
+import { StateQuery } from './state.query';
 
 @Injectable()
 export class StateService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private stateFilterService: StateFilterService,
   ) {}
 
   async findAll(args: StatesArgs, { select }: StateSelect): Promise<State[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.stateFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .buildFilter();
+    const query = new StateQuery(select, args.where, args.orderBy);
+    query.filterByNonDeleted();
 
     return this.prismaService.state.findMany({
       ...args,
-      where: filter,
-      select,
+      ...query.build(),
     });
   }
 }
