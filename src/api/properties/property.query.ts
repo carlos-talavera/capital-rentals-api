@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { InviteStatus, Prisma } from '@prisma/client';
 import { BaseQuery } from 'src/shared/queries/base';
 
-@Injectable()
+@Injectable({ scope: Scope.TRANSIENT })
 export class PropertyQuery extends BaseQuery<
   Prisma.PropertySelect,
   Prisma.PropertyWhereInput,
