@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus, PrismaClient } from '@prisma/client';
+import { EntityType, PrismaClient } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
@@ -27,14 +27,9 @@ export class LeadService {
         data: {
           ...leadData,
           type: EntityType.LEAD,
-          connections: {
-            create: {
-              status: InviteStatus.ACCEPTED,
-              entityOf: {
-                connect: {
-                  uuid: user.entity.uuid,
-                },
-              },
+          createdBy: {
+            connect: {
+              uuid: user.entity.uuid,
             },
           },
           interests: {
