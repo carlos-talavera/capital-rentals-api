@@ -23,8 +23,9 @@ export class PropertyOwnerResolver {
   public async updatePropertyOwner(
     @Args('data') data: PropertyOwnerUpdateInput,
     @Args('where') where: EntityWhereUniqueInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
   ): Promise<Entity> {
-    return this.propertyOwnerService.update(data, where, fields);
+    return this.propertyOwnerService.update(data, where, fields, user);
   }
 }

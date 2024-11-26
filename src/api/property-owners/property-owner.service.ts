@@ -37,14 +37,14 @@ export class PropertyOwnerService {
     });
   }
 
-  // TODO: add validation to check if the user is allowed to update the property owner
   async update(
     data: PropertyOwnerUpdateInput,
     where: EntityWhereUniqueInput,
     { select }: EntitySelect,
+    user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyOwnerIsUpdatable(prisma, where.uuid);
+      await this.ensurePropertyOwnerIsUpdatable(prisma, where.uuid, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -61,6 +61,7 @@ export class PropertyOwnerService {
   private async ensurePropertyOwnerIsUpdatable(
     prisma: PrismaTransactionClient,
     ownerUuid: string,
+    user: AuthUser,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', ownerUuid);
 
@@ -68,12 +69,18 @@ export class PropertyOwnerService {
       where: {
         uuid: ownerUuid,
       },
-      select: { type: true },
+      select: { type: true, createdBy: { select: { uuid: true } } },
     });
 
     if (owner.type !== EntityType.OWNER) {
       throw new ForbiddenException(
         'The specified entity is not a property owner. Please verify the entity type and try again.',
+      );
+    }
+
+    if (owner.createdBy.uuid !== user.entity.uuid) {
+      throw new ForbiddenException(
+        'You do not have permission to update this property owner.',
       );
     }
   }
