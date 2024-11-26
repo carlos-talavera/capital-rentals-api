@@ -2,8 +2,6 @@ import { NotFoundException } from '@nestjs/common';
 import { PrismaModel } from './prisma-model.type';
 import { PrismaTransactionClient } from './prisma-transaction-client.type';
 
-// * Question: would passing the prisma instance to the checkRecordExistence method be a good idea?
-// * To reuse the connection from the transaction, and to avoid injecting the prisma service where it's not needed
 export async function checkRecordExistence(
   prisma: PrismaTransactionClient,
   model: PrismaModel,
