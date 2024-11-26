@@ -4,6 +4,7 @@ import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { EntityService } from 'src/api/entities/entity.service';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
+import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
 import { FileService, PrismaService } from 'src/shared/modules';
 import {
   checkRecordExistence,
@@ -83,9 +84,14 @@ export class PropertyOwnerService {
   ): Promise<Prisma.EntityCreateInput> {
     const { property, avatar, ...ownerData } = data;
 
-    const uploadedMediaUrls = await this.fileService.uploadMany(property.media);
+    // TODO: use property created ID to generate the key prefix
+    const uploadedMediaUrls = await this.fileService.uploadMany(
+      property.media,
+      `${PROPERTY_MEDIA_KEY_PREFIX}/0`,
+    );
 
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar);
+    // TODO: use property owner created ID to generate the key prefix
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
     const createData: Prisma.EntityCreateInput = {
       ...ownerData,
@@ -134,8 +140,10 @@ export class PropertyOwnerService {
   ): Promise<Prisma.EntityUpdateInput> {
     const updateData: Prisma.EntityUpdateInput = data;
 
+    // TODO: use property owner updated ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(
       data.avatar,
+      0,
     );
 
     if (uploadedAvatarUrl) {

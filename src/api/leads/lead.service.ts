@@ -86,7 +86,8 @@ export class LeadService {
     const { interests, avatar, ...leadData } = data;
     const { interestDetails, cities, moveInDate, ...interestData } = interests;
 
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar);
+    // TODO: use lead created ID to generate the key prefix
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
     const createData: Prisma.EntityCreateInput = {
       ...leadData,
@@ -124,8 +125,10 @@ export class LeadService {
   ): Promise<Prisma.EntityUpdateInput> {
     const updateData: Prisma.EntityUpdateInput = data;
 
+    // TODO: use lead updated ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(
       data.avatar,
+      0,
     );
 
     if (uploadedAvatarUrl) {

@@ -49,11 +49,14 @@ export class EntityService {
     });
   }
 
-  async uploadAvatar(avatar: GraphQLUpload): Promise<string | null> {
+  async uploadAvatar(
+    avatar: GraphQLUpload,
+    entityId: number,
+  ): Promise<string | null> {
     if (!avatar) {
       return null;
     }
 
-    return await this.fileService.uploadOne(avatar);
+    return await this.fileService.uploadOne(avatar, `entities/${entityId}`);
   }
 }

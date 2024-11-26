@@ -79,8 +79,10 @@ export class AgentService {
   ): Promise<Prisma.UserCreateInput> {
     const { entity, email, ...userData } = data;
 
+    // TODO: use agent created ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(
       entity.avatar,
+      0,
     );
 
     const { uuid: realtorProfessionUuid } = await prisma.profession.findFirst({
@@ -125,8 +127,10 @@ export class AgentService {
       },
     };
 
+    // TODO: use agent updated ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(
       data.entity.avatar,
+      0,
     );
 
     if (uploadedAvatarUrl) {
