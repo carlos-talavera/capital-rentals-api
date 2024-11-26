@@ -3,6 +3,7 @@ import {
   IsEmail,
   IsLowercase,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Length,
   MaxLength,
@@ -35,6 +36,7 @@ export class EntityCreateInput {
   @Field(() => String)
   phone: string;
 
-  @Field(() => GraphQLUpload)
+  @IsOptional()
+  @Field(() => GraphQLUpload, { nullable: true })
   avatar: GraphQLUpload;
 }
