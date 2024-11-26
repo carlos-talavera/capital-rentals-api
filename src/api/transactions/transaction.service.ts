@@ -3,13 +3,13 @@ import {
   OfferStatus,
   ParticipantAccessLevel,
   ParticipantStatus,
-  PrismaClient,
   TransactionStatus,
 } from '@prisma/client';
 import { Property } from 'src/api/properties/models';
 import { PropertyQuery } from 'src/api/properties/property.query';
 import { AuthUser } from 'src/shared/auth/models';
 import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { PrismaTransactionClient } from 'src/shared/types';
 import {
   TransactionArgs,
   TransactionCreateInput,
@@ -104,7 +104,7 @@ export class TransactionService {
   }
 
   private async findAccessibleProperty(
-    prisma: Partial<PrismaClient>,
+    prisma: PrismaTransactionClient,
     propertyUuid: string,
     user: AuthUser,
   ): Promise<Property> {

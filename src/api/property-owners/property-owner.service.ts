@@ -6,10 +6,8 @@ import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
 import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
 import { FileService, PrismaService } from 'src/shared/modules';
-import {
-  checkRecordExistence,
-  PrismaTransactionClient,
-} from 'src/shared/utils';
+import { PrismaTransactionClient } from 'src/shared/types';
+import { checkRecordExistence } from 'src/shared/utils';
 import { PropertyOwnerCreateInput, PropertyOwnerUpdateInput } from './dto';
 
 @Injectable()

@@ -5,10 +5,8 @@ import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
-import {
-  checkRecordExistence,
-  PrismaTransactionClient,
-} from 'src/shared/utils';
+import { PrismaTransactionClient } from 'src/shared/types';
+import { checkRecordExistence } from 'src/shared/utils';
 import { AgentCreateInput, AgentUpdateInput } from './dto';
 
 @Injectable()

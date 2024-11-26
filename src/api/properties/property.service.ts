@@ -8,10 +8,8 @@ import {
   FilterTransformationService,
   PrismaService,
 } from 'src/shared/modules';
-import {
-  checkRecordExistence,
-  PrismaTransactionClient,
-} from 'src/shared/utils';
+import { PrismaTransactionClient } from 'src/shared/types';
+import { checkRecordExistence } from 'src/shared/utils';
 import {
   PropertiesArgs,
   PropertyArgs,

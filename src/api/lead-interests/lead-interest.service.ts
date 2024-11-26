@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { LeadService } from 'src/api/leads/lead.service';
 import { AuthUser } from 'src/shared/auth/models';
 import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { PrismaTransactionClient } from 'src/shared/types';
 import {
   checkRecordExistence,
   formatCitiesForConnection,
-  PrismaTransactionClient,
 } from 'src/shared/utils';
 import {
   LeadInterestCreateInput,

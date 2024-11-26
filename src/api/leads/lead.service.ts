@@ -5,10 +5,10 @@ import { EntityService } from 'src/api/entities/entity.service';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
+import { PrismaTransactionClient } from 'src/shared/types';
 import {
   checkRecordExistence,
   formatCitiesForConnection,
-  PrismaTransactionClient,
 } from 'src/shared/utils';
 import { LeadCreateInput, LeadUpdateInput } from './dto';
 

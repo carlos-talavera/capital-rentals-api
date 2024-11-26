@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
-import { PrismaModel } from './prisma-model.type';
-import { PrismaTransactionClient } from './prisma-transaction-client.type';
+import { PrismaTransactionClient } from 'src/shared/types';
+
+type PrismaModel = keyof PrismaTransactionClient;
 
 export async function checkRecordExistence(
   prisma: PrismaTransactionClient,

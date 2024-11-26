@@ -2,10 +2,8 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { FilterTransformationService, PrismaService } from 'src/shared/modules';
-import {
-  checkRecordExistence,
-  PrismaTransactionClient,
-} from 'src/shared/utils';
+import { PrismaTransactionClient } from 'src/shared/types';
+import { checkRecordExistence } from 'src/shared/utils';
 import { TransactionQuery } from '../transactions/transaction.query';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
