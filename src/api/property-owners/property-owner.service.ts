@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus } from '@prisma/client';
+import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
+import { EntityService } from 'src/api/entities/entity.service';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
 import { FileService, PrismaService } from 'src/shared/modules';
@@ -15,6 +16,7 @@ export class PropertyOwnerService {
   constructor(
     private prismaService: PrismaService,
     private fileService: FileService,
+    private entityService: EntityService,
   ) {}
 
   async create(
@@ -23,47 +25,10 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      const { property, ...ownerData } = data;
-
-      const uploadedMediaUrls = await this.fileService.uploadMany(
-        property.media,
-      );
+      const createData = await this.prepareCreatePayload(data, user);
 
       const response = await prisma.entity.create({
-        data: {
-          ...ownerData,
-          type: EntityType.OWNER,
-          createdBy: {
-            connect: {
-              uuid: user.entity.uuid,
-            },
-          },
-          properties: {
-            create: {
-              ...property,
-              accesses: {
-                create: {
-                  status: InviteStatus.ACCEPTED,
-                  agent: {
-                    connect: {
-                      uuid: user.entity.uuid,
-                    },
-                  },
-                },
-              },
-              media: {
-                create: uploadedMediaUrls.map((url) => ({
-                  url,
-                })),
-              },
-              details: {
-                create: {
-                  ...property.details,
-                },
-              },
-            },
-          },
-        },
+        data: createData,
         select,
       });
 
@@ -80,9 +45,11 @@ export class PropertyOwnerService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensurePropertyOwnerIsUpdatable(prisma, where.uuid);
 
+      const updateData = await this.prepareUpdatePayload(data);
+
       const response = await prisma.entity.update({
         where,
-        data,
+        data: updateData,
         select,
       });
 
@@ -108,5 +75,73 @@ export class PropertyOwnerService {
         'The specified entity is not a property owner. Please verify the entity type and try again.',
       );
     }
+  }
+
+  private async prepareCreatePayload(
+    data: PropertyOwnerCreateInput,
+    user: AuthUser,
+  ): Promise<Prisma.EntityCreateInput> {
+    const { property, avatar, ...ownerData } = data;
+
+    const uploadedMediaUrls = await this.fileService.uploadMany(property.media);
+
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar);
+
+    const createData: Prisma.EntityCreateInput = {
+      ...ownerData,
+      type: EntityType.OWNER,
+      createdBy: {
+        connect: {
+          uuid: user.entity.uuid,
+        },
+      },
+      properties: {
+        create: {
+          ...property,
+          accesses: {
+            create: {
+              status: InviteStatus.ACCEPTED,
+              agent: {
+                connect: {
+                  uuid: user.entity.uuid,
+                },
+              },
+            },
+          },
+          media: {
+            create: uploadedMediaUrls.map((url) => ({
+              url,
+            })),
+          },
+          details: {
+            create: {
+              ...property.details,
+            },
+          },
+        },
+      },
+    };
+
+    if (uploadedAvatarUrl) {
+      createData.avatar = uploadedAvatarUrl;
+    }
+
+    return createData;
+  }
+
+  private async prepareUpdatePayload(
+    data: PropertyOwnerUpdateInput,
+  ): Promise<Prisma.EntityUpdateInput> {
+    const updateData: Prisma.EntityUpdateInput = data;
+
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+      data.avatar,
+    );
+
+    if (uploadedAvatarUrl) {
+      updateData.avatar = uploadedAvatarUrl;
+    }
+
+    return updateData;
   }
 }
