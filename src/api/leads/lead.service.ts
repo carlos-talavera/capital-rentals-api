@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType } from '@prisma/client';
+import { EntityType, Prisma } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
+import { EntityService } from 'src/api/entities/entity.service';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
@@ -13,7 +14,10 @@ import { LeadCreateInput, LeadUpdateInput } from './dto';
 
 @Injectable()
 export class LeadService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(
+    private prismaService: PrismaService,
+    private entityService: EntityService,
+  ) {}
 
   async create(
     data: LeadCreateInput,
@@ -21,34 +25,10 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      const { interests, ...leadData } = data;
-      const { interestDetails, cities, moveInDate, ...interestData } =
-        interests;
+      const createData = await this.prepareCreatePayload(data, user);
 
       const response = await prisma.entity.create({
-        data: {
-          ...leadData,
-          type: EntityType.LEAD,
-          createdBy: {
-            connect: {
-              uuid: user.entity.uuid,
-            },
-          },
-          interests: {
-            create: {
-              ...interestData,
-              moveInDate: new Date(moveInDate),
-              interestDetails: {
-                create: {
-                  ...interestDetails,
-                },
-              },
-              cities: {
-                create: formatCitiesForConnection(cities),
-              },
-            },
-          },
-        },
+        data: createData,
         select,
       });
 
@@ -65,9 +45,11 @@ export class LeadService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensureLeadIsUpdatable(prisma, where.uuid);
 
+      const updateData = await this.prepareUpdatePayload(data);
+
       const response = await prisma.entity.update({
         where,
-        data,
+        data: updateData,
         select,
       });
 
@@ -95,5 +77,61 @@ export class LeadService {
         'The specified entity is not a lead. Please verify the entity type and try again.',
       );
     }
+  }
+
+  private async prepareCreatePayload(
+    data: LeadCreateInput,
+    user: AuthUser,
+  ): Promise<Prisma.EntityCreateInput> {
+    const { interests, avatar, ...leadData } = data;
+    const { interestDetails, cities, moveInDate, ...interestData } = interests;
+
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar);
+
+    const createData: Prisma.EntityCreateInput = {
+      ...leadData,
+      type: EntityType.LEAD,
+      createdBy: {
+        connect: {
+          uuid: user.entity.uuid,
+        },
+      },
+      interests: {
+        create: {
+          ...interestData,
+          moveInDate: new Date(moveInDate),
+          interestDetails: {
+            create: {
+              ...interestDetails,
+            },
+          },
+          cities: {
+            create: formatCitiesForConnection(cities),
+          },
+        },
+      },
+    };
+
+    if (uploadedAvatarUrl) {
+      createData.avatar = uploadedAvatarUrl;
+    }
+
+    return createData;
+  }
+
+  private async prepareUpdatePayload(
+    data: LeadUpdateInput,
+  ): Promise<Prisma.EntityUpdateInput> {
+    const updateData: Prisma.EntityUpdateInput = data;
+
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+      data.avatar,
+    );
+
+    if (uploadedAvatarUrl) {
+      updateData.avatar = uploadedAvatarUrl;
+    }
+
+    return updateData;
   }
 }
