@@ -1,4 +1,5 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
 import {
   LeadInterestCreateInput,
@@ -24,17 +25,19 @@ export class LeadInterestResolver {
   @Mutation(() => LeadInterest)
   public async createLeadInterest(
     @Args('data') data: LeadInterestCreateInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
   ): Promise<LeadInterest> {
-    return this.leadInterestService.create(data, fields);
+    return this.leadInterestService.create(data, fields, user);
   }
 
   @Mutation(() => LeadInterest)
   public async updateLeadInterest(
     @Args('data') data: LeadInterestUpdateInput,
     @Args('where') where: LeadInterestWhereUniqueInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
   ): Promise<LeadInterest> {
-    return this.leadInterestService.update(data, where, fields);
+    return this.leadInterestService.update(data, where, fields, user);
   }
 }

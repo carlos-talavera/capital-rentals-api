@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { LeadService } from 'src/api/leads/lead.service';
+import { AuthUser } from 'src/shared/auth/models';
 import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import {
   checkRecordExistence,
@@ -19,6 +21,7 @@ export class LeadInterestService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
+    private leadService: LeadService,
   ) {}
 
   async findAll(
@@ -35,13 +38,13 @@ export class LeadInterestService {
     });
   }
 
-  // TODO: add validation to check if the user is allowed to create the lead interest
   async create(
     data: LeadInterestCreateInput,
     { select }: LeadInterestSelect,
+    user: AuthUser,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsCreatable(prisma, data);
+      await this.ensureLeadInterestIsCreatable(prisma, data, user);
 
       const { interestDetails, cities, moveInDate, ...interestData } = data;
 
@@ -65,14 +68,14 @@ export class LeadInterestService {
     });
   }
 
-  // TODO: add validation to check if the user is allowed to update the lead interest
   async update(
     data: LeadInterestUpdateInput,
     where: LeadInterestWhereUniqueInput,
     { select }: LeadInterestSelect,
+    user: AuthUser,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsUpdatable(prisma, where.uuid);
+      await this.ensureLeadInterestIsUpdatable(prisma, where.uuid, user);
 
       const {
         interestDetails,
@@ -113,16 +116,31 @@ export class LeadInterestService {
   private async ensureLeadInterestIsCreatable(
     prisma: PrismaTransactionClient,
     data: LeadInterestCreateInput,
+    user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
-
-    // TODO: add validation to check if entity is a lead
+    await this.leadService.ensureLeadIsUpdatable(
+      prisma,
+      data.entity.connect.uuid,
+      user,
+    );
   }
 
   private async ensureLeadInterestIsUpdatable(
     prisma: PrismaTransactionClient,
     leadInterestUuid: string,
+    user: AuthUser,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entityInterest', leadInterestUuid);
+
+    const leadInterest = await prisma.entityInterest.findUnique({
+      where: { uuid: leadInterestUuid },
+      select: { entity: { select: { uuid: true } } },
+    });
+
+    await this.leadService.ensureLeadIsUpdatable(
+      prisma,
+      leadInterest.entity.uuid,
+      user,
+    );
   }
 }

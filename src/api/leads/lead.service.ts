@@ -57,7 +57,7 @@ export class LeadService {
     });
   }
 
-  private async ensureLeadIsUpdatable(
+  async ensureLeadIsUpdatable(
     prisma: PrismaTransactionClient,
     leadUuid: string,
     user: AuthUser,
