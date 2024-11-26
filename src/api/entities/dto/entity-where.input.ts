@@ -39,6 +39,10 @@ export class EntityWhereInput {
   type?: EntityType;
 
   @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  avatar?: StringFilter;
+
+  @IsOptional()
   @Field(() => EntityConnectionListRelationFilter, { nullable: true })
   connections?: EntityConnectionListRelationFilter;
 
