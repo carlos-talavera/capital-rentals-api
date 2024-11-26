@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  FilterTransformationService,
-  LeadInterestFilterService,
-  PrismaService,
-} from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import {
   checkRecordExistence,
   formatCitiesForConnection,
@@ -15,6 +11,7 @@ import {
   LeadInterestUpdateInput,
   LeadInterestWhereUniqueInput,
 } from './dto';
+import { LeadInterestQuery } from './lead-interest.query';
 import { LeadInterest, LeadInterestSelect } from './models';
 
 @Injectable()
@@ -22,7 +19,6 @@ export class LeadInterestService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private leadInterestFilterService: LeadInterestFilterService,
   ) {}
 
   async findAll(
@@ -30,15 +26,12 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.leadInterestFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .buildFilter();
+    const query = new LeadInterestQuery(select, args.where, args.orderBy);
+    query.filterByNonDeleted();
 
     return this.prismaService.entityInterest.findMany({
       ...args,
-      where: filter,
-      select,
+      ...query.build(),
     });
   }
 
