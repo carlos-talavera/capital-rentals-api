@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import {
   EntityFilterService,
+  FileService,
   FilterTransformationService,
   PrismaService,
 } from 'src/shared/modules';
@@ -13,6 +15,7 @@ export class EntityService {
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
     private entityFilterService: EntityFilterService,
+    private fileService: FileService,
   ) {}
 
   async findOne(args: EntityArgs, { select }: EntitySelect): Promise<Entity> {
@@ -44,5 +47,13 @@ export class EntityService {
       where: filter,
       select,
     });
+  }
+
+  async uploadAvatar(avatar: GraphQLUpload): Promise<string | null> {
+    if (!avatar) {
+      return null;
+    }
+
+    return await this.fileService.uploadOne(avatar);
   }
 }
