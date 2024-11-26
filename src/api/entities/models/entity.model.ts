@@ -30,6 +30,15 @@ export class Entity {
   @Field(() => EntityType)
   type?: EntityType;
 
+  @Field(() => String, { nullable: true })
+  avatar?: string;
+
+  @Field(() => Entity, { nullable: true })
+  createdBy?: Entity;
+
+  @Field(() => [Entity])
+  entities?: Entity[];
+
   @Field(() => Profession)
   profession?: Profession;
 

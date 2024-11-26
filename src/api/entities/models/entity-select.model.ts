@@ -13,6 +13,9 @@ interface EntityPrismaSelect {
   email?: boolean;
   phone?: boolean;
   type?: boolean;
+  avatar?: boolean;
+  createdBy?: EntitySelect;
+  entities?: EntitySelect;
   profession?: ProfessionSelect;
   user?: UserSelect;
   accesses?: PropertyAccessSelect;
