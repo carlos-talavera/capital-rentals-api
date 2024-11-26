@@ -8,6 +8,7 @@ import {
   Length,
   MaxLength,
 } from 'class-validator';
+import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 
 @InputType()
 export class EntityUpdateInput {
@@ -38,4 +39,8 @@ export class EntityUpdateInput {
   @Length(8)
   @Field(() => String, { nullable: true })
   phone?: string;
+
+  @IsOptional()
+  @Field(() => GraphQLUpload, { nullable: true })
+  avatar: GraphQLUpload;
 }
