@@ -19,8 +19,6 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyOwnerIsCreatable(data);
-
       const { property, ...ownerData } = data;
 
       const uploadedMediaUrls = await this.fileService.uploadMany(
@@ -86,15 +84,6 @@ export class PropertyOwnerService {
 
       return response;
     });
-  }
-
-  private async ensurePropertyOwnerIsCreatable(
-    data: PropertyOwnerCreateInput,
-  ): Promise<void> {
-    await this.prismaService.checkRecordExistence(
-      'city',
-      data.property.city.connect.uuid,
-    );
   }
 
   private async ensurePropertyOwnerIsUpdatable(
