@@ -36,14 +36,14 @@ export class LeadService {
     });
   }
 
-  // TODO: add validation to check if the user is allowed to update the lead
   async update(
     data: LeadUpdateInput,
     where: EntityWhereUniqueInput,
     { select }: EntitySelect,
+    user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadIsUpdatable(prisma, where.uuid);
+      await this.ensureLeadIsUpdatable(prisma, where.uuid, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -60,6 +60,7 @@ export class LeadService {
   private async ensureLeadIsUpdatable(
     prisma: PrismaTransactionClient,
     leadUuid: string,
+    user: AuthUser,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', leadUuid);
 
@@ -69,12 +70,23 @@ export class LeadService {
       },
       select: {
         type: true,
+        createdBy: {
+          select: {
+            uuid: true,
+          },
+        },
       },
     });
 
     if (lead.type !== EntityType.LEAD) {
       throw new ForbiddenException(
         'The specified entity is not a lead. Please verify the entity type and try again.',
+      );
+    }
+
+    if (lead.createdBy.uuid !== user.entity.uuid) {
+      throw new ForbiddenException(
+        'You do not have permission to update this lead.',
       );
     }
   }

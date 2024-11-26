@@ -19,13 +19,13 @@ export class LeadResolver {
     return this.leadService.create(data, fields, user);
   }
 
-  // TODO: add validation to check if the user is allowed to update the lead
   @Mutation(() => Entity)
   public async updateLead(
     @Args('data') data: LeadUpdateInput,
     @Args('where') where: EntityWhereUniqueInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
   ): Promise<Entity> {
-    return this.leadService.update(data, where, fields);
+    return this.leadService.update(data, where, fields, user);
   }
 }
