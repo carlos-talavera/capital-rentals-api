@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus, Prisma, PrismaClient } from '@prisma/client';
+import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { AuthUser } from 'src/shared/auth/models';
 import {
@@ -8,6 +8,10 @@ import {
   PrismaService,
   PropertyFilterService,
 } from 'src/shared/modules';
+import {
+  checkRecordExistence,
+  PrismaTransactionClient,
+} from 'src/shared/utils';
 import {
   PropertiesArgs,
   PropertyArgs,
@@ -132,18 +136,12 @@ export class PropertyService {
 
   // TODO: check if the user is the agent who created the owner
   private async ensurePropertyIsCreatable(
-    prisma: Partial<PrismaClient>,
+    prisma: PrismaTransactionClient,
     data: PropertyCreateInput,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence(
-      'entity',
-      data.owner.connect.uuid,
-    );
+    await checkRecordExistence(prisma, 'entity', data.owner.connect.uuid);
 
-    await this.prismaService.checkRecordExistence(
-      'city',
-      data.city.connect.uuid,
-    );
+    await checkRecordExistence(prisma, 'city', data.city.connect.uuid);
 
     const owner = await prisma.entity.findUnique({
       where: {
@@ -160,11 +158,14 @@ export class PropertyService {
   }
 
   private async ensurePropertyIsUpdatable(
-    prisma: Partial<PrismaClient>,
+    prisma: PrismaTransactionClient,
     propertyUuid: string,
     user: AuthUser,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence('property', propertyUuid);
+    await checkRecordExistence(prisma, 'property', propertyUuid);
+
+    // TODO: add validation to check if I have access or my agency has access
+    // TODO: and status is ACCEPTED
 
     const filter = this.propertyFilterService
       .addExtraFilters({

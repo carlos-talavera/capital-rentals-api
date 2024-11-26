@@ -1,9 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import {
-  ParticipantAccessLevel,
-  ParticipantStatus,
-  PrismaClient,
-} from '@prisma/client';
+import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import {
   FilterTransformationService,
@@ -11,6 +7,10 @@ import {
   PrismaService,
   TransactionFilterService,
 } from 'src/shared/modules';
+import {
+  checkRecordExistence,
+  PrismaTransactionClient,
+} from 'src/shared/utils';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
 
@@ -61,16 +61,14 @@ export class ParticipantService {
   }
 
   async ensureParticipantIsCreatable(
-    prisma: Partial<PrismaClient>,
+    prisma: PrismaTransactionClient,
     data: ParticipantCreateInput,
     user: AuthUser,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence(
-      'entity',
-      data.entity.connect.uuid,
-    );
+    await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
 
-    await this.prismaService.checkRecordExistence(
+    await checkRecordExistence(
+      prisma,
       'transaction',
       data.transaction.connect.uuid,
     );

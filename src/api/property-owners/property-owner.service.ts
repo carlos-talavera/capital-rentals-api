@@ -1,9 +1,13 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus, PrismaClient } from '@prisma/client';
+import { EntityType, InviteStatus } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
 import { FileService, PrismaService } from 'src/shared/modules';
+import {
+  checkRecordExistence,
+  PrismaTransactionClient,
+} from 'src/shared/utils';
 import { PropertyOwnerCreateInput, PropertyOwnerUpdateInput } from './dto';
 
 @Injectable()
@@ -87,10 +91,10 @@ export class PropertyOwnerService {
   }
 
   private async ensurePropertyOwnerIsUpdatable(
-    prisma: Partial<PrismaClient>,
+    prisma: PrismaTransactionClient,
     ownerUuid: string,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence('entity', ownerUuid);
+    await checkRecordExistence(prisma, 'entity', ownerUuid);
 
     const owner = await prisma.entity.findUnique({
       where: {

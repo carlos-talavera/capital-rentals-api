@@ -1,10 +1,14 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, PrismaClient } from '@prisma/client';
+import { EntityType } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
-import { formatCitiesForConnection } from 'src/shared/utils';
+import {
+  checkRecordExistence,
+  formatCitiesForConnection,
+  PrismaTransactionClient,
+} from 'src/shared/utils';
 import { LeadCreateInput, LeadUpdateInput } from './dto';
 
 @Injectable()
@@ -72,10 +76,10 @@ export class LeadService {
   }
 
   private async ensureLeadIsUpdatable(
-    prisma: Partial<PrismaClient>,
+    prisma: PrismaTransactionClient,
     leadUuid: string,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence('entity', leadUuid);
+    await checkRecordExistence(prisma, 'entity', leadUuid);
 
     const lead = await prisma.entity.findUnique({
       where: {

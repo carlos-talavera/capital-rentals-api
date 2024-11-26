@@ -1,9 +1,13 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { EntityType, PrismaClient } from '@prisma/client';
+import { EntityType } from '@prisma/client';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
+import {
+  checkRecordExistence,
+  PrismaTransactionClient,
+} from 'src/shared/utils';
 import { AgentCreateInput, AgentUpdateInput } from './dto';
 
 @Injectable()
@@ -54,7 +58,7 @@ export class AgentService {
     return this.prismaService.$transaction(async (prisma) => {
       const { entity, ...userData } = data;
 
-      await this.ensureAgentIsUpdatable(where.uuid);
+      await this.ensureAgentIsUpdatable(prisma, where.uuid);
 
       const response = await prisma.user.update({
         where,
@@ -76,7 +80,7 @@ export class AgentService {
   }
 
   private async ensureAgentIsCreatable(
-    prisma: Partial<PrismaClient>,
+    prisma: PrismaTransactionClient,
     email: string,
   ): Promise<void> {
     const userExists = await prisma.user.findUnique({
@@ -88,7 +92,10 @@ export class AgentService {
     }
   }
 
-  private async ensureAgentIsUpdatable(agentUuid: string): Promise<void> {
-    await this.prismaService.checkRecordExistence('user', agentUuid);
+  private async ensureAgentIsUpdatable(
+    prisma: PrismaTransactionClient,
+    agentUuid: string,
+  ): Promise<void> {
+    await checkRecordExistence(prisma, 'user', agentUuid);
   }
 }

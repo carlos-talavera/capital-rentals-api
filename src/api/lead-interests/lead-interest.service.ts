@@ -4,7 +4,11 @@ import {
   LeadInterestFilterService,
   PrismaService,
 } from 'src/shared/modules';
-import { formatCitiesForConnection } from 'src/shared/utils';
+import {
+  checkRecordExistence,
+  formatCitiesForConnection,
+  PrismaTransactionClient,
+} from 'src/shared/utils';
 import {
   LeadInterestCreateInput,
   LeadInterestsArgs,
@@ -44,7 +48,7 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsCreatable(data);
+      await this.ensureLeadInterestIsCreatable(prisma, data);
 
       const { interestDetails, cities, moveInDate, ...interestData } = data;
 
@@ -75,7 +79,7 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsUpdatable(where, data);
+      await this.ensureLeadInterestIsUpdatable(prisma, where);
 
       const {
         interestDetails,
@@ -114,26 +118,18 @@ export class LeadInterestService {
   }
 
   private async ensureLeadInterestIsCreatable(
+    prisma: PrismaTransactionClient,
     data: LeadInterestCreateInput,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence(
-      'entity',
-      data.entity.connect.uuid,
-    );
+    await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
 
-    for (const cityUuid of data.cities) {
-      await this.prismaService.checkRecordExistence('city', cityUuid);
-    }
+    // TODO: add validation to check if entity is a lead
   }
 
   private async ensureLeadInterestIsUpdatable(
+    prisma: PrismaTransactionClient,
     where: LeadInterestWhereUniqueInput,
-    data: LeadInterestUpdateInput,
   ): Promise<void> {
-    await this.prismaService.checkRecordExistence('entityInterest', where.uuid);
-
-    for (const cityUuid of data.citiesToAdd) {
-      await this.prismaService.checkRecordExistence('city', cityUuid);
-    }
+    await checkRecordExistence(prisma, 'entityInterest', where.uuid);
   }
 }
