@@ -30,23 +30,27 @@ model Entity {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   professionId Int @map("profession_id")
+  createdById Int @map("created_by_id")
   firstName String @db.VarChar(50) @map("first_name")
   lastName String @db.VarChar(30) @map("last_name")
   email String @unique @db.VarChar(255)
   phone String @unique @db.VarChar(13)
   type EntityType
+  avatar String? @db.VarChar(255)
+  createdBy Entity? @relation("created_by", fields: [createdById], references: [id])
   profession Profession @relation(fields: [professionId], references: [id])
+  connections EntityConnection[] @relation("connections")
+  connectionOf EntityConnection[] @relation("connection_of")
+  entities Entity[] @relation("created_by")
   user User?
   offers Offer[]
   accesses PropertyAccess[]
   interests EntityInterest[]
   properties Property[]
   participants Participant[]
-  connections EntityConnection[] @relation("connections")
-  connectionOf EntityConnection[] @relation("connection_of")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")  
+  deletedAt DateTime? @map("deleted_at")
 
   @@map("entities")
   @@index([deletedAt])
@@ -56,6 +60,7 @@ enum EntityType {
   AGENT
   LEAD
   OWNER
+  AGENCY
 }
 
 model EntityConnection {
@@ -359,3 +364,36 @@ enum ParticipantStatus {
 enum ParticipantAccessLevel {
   FULL
 }
+
+// * Alternative to adding deletedBy field to all models to not clutter the User model
+// TODO: Do it when life is easier
+// model AuditLog {
+//   id Int @id @default(autoincrement())
+//   userId Int @map("user_id")
+//   modelId Int @map("model_id")
+//   modelType ModelType @map("model_type")
+//   deletedAt DateTime @default(now()) @map("deleted_at")
+//   user User @relation(fields: [userId], references: [id])
+
+//   @@map("audit_logs")
+//   @@index([userId, modelType])
+// }
+
+// enum ModelType {
+//   USER
+//   ENTITY
+//   ENTITY_CONNECTION
+//   PROFESSION
+//   ENTITY_INTEREST
+//   ENTITY_INTEREST_CITY
+//   PROPERTY
+//   PROPERTY_MEDIA
+//   PROPERTY_ACCESS
+//   PROPERTY_DETAIL
+//   CITY
+//   STATE
+//   COUNTRY
+//   TRANSACTION
+//   OFFER
+//   PARTICIPANT
+// }
