@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import {
-  EntityFilterService,
   FileService,
   FilterTransformationService,
   PrismaService,
 } from 'src/shared/modules';
 import { EntitiesArgs, EntityArgs } from './dto';
+import { EntityQuery } from './entity.query';
 import { Entity, EntitySelect } from './models';
 
 @Injectable()
@@ -14,21 +14,15 @@ export class EntityService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private entityFilterService: EntityFilterService,
     private fileService: FileService,
   ) {}
 
   async findOne(args: EntityArgs, { select }: EntitySelect): Promise<Entity> {
-    const filter = this.entityFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .addNonDeletedConnectionsFilter()
-      .buildFilter();
+    const query = new EntityQuery(select, args.where);
+    query.filterByNonDeleted();
+    query.filterByNonDeletedConnections();
 
-    return await this.prismaService.entity.findFirst({
-      where: filter,
-      select,
-    });
+    return await this.prismaService.entity.findFirst(query.build());
   }
 
   async findAll(
@@ -36,16 +30,13 @@ export class EntityService {
     { select }: EntitySelect,
   ): Promise<Entity[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.entityFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .addNonDeletedConnectionsFilter()
-      .buildFilter();
+    const query = new EntityQuery(select, args.where, args.orderBy);
+    query.filterByNonDeleted();
+    query.filterByNonDeletedConnections();
 
     return this.prismaService.entity.findMany({
       ...args,
-      where: filter,
-      select,
+      ...query.build(),
     });
   }
 
