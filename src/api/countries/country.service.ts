@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import {
-  CountryFilterService,
-  FilterTransformationService,
-  PrismaService,
-} from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { CountryQuery } from './country.query';
 import { CountriesArgs } from './dto';
 import { Country, CountrySelect } from './models';
 
@@ -12,7 +9,6 @@ export class CountryService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private countryFilterService: CountryFilterService,
   ) {}
 
   async findAll(
@@ -20,15 +16,12 @@ export class CountryService {
     { select }: CountrySelect,
   ): Promise<Country[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.countryFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .buildFilter();
+    const query = new CountryQuery(select, args.where, args.orderBy);
+    query.filterByNonDeleted();
 
     return this.prismaService.country.findMany({
       ...args,
-      where: filter,
-      select,
+      ...query.build(),
     });
   }
 }
