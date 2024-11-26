@@ -1,5 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { EntityType } from '@prisma/client';
+import { EntityType, Prisma } from '@prisma/client';
+import { EntityService } from 'src/api/entities/entity.service';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
@@ -12,37 +13,19 @@ import { AgentCreateInput, AgentUpdateInput } from './dto';
 
 @Injectable()
 export class AgentService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(
+    private prismaService: PrismaService,
+    private entityService: EntityService,
+  ) {}
 
   async create(data: AgentCreateInput, { select }: UserSelect): Promise<User> {
     return this.prismaService.$transaction(async (prisma) => {
-      const { entity, email, ...userData } = data;
+      await this.ensureAgentIsCreatable(prisma, data.email);
 
-      await this.ensureAgentIsCreatable(prisma, email);
-
-      const { uuid: realtorProfessionUuid } = await prisma.profession.findFirst(
-        {
-          where: { name: { equals: REALTOR_PROFESSION_NAME } },
-          select: { uuid: true },
-        },
-      );
+      const createData = await this.prepareCreatePayload(prisma, data);
 
       const response = await prisma.user.create({
-        data: {
-          ...userData,
-          email,
-          entity: {
-            create: {
-              ...entity,
-              type: EntityType.AGENT,
-              profession: {
-                connect: {
-                  uuid: realtorProfessionUuid,
-                },
-              },
-            },
-          },
-        },
+        data: createData,
         select,
       });
 
@@ -56,22 +39,13 @@ export class AgentService {
     { select }: UserSelect,
   ): Promise<User> {
     return this.prismaService.$transaction(async (prisma) => {
-      const { entity, ...userData } = data;
-
       await this.ensureAgentIsUpdatable(prisma, where.uuid);
+
+      const updateData = await this.prepareUpdatePayload(data);
 
       const response = await prisma.user.update({
         where,
-        data: {
-          ...userData,
-          entity: {
-            update: {
-              data: {
-                ...entity,
-              },
-            },
-          },
-        },
+        data: updateData,
         select,
       });
 
@@ -97,5 +71,68 @@ export class AgentService {
     agentUuid: string,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'user', agentUuid);
+  }
+
+  private async prepareCreatePayload(
+    prisma: PrismaTransactionClient,
+    data: AgentCreateInput,
+  ): Promise<Prisma.UserCreateInput> {
+    const { entity, email, ...userData } = data;
+
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+      entity.avatar,
+    );
+
+    const { uuid: realtorProfessionUuid } = await prisma.profession.findFirst({
+      where: { name: { equals: REALTOR_PROFESSION_NAME } },
+      select: { uuid: true },
+    });
+
+    const createData: Prisma.UserCreateInput = {
+      ...userData,
+      email,
+      entity: {
+        create: {
+          ...entity,
+          type: EntityType.AGENT,
+          profession: {
+            connect: {
+              uuid: realtorProfessionUuid,
+            },
+          },
+        },
+      },
+    };
+
+    if (uploadedAvatarUrl) {
+      createData.entity.create.avatar = uploadedAvatarUrl;
+    }
+
+    return createData;
+  }
+
+  private async prepareUpdatePayload(
+    data: AgentUpdateInput,
+  ): Promise<Prisma.UserUpdateInput> {
+    const updateData: Prisma.UserUpdateInput = {
+      ...data,
+      entity: {
+        update: {
+          data: {
+            ...data.entity,
+          },
+        },
+      },
+    };
+
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+      data.entity.avatar,
+    );
+
+    if (uploadedAvatarUrl) {
+      updateData.entity.update.avatar = uploadedAvatarUrl;
+    }
+
+    return updateData;
   }
 }
