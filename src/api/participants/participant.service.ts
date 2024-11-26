@@ -1,11 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
-import {
-  FilterTransformationService,
-  ParticipantFilterService,
-  PrismaService,
-} from 'src/shared/modules';
+import { FilterTransformationService, PrismaService } from 'src/shared/modules';
 import {
   checkRecordExistence,
   PrismaTransactionClient,
@@ -13,13 +9,13 @@ import {
 import { TransactionQuery } from '../transactions/transaction.query';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
+import { ParticipantQuery } from './participant.query';
 
 @Injectable()
 export class ParticipantService {
   constructor(
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
-    private participantFilterService: ParticipantFilterService,
   ) {}
 
   async findAll(
@@ -27,15 +23,12 @@ export class ParticipantService {
     { select }: ParticipantSelect,
   ): Promise<Participant[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.participantFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .buildFilter();
+    const query = new ParticipantQuery(select, args.where);
+    query.filterByNonDeleted();
 
     return this.prismaService.participant.findMany({
       ...args,
-      where: filter,
-      select,
+      ...query.build(),
     });
   }
 
