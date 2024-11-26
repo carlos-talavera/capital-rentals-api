@@ -1,13 +1,10 @@
 import { Module } from '@nestjs/common';
-import {
-  PropertyFilterModule,
-  TransactionFilterModule,
-} from 'src/shared/modules';
+import { TransactionFilterModule } from 'src/shared/modules';
 import { TransactionResolver } from './transaction.resolver';
 import { TransactionService } from './transaction.service';
 
 @Module({
-  imports: [TransactionFilterModule, PropertyFilterModule],
+  imports: [TransactionFilterModule],
   providers: [TransactionService, TransactionResolver],
 })
 export class TransactionModule {}

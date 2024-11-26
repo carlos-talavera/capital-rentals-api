@@ -7,7 +7,6 @@ import {
   FileService,
   FilterTransformationService,
   PrismaService,
-  PropertyFilterService,
 } from 'src/shared/modules';
 import {
   checkRecordExistence,
@@ -21,6 +20,7 @@ import {
   PropertyWhereUniqueInput,
 } from './dto';
 import { Property, PropertySelect } from './models';
+import { PropertyQuery } from './property.query';
 
 @Injectable()
 export class PropertyService {
@@ -28,7 +28,6 @@ export class PropertyService {
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
     private fileService: FileService,
-    private propertyFilterService: PropertyFilterService,
   ) {}
 
   async findOne(
@@ -36,17 +35,12 @@ export class PropertyService {
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property> {
-    const filter = this.propertyFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .addNonDeletedMediaFilter()
-      .addAgentAccessFilter(user.entity.uuid)
-      .buildFilter();
+    const query = new PropertyQuery(select, args.where);
+    query.filterByNonDeleted();
+    query.filterByNonDeletedMedia();
+    query.filterByAgentAccess(user.entity.uuid);
 
-    return await this.prismaService.property.findFirst({
-      where: filter,
-      select,
-    });
+    return await this.prismaService.property.findFirst(query.build());
   }
 
   async findAll(
@@ -54,16 +48,13 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const filter = this.propertyFilterService
-      .addExtraFilters(args.where)
-      .addNonDeletedFilter()
-      .addNonDeletedMediaFilter()
-      .buildFilter();
+    const query = new PropertyQuery(select, args.where, args.orderBy);
+    query.filterByNonDeleted();
+    query.filterByNonDeletedMedia();
 
     return this.prismaService.property.findMany({
       ...args,
-      where: filter,
-      select,
+      ...query.build(),
     });
   }
 
@@ -170,20 +161,15 @@ export class PropertyService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'property', propertyUuid);
 
-    // TODO: add validation to check if I have access or my agency has access
-    // TODO: and status is ACCEPTED
+    // TODO: add validation to check if the agency has access
 
-    const filter = this.propertyFilterService
-      .addExtraFilters({
-        uuid: propertyUuid,
-      })
-      .addAgentAccessFilter(user.entity.uuid)
-      .buildFilter();
+    const query = new PropertyQuery({ uuid: true }, {});
+    query.filterByUuid(propertyUuid);
+    query.filterByNonDeleted();
+    query.filterByAgentAccess(user.entity.uuid);
+    query.filterByAgentInviteStatus(InviteStatus.ACCEPTED);
 
-    const agentAccess = await prisma.property.findFirst({
-      where: filter,
-      select: { uuid: true },
-    });
+    const agentAccess = await prisma.property.findFirst(query.build());
 
     if (!agentAccess) {
       throw new ForbiddenException('You do not have access to this property.');

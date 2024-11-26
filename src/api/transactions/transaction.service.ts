@@ -7,11 +7,11 @@ import {
   TransactionStatus,
 } from '@prisma/client';
 import { Property } from 'src/api/properties/models';
+import { PropertyQuery } from 'src/api/properties/property.query';
 import { AuthUser } from 'src/shared/auth/models';
 import {
   FilterTransformationService,
   PrismaService,
-  PropertyFilterService,
   TransactionFilterService,
 } from 'src/shared/modules';
 import {
@@ -27,7 +27,6 @@ export class TransactionService {
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
     private transactionFilterService: TransactionFilterService,
-    private propertyFilterService: PropertyFilterService,
   ) {}
 
   async findOne(
@@ -119,24 +118,21 @@ export class TransactionService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<Property> {
-    const filter = this.propertyFilterService
-      .addExtraFilters({
-        uuid: propertyUuid,
-      })
-      .addNonDeletedFilter()
-      .addNonDeletedMediaFilter()
-      .addAgentAccessFilter(user.entity.uuid)
-      .buildFilter();
-
-    return await prisma.property.findFirst({
-      where: filter,
-      select: {
+    const query = new PropertyQuery(
+      {
         owner: {
           select: {
             uuid: true,
           },
         },
       },
-    });
+      {},
+    );
+    query.filterByUuid(propertyUuid);
+    query.filterByNonDeleted();
+    query.filterByNonDeletedMedia();
+    query.filterByAgentAccess(user.entity.uuid);
+
+    return await prisma.property.findFirst(query.build());
   }
 }
