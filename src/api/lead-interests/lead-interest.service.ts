@@ -72,7 +72,7 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsUpdatable(prisma, where);
+      await this.ensureLeadInterestIsUpdatable(prisma, where.uuid);
 
       const {
         interestDetails,
@@ -121,8 +121,8 @@ export class LeadInterestService {
 
   private async ensureLeadInterestIsUpdatable(
     prisma: PrismaTransactionClient,
-    where: LeadInterestWhereUniqueInput,
+    leadInterestUuid: string,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'entityInterest', where.uuid);
+    await checkRecordExistence(prisma, 'entityInterest', leadInterestUuid);
   }
 }
