@@ -3,18 +3,14 @@ import { Prisma } from '@prisma/client';
 import { BaseQuery } from 'src/shared/queries/base';
 
 /**
- * StateQuery provides methods for constructing and executing queries
- * related to the State model. It supports:
+ * StateQuery facilitates constructing and executing queries for the State model.
+ * It offers:
  *
- * - Select Methods: Initialize and refine nested selection structures
- *   to include specific fields and relationships. For detailed patterns and examples, see:
- *   docs/queries/select-methods.md
- * - Filter Methods: Apply various filters to narrow down query results
- *   based on different criteria such as UUIDs, relationships, and statuses.
- * - Sort Methods: Order query results by specified fields and directions.
+ * - **Selection**: Choose specific fields and relationships. See `docs/queries/select-methods.md` for details.
+ * - **Filtering**: Apply filters based on criteria like UUIDs, relationships, and statuses.
+ * - **Sorting**: Order results by specified fields and directions.
  *
- * This class leverages a fluent API to allow method chaining for building
- * complex queries efficiently.
+ * Supports a fluent API for method chaining to build complex queries efficiently.
  */
 @Injectable({ scope: Scope.TRANSIENT })
 export class StateQuery extends BaseQuery<
