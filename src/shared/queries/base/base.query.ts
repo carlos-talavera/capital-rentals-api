@@ -84,17 +84,17 @@ export abstract class BaseQuery<
     K1 extends keyof TWhereInput,
     K2 extends keyof TWhereInput[K1],
   >(key1: K1, key2: K2, value: TWhereInput[K1][K2]): void {
-    if (!this.where[key1]) {
+    if (!this.where[key1] || typeof this.where[key1] !== 'object') {
       this.where[key1] = {} as TWhereInput[K1];
     }
 
-    if (!this.where[key1][key2]) {
-      this.where[key1][key2] = value;
-    } else {
-      this.where[key1][key2] = {
-        ...this.where[key1][key2],
-        ...value,
-      };
+    if (!this.where[key1][key2] || typeof this.where[key1][key2] !== 'object') {
+      this.where[key1][key2] = {} as TWhereInput[K1][K2];
     }
+
+    this.where[key1][key2] = {
+      ...this.where[key1][key2],
+      ...value,
+    };
   }
 }
