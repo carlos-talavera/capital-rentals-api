@@ -46,6 +46,10 @@ export class PropertyQuery extends BaseQuery<
   }
 
   filterByUuid(uuid: string): this {
+    this.whereUnique = {
+      uuid,
+    };
+
     this.where = {
       ...this.where,
       uuid,

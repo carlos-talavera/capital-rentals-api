@@ -33,6 +33,10 @@ export class TransactionQuery extends BaseQuery<
   }
 
   filterByUuid(uuid: string): this {
+    this.whereUnique = {
+      uuid,
+    };
+
     this.where = {
       ...this.where,
       uuid,
