@@ -22,4 +22,30 @@ export class LeadInterestQuery extends BaseQuery<
   Prisma.EntityInterestWhereInput,
   Prisma.EntityInterestWhereUniqueInput,
   Prisma.EntityInterestOrderByWithRelationInput
-> {}
+> {
+  selectEntityUuid(): this {
+    if (!this.select.entity || typeof this.select.entity !== 'object') {
+      this.select.entity = { select: {} };
+    }
+
+    this.select.entity.select = {
+      ...this.select.entity.select,
+      uuid: true,
+    };
+
+    return this;
+  }
+
+  filterByUuid(uuid: string): this {
+    this.whereUnique = {
+      uuid,
+    };
+
+    this.where = {
+      ...this.where,
+      uuid,
+    };
+
+    return this;
+  }
+}
