@@ -80,6 +80,13 @@ export abstract class BaseQuery<
     return this;
   }
 
+  protected addCondition(condition: TWhereInput): void {
+    this.where = {
+      ...this.where,
+      ...condition,
+    };
+  }
+
   protected addNestedCondition<
     K1 extends keyof TWhereInput,
     K2 extends keyof TWhereInput[K1],

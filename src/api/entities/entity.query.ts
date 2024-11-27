@@ -50,10 +50,7 @@ export class EntityQuery extends BaseQuery<
       uuid,
     };
 
-    this.where = {
-      ...this.where,
-      uuid,
-    };
+    this.addCondition({ uuid });
 
     return this;
   }

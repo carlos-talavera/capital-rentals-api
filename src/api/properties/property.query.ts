@@ -50,10 +50,7 @@ export class PropertyQuery extends BaseQuery<
       uuid,
     };
 
-    this.where = {
-      ...this.where,
-      uuid,
-    };
+    this.addCondition({ uuid });
 
     return this;
   }

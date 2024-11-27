@@ -41,10 +41,7 @@ export class LeadInterestQuery extends BaseQuery<
       uuid,
     };
 
-    this.where = {
-      ...this.where,
-      uuid,
-    };
+    this.addCondition({ uuid });
 
     return this;
   }
