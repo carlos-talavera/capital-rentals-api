@@ -59,28 +59,13 @@ export class PropertyQuery extends BaseQuery<
   }
 
   filterByNonDeletedMedia(): this {
-    if (!this.where.media || typeof this.where.media !== 'object') {
-      this.where.media = { every: {} };
-    }
-
-    this.where.media.every = {
-      ...this.where.media.every,
-      deletedAt: null,
-    };
+    this.addNestedCondition('media', 'every', { deletedAt: null });
 
     return this;
   }
 
   filterByAgentAccess(uuid: string): this {
-    if (!this.where.accesses || typeof this.where.accesses !== 'object') {
-      this.where.accesses = { some: {} };
-    }
-
-    this.where.accesses.some = {
-      agent: {
-        uuid,
-      },
-    };
+    this.addNestedCondition('accesses', 'some', { agent: { uuid } });
 
     return this;
   }

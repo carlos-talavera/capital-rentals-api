@@ -59,14 +59,7 @@ export class EntityQuery extends BaseQuery<
   }
 
   filterByNonDeletedConnections(): this {
-    this.where = {
-      ...this.where,
-      connections: {
-        every: {
-          deletedAt: null,
-        },
-      },
-    };
+    this.addNestedCondition('connections', 'every', { deletedAt: null });
 
     return this;
   }

@@ -46,29 +46,13 @@ export class TransactionQuery extends BaseQuery<
   }
 
   filterByParticipantAccess(uuid: string): this {
-    if (!this.where.participants) {
-      this.where.participants = { some: {} };
-    }
-
-    this.where.participants.some = {
-      ...this.where.participants.some,
-      entity: {
-        uuid,
-      },
-    };
+    this.addNestedCondition('participants', 'every', { entity: { uuid } });
 
     return this;
   }
 
   filterByParticipantAccessLevel(accessLevel: ParticipantAccessLevel): this {
-    if (!this.where.participants) {
-      this.where.participants = { some: {} };
-    }
-
-    this.where.participants.some = {
-      ...this.where.participants.some,
-      accessLevel,
-    };
+    this.addNestedCondition('participants', 'some', { accessLevel });
 
     return this;
   }

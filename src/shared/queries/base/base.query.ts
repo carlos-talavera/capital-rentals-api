@@ -10,6 +10,9 @@ interface QueryBuilder<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
   filterByNonDeleted(): this;
 }
 
+// * Question: perhaps, include here selectUuid and filterByUuid?
+// * Even if there's one table that doesn't have a uuid, is it still a good idea to have it in the base query builder?
+
 /**
  * BaseQuery provides a foundational structure for building database queries
  * with selection, filtering, and sorting capabilities. This abstract class
@@ -75,5 +78,23 @@ export abstract class BaseQuery<
     };
 
     return this;
+  }
+
+  protected addNestedCondition<
+    K1 extends keyof TWhereInput,
+    K2 extends keyof TWhereInput[K1],
+  >(key1: K1, key2: K2, value: TWhereInput[K1][K2]): void {
+    if (!this.where[key1]) {
+      this.where[key1] = {} as TWhereInput[K1];
+    }
+
+    if (!this.where[key1][key2]) {
+      this.where[key1][key2] = value;
+    } else {
+      this.where[key1][key2] = {
+        ...this.where[key1][key2],
+        ...value,
+      };
+    }
   }
 }
