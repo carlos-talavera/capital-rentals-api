@@ -20,5 +20,6 @@ import { BaseQuery } from 'src/shared/queries/base';
 export class LeadInterestQuery extends BaseQuery<
   Prisma.EntityInterestSelect,
   Prisma.EntityInterestWhereInput,
+  Prisma.EntityInterestWhereUniqueInput,
   Prisma.EntityInterestOrderByWithRelationInput
 > {}

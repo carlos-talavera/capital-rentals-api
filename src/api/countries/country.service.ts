@@ -23,9 +23,13 @@ export class CountryService {
     });
     query.filterByNonDeleted();
 
+    const { where, orderBy, ...builtQuery } = query.build();
+
     return this.prismaService.country.findMany({
       ...args,
-      ...query.build(),
+      select: builtQuery.select,
+      where,
+      orderBy,
     });
   }
 }

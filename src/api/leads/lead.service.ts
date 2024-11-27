@@ -10,6 +10,7 @@ import {
   checkRecordExistence,
   formatCitiesForConnection,
 } from 'src/shared/utils';
+import { EntityQuery } from '../entities/entity.query';
 import { LeadCreateInput, LeadUpdateInput } from './dto';
 
 @Injectable()
@@ -64,19 +65,14 @@ export class LeadService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', leadUuid);
 
-    const lead = await prisma.entity.findUnique({
-      where: {
-        uuid: leadUuid,
-      },
-      select: {
-        type: true,
-        createdBy: {
-          select: {
-            uuid: true,
-          },
-        },
-      },
-    });
+    const query = new EntityQuery();
+    query.selectType();
+    query.selectCreatedByUuid();
+    query.filterByUuid(leadUuid);
+
+    const { select, whereUnique } = query.build();
+
+    const lead = await prisma.entity.findUnique({ select, where: whereUnique });
 
     if (lead.type !== EntityType.LEAD) {
       throw new ForbiddenException(

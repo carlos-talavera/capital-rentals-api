@@ -34,7 +34,12 @@ export class TransactionService {
     query.filterByNonDeleted();
     query.filterByParticipantAccess(user.entity.uuid);
 
-    return this.prismaService.transaction.findFirst(query.build());
+    const { where, ...builtQuery } = query.build();
+
+    return this.prismaService.transaction.findFirst({
+      select: builtQuery.select,
+      where,
+    });
   }
 
   async findAll(
@@ -115,6 +120,11 @@ export class TransactionService {
     query.filterByNonDeletedMedia();
     query.filterByAgentAccess(user.entity.uuid);
 
-    return await prisma.property.findFirst(query.build());
+    const { where, ...builtQuery } = query.build();
+
+    return await prisma.property.findFirst({
+      select: builtQuery.select,
+      where,
+    });
   }
 }

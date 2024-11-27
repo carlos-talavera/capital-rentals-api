@@ -38,7 +38,12 @@ export class PropertyService {
     query.filterByNonDeletedMedia();
     query.filterByAgentAccess(user.entity.uuid);
 
-    return await this.prismaService.property.findFirst(query.build());
+    const { where, ...builtQuery } = query.build();
+
+    return await this.prismaService.property.findFirst({
+      select: builtQuery.select,
+      where,
+    });
   }
 
   async findAll(
@@ -54,9 +59,13 @@ export class PropertyService {
     query.filterByNonDeleted();
     query.filterByNonDeletedMedia();
 
+    const { where, orderBy, ...builtQuery } = query.build();
+
     return this.prismaService.property.findMany({
       ...args,
-      ...query.build(),
+      select: builtQuery.select,
+      where,
+      orderBy,
     });
   }
 
@@ -172,7 +181,12 @@ export class PropertyService {
     query.filterByAgentAccess(user.entity.uuid);
     query.filterByAgentInviteStatus(InviteStatus.ACCEPTED);
 
-    const agentAccess = await prisma.property.findFirst(query.build());
+    const { where, ...builtQuery } = query.build();
+
+    const agentAccess = await prisma.property.findFirst({
+      select: builtQuery.select,
+      where,
+    });
 
     if (!agentAccess) {
       throw new ForbiddenException('You do not have access to this property.');

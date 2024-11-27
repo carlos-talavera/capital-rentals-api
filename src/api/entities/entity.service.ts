@@ -22,7 +22,12 @@ export class EntityService {
     query.filterByNonDeleted();
     query.filterByNonDeletedConnections();
 
-    return await this.prismaService.entity.findFirst(query.build());
+    const { where, ...builtQuery } = query.build();
+
+    return await this.prismaService.entity.findFirst({
+      select: builtQuery.select,
+      where,
+    });
   }
 
   async findAll(
@@ -38,9 +43,13 @@ export class EntityService {
     query.filterByNonDeleted();
     query.filterByNonDeletedConnections();
 
+    const { where, orderBy, ...builtQuery } = query.build();
+
     return this.prismaService.entity.findMany({
       ...args,
-      ...query.build(),
+      select: builtQuery.select,
+      where,
+      orderBy,
     });
   }
 

@@ -1,9 +1,10 @@
 import { QueryConfig } from 'src/shared/types';
 
-interface QueryBuilder<TSelect, TWhereInput, TOrderByInput> {
+interface QueryBuilder<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
   build(): {
     select: TSelect;
     where: TWhereInput;
+    whereUnique: TWhereUniqueInput;
     orderBy: TOrderByInput;
   };
   filterByNonDeleted(): this;
@@ -26,25 +27,45 @@ interface QueryBuilder<TSelect, TWhereInput, TOrderByInput> {
  * This class supports method chaining to facilitate the fluent construction
  * of complex queries, ensuring a flexible and reusable query-building framework.
  */
-export abstract class BaseQuery<TSelect, TWhereInput, TOrderByInput>
-  implements QueryBuilder<TSelect, TWhereInput, TOrderByInput>
+export abstract class BaseQuery<
+  TSelect,
+  TWhereInput,
+  TWhereUniqueInput,
+  TOrderByInput,
+> implements
+    QueryBuilder<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>
 {
   public select?: TSelect;
   public where?: TWhereInput;
+  public whereUnique?: TWhereUniqueInput;
   public orderBy?: TOrderByInput;
 
-  constructor(options: QueryConfig<TSelect, TWhereInput, TOrderByInput> = {}) {
+  constructor(
+    options: QueryConfig<
+      TSelect,
+      TWhereInput,
+      TWhereUniqueInput,
+      TOrderByInput
+    > = {},
+  ) {
     this.select = options.select || ({} as TSelect);
     this.where = options.where || ({} as TWhereInput);
+    this.whereUnique = options.whereUnique || ({} as TWhereUniqueInput);
     this.orderBy = options.orderBy || ({} as TOrderByInput);
   }
 
   build(): {
     select: TSelect;
     where: TWhereInput;
+    whereUnique: TWhereUniqueInput;
     orderBy: TOrderByInput;
   } {
-    return { select: this.select, where: this.where, orderBy: this.orderBy };
+    return {
+      select: this.select,
+      where: this.where,
+      whereUnique: this.whereUnique,
+      orderBy: this.orderBy,
+    };
   }
 
   filterByNonDeleted(): this {

@@ -20,6 +20,7 @@ import { BaseQuery } from 'src/shared/queries/base';
 export class PropertyQuery extends BaseQuery<
   Prisma.PropertySelect,
   Prisma.PropertyWhereInput,
+  Prisma.PropertyWhereUniqueInput,
   Prisma.PropertyOrderByWithRelationInput
 > {
   selectUuid(): this {

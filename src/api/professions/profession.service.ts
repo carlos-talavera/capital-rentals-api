@@ -22,9 +22,14 @@ export class ProfessionService {
       orderBy: args.orderBy,
     });
     query.filterByNonDeleted();
+
+    const { where, orderBy, ...builtQuery } = query.build();
+
     return this.prismaService.profession.findMany({
       ...args,
-      ...query.build(),
+      select: builtQuery.select,
+      where,
+      orderBy,
     });
   }
 }

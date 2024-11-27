@@ -20,9 +20,13 @@ export class StateService {
     });
     query.filterByNonDeleted();
 
+    const { where, orderBy, ...builtQuery } = query.build();
+
     return this.prismaService.state.findMany({
       ...args,
-      ...query.build(),
+      select: builtQuery.select,
+      where,
+      orderBy,
     });
   }
 }

@@ -28,9 +28,13 @@ export class ParticipantService {
     });
     query.filterByNonDeleted();
 
+    const { where, orderBy, ...builtQuery } = query.build();
+
     return this.prismaService.participant.findMany({
       ...args,
-      ...query.build(),
+      select: builtQuery.select,
+      where,
+      orderBy,
     });
   }
 
@@ -73,7 +77,12 @@ export class ParticipantService {
     query.filterByParticipantAccess(user.entity.uuid);
     query.filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
 
-    const participantAccess = await prisma.transaction.findFirst(query.build());
+    const { where, ...builtQuery } = query.build();
+
+    const participantAccess = await prisma.transaction.findFirst({
+      select: builtQuery.select,
+      where,
+    });
 
     if (!participantAccess) {
       throw new ForbiddenException(

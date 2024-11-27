@@ -36,9 +36,13 @@ export class LeadInterestService {
     });
     query.filterByNonDeleted();
 
+    const { where, orderBy, ...builtQuery } = query.build();
+
     return this.prismaService.entityInterest.findMany({
       ...args,
-      ...query.build(),
+      select: builtQuery.select,
+      where,
+      orderBy,
     });
   }
 

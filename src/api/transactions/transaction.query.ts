@@ -20,6 +20,7 @@ import { BaseQuery } from 'src/shared/queries/base';
 export class TransactionQuery extends BaseQuery<
   Prisma.TransactionSelect,
   Prisma.TransactionWhereInput,
+  Prisma.TransactionWhereUniqueInput,
   Prisma.TransactionOrderByWithRelationInput
 > {
   selectUuid(): this {
