@@ -1,7 +1,6 @@
+import { QueryConfig } from 'src/shared/types';
+
 interface QueryBuilder<TSelect, TWhereInput, TOrderByInput> {
-  select: TSelect;
-  where: TWhereInput;
-  orderBy?: TOrderByInput;
   build(): {
     select: TSelect;
     where: TWhereInput;
@@ -10,14 +9,35 @@ interface QueryBuilder<TSelect, TWhereInput, TOrderByInput> {
   filterByNonDeleted(): this;
 }
 
+/**
+ * BaseQuery provides a foundational structure for building database queries
+ * with selection, filtering, and sorting capabilities. This abstract class
+ * is designed to be extended by specific model query classes, enabling them
+ * to leverage a consistent query-building pattern.
+ *
+ * - Initialization: Configures initial query parameters (select, where, orderBy)
+ *   using the provided configuration options or defaults to empty objects.
+ * - Build Method: Assembles and returns the complete query object, combining
+ *   select, where, and orderBy clauses for execution.
+ * - Common Filter Methods: Includes filtering capabilities that are applicable
+ *   across all models, such as excluding logically deleted records via the
+ *   `filterByNonDeleted` method.
+ *
+ * This class supports method chaining to facilitate the fluent construction
+ * of complex queries, ensuring a flexible and reusable query-building framework.
+ */
 export abstract class BaseQuery<TSelect, TWhereInput, TOrderByInput>
   implements QueryBuilder<TSelect, TWhereInput, TOrderByInput>
 {
-  constructor(
-    public select: TSelect,
-    public where: TWhereInput,
-    public orderBy?: TOrderByInput,
-  ) {}
+  public select?: TSelect;
+  public where?: TWhereInput;
+  public orderBy?: TOrderByInput;
+
+  constructor(options: QueryConfig<TSelect, TWhereInput, TOrderByInput> = {}) {
+    this.select = options.select || ({} as TSelect);
+    this.where = options.where || ({} as TWhereInput);
+    this.orderBy = options.orderBy || ({} as TOrderByInput);
+  }
 
   build(): {
     select: TSelect;

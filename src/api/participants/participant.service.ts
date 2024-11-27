@@ -21,7 +21,11 @@ export class ParticipantService {
     { select }: ParticipantSelect,
   ): Promise<Participant[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new ParticipantQuery(select, args.where);
+    const query = new ParticipantQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
 
     return this.prismaService.participant.findMany({
@@ -63,7 +67,8 @@ export class ParticipantService {
       data.transaction.connect.uuid,
     );
 
-    const query = new TransactionQuery({ uuid: true }, {});
+    const query = new TransactionQuery();
+    query.selectUuid();
     query.filterByUuid(data.transaction.connect.uuid);
     query.filterByParticipantAccess(user.entity.uuid);
     query.filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);

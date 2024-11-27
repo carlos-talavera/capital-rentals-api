@@ -29,7 +29,11 @@ export class LeadInterestService {
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new LeadInterestQuery(select, args.where, args.orderBy);
+    const query = new LeadInterestQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
 
     return this.prismaService.entityInterest.findMany({

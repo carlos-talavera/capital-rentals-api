@@ -16,7 +16,11 @@ export class CountryService {
     { select }: CountrySelect,
   ): Promise<Country[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new CountryQuery(select, args.where, args.orderBy);
+    const query = new CountryQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
 
     return this.prismaService.country.findMany({

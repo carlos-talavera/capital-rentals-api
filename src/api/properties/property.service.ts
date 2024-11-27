@@ -33,7 +33,7 @@ export class PropertyService {
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery(select, args.where);
+    const query = new PropertyQuery({ select, where: args.where });
     query.filterByNonDeleted();
     query.filterByNonDeletedMedia();
     query.filterByAgentAccess(user.entity.uuid);
@@ -46,7 +46,11 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new PropertyQuery(select, args.where, args.orderBy);
+    const query = new PropertyQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
     query.filterByNonDeletedMedia();
 
@@ -161,7 +165,8 @@ export class PropertyService {
 
     // TODO: add validation to check if the agency has access
 
-    const query = new PropertyQuery({ uuid: true }, {});
+    const query = new PropertyQuery();
+    query.selectUuid();
     query.filterByUuid(propertyUuid);
     query.filterByNonDeleted();
     query.filterByAgentAccess(user.entity.uuid);

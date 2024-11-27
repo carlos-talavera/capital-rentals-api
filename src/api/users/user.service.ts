@@ -24,7 +24,11 @@ export class UserService {
 
   async findAll(args: UsersArgs, { select }: UserSelect): Promise<User[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new UserQuery(select, args.where, args.orderBy);
+    const query = new UserQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
 
     return this.prismaService.user.findMany({

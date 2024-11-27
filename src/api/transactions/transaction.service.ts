@@ -30,7 +30,7 @@ export class TransactionService {
     { select }: TransactionSelect,
     user: AuthUser,
   ): Promise<Transaction> {
-    const query = new TransactionQuery(select, args.where);
+    const query = new TransactionQuery({ select, where: args.where });
     query.filterByNonDeleted();
     query.filterByParticipantAccess(user.entity.uuid);
 
@@ -108,16 +108,8 @@ export class TransactionService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery(
-      {
-        owner: {
-          select: {
-            uuid: true,
-          },
-        },
-      },
-      {},
-    );
+    const query = new PropertyQuery();
+    query.selectOwnerUuid();
     query.filterByUuid(propertyUuid);
     query.filterByNonDeleted();
     query.filterByNonDeletedMedia();

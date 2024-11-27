@@ -18,7 +18,7 @@ export class EntityService {
   ) {}
 
   async findOne(args: EntityArgs, { select }: EntitySelect): Promise<Entity> {
-    const query = new EntityQuery(select, args.where);
+    const query = new EntityQuery({ select, where: args.where });
     query.filterByNonDeleted();
     query.filterByNonDeletedConnections();
 
@@ -30,7 +30,11 @@ export class EntityService {
     { select }: EntitySelect,
   ): Promise<Entity[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new EntityQuery(select, args.where, args.orderBy);
+    const query = new EntityQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
     query.filterByNonDeletedConnections();
 

@@ -16,7 +16,11 @@ export class ProfessionService {
     { select }: ProfessionSelect,
   ): Promise<Profession[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new ProfessionQuery(select, args.where, args.orderBy);
+    const query = new ProfessionQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
     return this.prismaService.profession.findMany({
       ...args,

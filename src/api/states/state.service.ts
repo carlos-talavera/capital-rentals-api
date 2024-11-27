@@ -13,7 +13,11 @@ export class StateService {
 
   async findAll(args: StatesArgs, { select }: StateSelect): Promise<State[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new StateQuery(select, args.where, args.orderBy);
+    const query = new StateQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
     query.filterByNonDeleted();
 
     return this.prismaService.state.findMany({
