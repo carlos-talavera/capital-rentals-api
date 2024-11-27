@@ -47,8 +47,21 @@ export class TransactionService {
     { select }: TransactionSelect,
   ): Promise<Transaction[]> {
     args.where = this.filterTransformationService.transformWhere(args.where);
+    const query = new TransactionQuery({
+      select,
+      where: args.where,
+      orderBy: args.orderBy,
+    });
+    query.filterByNonDeleted();
 
-    return this.prismaService.transaction.findMany({ ...args, select });
+    const { where, orderBy, ...builtQuery } = query.build();
+
+    return this.prismaService.transaction.findMany({
+      ...args,
+      select: builtQuery.select,
+      where,
+      orderBy,
+    });
   }
 
   async create(
