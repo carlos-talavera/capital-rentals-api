@@ -150,18 +150,19 @@ export class PropertyService {
     data: PropertyCreateInput,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', data.owner.connect.uuid);
-
     await checkRecordExistence(prisma, 'city', data.city.connect.uuid);
 
-    // TODO: add non deleted check
+    // TODO: remove this when role guards are implemented
+    const query = new EntityQuery();
+    query.selectType();
+    query.filterByUuid(data.owner.connect.uuid);
+    query.filterByNonDeleted();
+
+    const { select, whereUnique } = query.build();
 
     const owner = await prisma.entity.findUnique({
-      where: {
-        uuid: data.owner.connect.uuid,
-      },
-      select: {
-        type: true,
-      },
+      select,
+      where: whereUnique,
     });
 
     if (owner.type === EntityType.LEAD) {
