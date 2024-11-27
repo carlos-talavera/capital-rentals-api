@@ -1,5 +1,5 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { InviteStatus, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { BaseQuery } from 'src/shared/queries/base';
 
 /**
@@ -59,40 +59,26 @@ export class PropertyQuery extends BaseQuery<
   }
 
   filterByNonDeletedMedia(): this {
-    this.where = {
-      ...this.where,
-      media: {
-        every: {
-          deletedAt: null,
-        },
-      },
+    if (!this.where.media || typeof this.where.media !== 'object') {
+      this.where.media = { every: {} };
+    }
+
+    this.where.media.every = {
+      ...this.where.media.every,
+      deletedAt: null,
     };
 
     return this;
   }
 
   filterByAgentAccess(uuid: string): this {
-    this.where = {
-      ...this.where,
-      accesses: {
-        some: {
-          agent: {
-            uuid,
-          },
-        },
-      },
-    };
+    if (!this.where.accesses || typeof this.where.accesses !== 'object') {
+      this.where.accesses = { some: {} };
+    }
 
-    return this;
-  }
-
-  filterByAgentInviteStatus(status: InviteStatus): this {
-    this.where = {
-      ...this.where,
-      accesses: {
-        some: {
-          status,
-        },
+    this.where.accesses.some = {
+      agent: {
+        uuid,
       },
     };
 
