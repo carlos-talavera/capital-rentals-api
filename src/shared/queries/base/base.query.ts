@@ -8,6 +8,7 @@ interface QueryBuilder<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
     orderBy: TOrderByInput;
   };
   filterByNonDeleted(): this;
+  filterByUuid(uuid: string): this;
 }
 
 type BaseWhereInput<T> = {
@@ -64,6 +65,19 @@ export abstract class BaseQuery<
     this.where = {
       ...this.where,
       deletedAt: null,
+    };
+
+    return this;
+  }
+
+  filterByUuid(uuid: string): this {
+    this.whereUnique = {
+      uuid,
+    } as TWhereUniqueInput;
+
+    this.where = {
+      ...this.where,
+      uuid,
     };
 
     return this;

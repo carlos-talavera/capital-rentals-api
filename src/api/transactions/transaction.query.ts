@@ -18,16 +18,6 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
-  filterByUuid(uuid: string): this {
-    this.whereUnique = {
-      uuid,
-    };
-
-    this.addCondition({ uuid });
-
-    return this;
-  }
-
   filterByParticipantAccess(uuid: string): this {
     this.addNestedCondition('participants', 'every', { entity: { uuid } });
 

@@ -31,16 +31,6 @@ export class PropertyQuery extends BaseQuery<
     return this;
   }
 
-  filterByUuid(uuid: string): this {
-    this.whereUnique = {
-      uuid,
-    };
-
-    this.addCondition({ uuid });
-
-    return this;
-  }
-
   filterByNonDeletedMedia(): this {
     this.addNestedCondition('media', 'every', { deletedAt: null });
 

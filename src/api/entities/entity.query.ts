@@ -31,16 +31,6 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  filterByUuid(uuid: string): this {
-    this.whereUnique = {
-      uuid,
-    };
-
-    this.addCondition({ uuid });
-
-    return this;
-  }
-
   filterByNonDeletedConnections(): this {
     this.addNestedCondition('connections', 'every', { deletedAt: null });
 

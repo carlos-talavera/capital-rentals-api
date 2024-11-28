@@ -21,14 +21,4 @@ export class LeadInterestQuery extends BaseQuery<
 
     return this;
   }
-
-  filterByUuid(uuid: string): this {
-    this.whereUnique = {
-      uuid,
-    };
-
-    this.addCondition({ uuid });
-
-    return this;
-  }
 }
