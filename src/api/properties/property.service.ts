@@ -40,7 +40,7 @@ export class PropertyService {
       .filterByNonDeletedMedia()
       .filterByAgentAccess(user.entity.uuid);
 
-    return await this.prismaService.property.findFirst(query.build());
+    return this.prismaService.property.findFirst(query.build());
   }
 
   async findAll(

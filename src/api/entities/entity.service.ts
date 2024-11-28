@@ -24,7 +24,7 @@ export class EntityService {
     const query = new EntityQuery(select, where);
     query.filterByNonDeleted().filterByNonDeletedConnections();
 
-    return await this.prismaService.entity.findFirst(query.build());
+    return this.prismaService.entity.findFirst(query.build());
   }
 
   async findAll(
