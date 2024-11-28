@@ -35,9 +35,10 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     const query = new PropertyQuery(select, where);
-    query.filterByNonDeleted();
-    query.filterByNonDeletedMedia();
-    query.filterByAgentAccess(user.entity.uuid);
+    query
+      .filterByNonDeleted()
+      .filterByNonDeletedMedia()
+      .filterByAgentAccess(user.entity.uuid);
 
     return await this.prismaService.property.findFirst(query.build());
   }
