@@ -15,25 +15,6 @@ type BaseWhereInput<T> = {
   OR?: T[];
 };
 
-// * Question: perhaps, include here selectUuid and filterByUuid?
-// * Even if there's one table that doesn't have a uuid, is it still a good idea to have it in the base query builder?
-
-/**
- * BaseQuery is an abstract class for building database queries with features like
- * selection, filtering, grouping, and sorting. Extend this class to create specific
- * model queries using a consistent query-building pattern.
- *
- * Features:
- * - **Initialization**: Sets up query parameters (`select`, `where`, `orderBy`) with defaults.
- * - **Build Method**: Combines clauses into a complete query object.
- * - **Filtering**: Provides common filters, e.g., `filterByNonDeleted`.
- * - **Logical Grouping**: Supports `OR` and `AND` conditions with methods like `beginOr` and `endAnd`.
- * - **Method Chaining**: Enables fluent construction of complex queries.
- *
- * Error Handling:
- * - Prevents nested logical clauses for simplicity.
- * - Throws descriptive errors for misuse of logical operations.
- */
 export abstract class BaseQuery<
   TSelect,
   TWhereInput extends BaseWhereInput<TWhereInput>,
