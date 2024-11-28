@@ -141,16 +141,14 @@ export class LeadInterestService {
     await checkRecordExistence(prisma, 'entityInterest', leadInterestUuid);
 
     const query = new LeadInterestQuery();
-    query.selectEntityUuid();
-    query.filterByUuid(leadInterestUuid);
-    query.filterByNonDeleted();
+    query
+      .selectEntityUuid()
+      .filterByUuid(leadInterestUuid)
+      .filterByNonDeleted();
 
-    const { whereUnique, ...builtQuery } = query.build();
-
-    const leadInterest = await prisma.entityInterest.findUnique({
-      select: builtQuery.select,
-      where: whereUnique,
-    });
+    const leadInterest = await prisma.entityInterest.findUnique(
+      query.buildUnique(),
+    );
 
     await this.leadService.ensureLeadIsUpdatable(
       prisma,

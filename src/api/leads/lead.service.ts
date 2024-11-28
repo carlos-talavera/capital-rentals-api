@@ -70,9 +70,7 @@ export class LeadService {
     query.selectCreatedByUuid();
     query.filterByUuid(leadUuid);
 
-    const { select, whereUnique } = query.build();
-
-    const lead = await prisma.entity.findUnique({ select, where: whereUnique });
+    const lead = await prisma.entity.findUnique(query.buildUnique());
 
     if (lead.type !== EntityType.LEAD) {
       throw new ForbiddenException(

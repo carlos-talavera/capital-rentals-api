@@ -4,8 +4,11 @@ interface QueryBuilder<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
   build(): {
     select: TSelect;
     where: TWhereInput;
-    whereUnique: TWhereUniqueInput;
     orderBy: TOrderByInput;
+  };
+  buildUnique(): {
+    select: TSelect;
+    where: TWhereUniqueInput;
   };
   filterByNonDeleted(): this;
   filterByUuid(uuid: string): this;
@@ -26,7 +29,6 @@ export abstract class BaseQuery<
 {
   public select?: TSelect;
   public where?: TWhereInput;
-  public whereUnique?: TWhereUniqueInput;
   public orderBy?: TOrderByInput;
 
   private orMode: boolean = false;
@@ -43,21 +45,28 @@ export abstract class BaseQuery<
   ) {
     this.select = options.select || ({} as TSelect);
     this.where = options.where || ({} as TWhereInput);
-    this.whereUnique = options.whereUnique || ({} as TWhereUniqueInput);
     this.orderBy = options.orderBy || ({} as TOrderByInput);
   }
 
   build(): {
     select: TSelect;
     where: TWhereInput;
-    whereUnique: TWhereUniqueInput;
     orderBy: TOrderByInput;
   } {
     return {
       select: this.select,
       where: this.where,
-      whereUnique: this.whereUnique,
       orderBy: this.orderBy,
+    };
+  }
+
+  buildUnique(): {
+    select: TSelect;
+    where: TWhereUniqueInput;
+  } {
+    return {
+      select: this.select,
+      where: this.where as any as TWhereUniqueInput,
     };
   }
 
@@ -71,10 +80,6 @@ export abstract class BaseQuery<
   }
 
   filterByUuid(uuid: string): this {
-    this.whereUnique = {
-      uuid,
-    } as TWhereUniqueInput;
-
     this.where = {
       ...this.where,
       uuid,
