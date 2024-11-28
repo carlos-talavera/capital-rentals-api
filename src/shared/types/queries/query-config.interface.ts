@@ -1,11 +1,5 @@
-export interface QueryConfig<
-  TSelect,
-  TWhereInput,
-  TWhereUniqueInput,
-  TOrderByInput,
-> {
+export interface QueryConfig<TSelect, TWhereInput, TOrderByInput> {
   select?: TSelect;
   where?: TWhereInput;
-  whereUnique?: TWhereUniqueInput;
   orderBy?: TOrderByInput;
 }

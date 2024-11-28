@@ -35,14 +35,7 @@ export abstract class BaseQuery<
   private andMode: boolean = false;
   private conditionalGroups: TWhereInput[] = [];
 
-  constructor(
-    options: QueryConfig<
-      TSelect,
-      TWhereInput,
-      TWhereUniqueInput,
-      TOrderByInput
-    > = {},
-  ) {
+  constructor(options: QueryConfig<TSelect, TWhereInput, TOrderByInput> = {}) {
     this.select = options.select || ({} as TSelect);
     this.where = options.where || ({} as TWhereInput);
     this.orderBy = options.orderBy || ({} as TOrderByInput);
