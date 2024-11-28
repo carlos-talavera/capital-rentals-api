@@ -23,11 +23,11 @@ export class Offer {
   entity?: Entity;
 
   @Field(() => GraphQLISODateTime)
-  createdAt?: Date;
+  createdAt?: string;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt?: Date;
+  updatedAt?: string;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
-  deletedAt?: Date;
+  deletedAt?: string;
 }
