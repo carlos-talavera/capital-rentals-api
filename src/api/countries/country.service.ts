@@ -12,24 +12,13 @@ export class CountryService {
   ) {}
 
   async findAll(
-    args: CountriesArgs,
+    { where, ...args }: CountriesArgs,
     { select }: CountrySelect,
   ): Promise<Country[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new CountryQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new CountryQuery(select, where, args);
     query.filterByNonDeleted();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.country.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.country.findMany(query.build());
   }
 }

@@ -11,22 +11,14 @@ export class CityService {
     private filterTransformationService: FilterTransformationService,
   ) {}
 
-  async findAll(args: CitiesArgs, { select }: CitySelect): Promise<City[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new CityQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
+  async findAll(
+    { where, ...args }: CitiesArgs,
+    { select }: CitySelect,
+  ): Promise<City[]> {
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new CityQuery(select, where, args);
     query.filterByNonDeleted();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.city.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.city.findMany(query.build());
   }
 }

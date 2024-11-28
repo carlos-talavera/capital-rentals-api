@@ -17,40 +17,25 @@ export class EntityService {
     private fileService: FileService,
   ) {}
 
-  async findOne(args: EntityArgs, { select }: EntitySelect): Promise<Entity> {
-    const query = new EntityQuery({ select, where: args.where });
-    query.filterByNonDeleted();
-    query.filterByNonDeletedConnections();
+  async findOne(
+    { where }: EntityArgs,
+    { select }: EntitySelect,
+  ): Promise<Entity> {
+    const query = new EntityQuery(select, where);
+    query.filterByNonDeleted().filterByNonDeletedConnections();
 
-    const { where, ...builtQuery } = query.build();
-
-    return await this.prismaService.entity.findFirst({
-      select: builtQuery.select,
-      where,
-    });
+    return await this.prismaService.entity.findFirst(query.build());
   }
 
   async findAll(
-    args: EntitiesArgs,
+    { where, ...args }: EntitiesArgs,
     { select }: EntitySelect,
   ): Promise<Entity[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new EntityQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
-    query.filterByNonDeleted();
-    query.filterByNonDeletedConnections();
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new EntityQuery(select, where, args);
+    query.filterByNonDeleted().filterByNonDeletedConnections();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.entity.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.entity.findMany(query.build());
   }
 
   async uploadAvatar(

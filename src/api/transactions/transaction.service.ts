@@ -26,42 +26,26 @@ export class TransactionService {
   ) {}
 
   async findOne(
-    args: TransactionArgs,
+    { where }: TransactionArgs,
     { select }: TransactionSelect,
     user: AuthUser,
   ): Promise<Transaction> {
-    const query = new TransactionQuery({ select, where: args.where });
+    const query = new TransactionQuery(select, where);
     query.filterByNonDeleted();
     query.filterByParticipantAccess(user.entity.uuid);
 
-    const { where, ...builtQuery } = query.build();
-
-    return this.prismaService.transaction.findFirst({
-      select: builtQuery.select,
-      where,
-    });
+    return this.prismaService.transaction.findFirst(query.build());
   }
 
   async findAll(
-    args: TransactionsArgs,
+    { where, ...args }: TransactionsArgs,
     { select }: TransactionSelect,
   ): Promise<Transaction[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new TransactionQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new TransactionQuery(select, where, args);
     query.filterByNonDeleted();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.transaction.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.transaction.findMany(query.build());
   }
 
   async create(
@@ -126,18 +110,21 @@ export class TransactionService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery();
-    query.selectOwnerUuid();
-    query.filterByUuid(propertyUuid);
-    query.filterByNonDeleted();
-    query.filterByNonDeletedMedia();
-    query.filterByAgentAccess(user.entity.uuid);
+    const query = new PropertyQuery(
+      {
+        owner: {
+          select: {
+            uuid: true,
+          },
+        },
+      },
+      { uuid: propertyUuid },
+    );
+    query
+      .filterByNonDeleted()
+      .filterByNonDeletedMedia()
+      .filterByAgentAccess(user.entity.uuid);
 
-    const { where, ...builtQuery } = query.build();
-
-    return await prisma.property.findFirst({
-      select: builtQuery.select,
-      where,
-    });
+    return await prisma.property.findFirst(query.build());
   }
 }

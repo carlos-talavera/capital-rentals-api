@@ -12,24 +12,13 @@ export class ProfessionService {
   ) {}
 
   async findAll(
-    args: ProfessionsArgs,
+    { where, ...args }: ProfessionsArgs,
     { select }: ProfessionSelect,
   ): Promise<Profession[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new ProfessionQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new ProfessionQuery(select, where, args);
     query.filterByNonDeleted();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.profession.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.profession.findMany(query.build());
   }
 }

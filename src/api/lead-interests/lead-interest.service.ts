@@ -25,25 +25,14 @@ export class LeadInterestService {
   ) {}
 
   async findAll(
-    args: LeadInterestsArgs,
+    { where, ...args }: LeadInterestsArgs,
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new LeadInterestQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new LeadInterestQuery(select, where, args);
     query.filterByNonDeleted();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.entityInterest.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.entityInterest.findMany(query.build());
   }
 
   async create(
@@ -140,11 +129,9 @@ export class LeadInterestService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entityInterest', leadInterestUuid);
 
-    const query = new LeadInterestQuery();
-    query
-      .selectEntityUuid()
-      .filterByUuid(leadInterestUuid)
-      .filterByNonDeleted();
+    const query = new LeadInterestQuery({}, { uuid: leadInterestUuid });
+    query.selectEntityUuid();
+    query.filterByNonDeleted();
 
     const leadInterest = await prisma.entityInterest.findUnique(
       query.buildUnique(),

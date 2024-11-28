@@ -1,18 +1,40 @@
-import { QueryConfig } from 'src/shared/types';
-
-interface QueryBuilder<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
-  build(): {
-    select: TSelect;
-    where: TWhereInput;
-    orderBy: TOrderByInput;
-  };
-  buildUnique(): {
-    select: TSelect;
-    where: TWhereUniqueInput;
-  };
+interface QueryOperations<
+  TSelect,
+  TWhereInput,
+  TWhereUniqueInput,
+  TOrderByInput,
+> {
+  build(): QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>;
+  buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput>;
   filterByNonDeleted(): this;
   filterByUuid(uuid: string): this;
+  beginOr(): this;
+  endOr(): this;
+  beginAnd(): this;
+  endAnd(): this;
+  markConditionalGroupBoundary(): this;
 }
+
+type QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> = {
+  select: TSelect;
+  where: TWhereInput;
+  orderBy?: TOrderByInput;
+  cursor?: TWhereUniqueInput;
+  take?: number;
+  skip?: number;
+};
+
+type UniqueQueryData<TSelect, TWhereUniqueInput> = {
+  select: TSelect;
+  where: TWhereUniqueInput;
+};
+
+type QueryOptions<TOrderByInput, TWhereUniqueInput> = {
+  orderBy?: TOrderByInput;
+  cursor?: TWhereUniqueInput;
+  take?: number;
+  skip?: number;
+};
 
 type BaseWhereInput<T> = {
   AND?: T | T[];
@@ -25,38 +47,35 @@ export abstract class BaseQuery<
   TWhereUniqueInput,
   TOrderByInput,
 > implements
-    QueryBuilder<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>
+    QueryOperations<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>
 {
-  public select?: TSelect;
-  public where?: TWhereInput;
-  public orderBy?: TOrderByInput;
+  public select: TSelect;
+  public where: TWhereInput;
+  public options?: QueryOptions<TOrderByInput, TWhereUniqueInput>;
 
   private orMode: boolean = false;
   private andMode: boolean = false;
   private conditionalGroups: TWhereInput[] = [];
 
-  constructor(options: QueryConfig<TSelect, TWhereInput, TOrderByInput> = {}) {
-    this.select = options.select || ({} as TSelect);
-    this.where = options.where || ({} as TWhereInput);
-    this.orderBy = options.orderBy || ({} as TOrderByInput);
+  constructor(
+    select: TSelect | (keyof TSelect)[],
+    where: TWhereInput,
+    options?: QueryOptions<TOrderByInput, TWhereUniqueInput>,
+  ) {
+    this.addSelect(select);
+    this.where = where;
+    this.options = options;
   }
 
-  build(): {
-    select: TSelect;
-    where: TWhereInput;
-    orderBy: TOrderByInput;
-  } {
+  build(): QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
     return {
       select: this.select,
       where: this.where,
-      orderBy: this.orderBy,
+      ...this.options,
     };
   }
 
-  buildUnique(): {
-    select: TSelect;
-    where: TWhereUniqueInput;
-  } {
+  buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput> {
     return {
       select: this.select,
       where: this.where as any as TWhereUniqueInput,
@@ -157,6 +176,7 @@ export abstract class BaseQuery<
     };
   }
 
+  // TODO: add support for OR and AND in nested conditions
   protected addNestedCondition<
     K1 extends keyof TWhereInput,
     K2 extends keyof TWhereInput[K1],
@@ -185,6 +205,24 @@ export abstract class BaseQuery<
     this.where = {
       ...this.where,
       [key]: [...existingConditions, ...this.conditionalGroups],
+    };
+  }
+
+  private addSelect(fields: TSelect | (keyof TSelect)[]): void {
+    if (!this.select) this.select = {} as TSelect;
+
+    if (Array.isArray(fields)) {
+      this.select = fields.reduce((acc, key) => {
+        (acc as Record<string, boolean>)[key as string] = true;
+        return acc;
+      }, this.select);
+
+      return;
+    }
+
+    this.select = {
+      ...this.select,
+      ...fields,
     };
   }
 }

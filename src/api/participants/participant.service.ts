@@ -17,25 +17,14 @@ export class ParticipantService {
   ) {}
 
   async findAll(
-    args: ParticipantsArgs,
+    { where, ...args }: ParticipantsArgs,
     { select }: ParticipantSelect,
   ): Promise<Participant[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new ParticipantQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new ParticipantQuery(select, where, args);
     query.filterByNonDeleted();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.participant.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.participant.findMany(query.build());
   }
 
   async create(
@@ -71,18 +60,13 @@ export class ParticipantService {
       data.transaction.connect.uuid,
     );
 
-    const query = new TransactionQuery();
-    query.selectUuid();
-    query.filterByUuid(data.transaction.connect.uuid);
+    const query = new TransactionQuery(['uuid'], {
+      uuid: data.transaction.connect.uuid,
+    });
     query.filterByParticipantAccess(user.entity.uuid);
     query.filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
 
-    const { where, ...builtQuery } = query.build();
-
-    const participantAccess = await prisma.transaction.findFirst({
-      select: builtQuery.select,
-      where,
-    });
+    const participantAccess = await prisma.transaction.findFirst(query.build());
 
     if (!participantAccess) {
       throw new ForbiddenException(

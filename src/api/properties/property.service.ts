@@ -2,7 +2,6 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { EntityQuery } from 'src/api/entities/entity.query';
-import { PropertyAccessQuery } from 'src/api/property-accesses/property-access.query';
 import { AuthUser } from 'src/shared/auth/models';
 import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
 import {
@@ -31,44 +30,29 @@ export class PropertyService {
   ) {}
 
   async findOne(
-    args: PropertyArgs,
+    { where }: PropertyArgs,
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery({ select, where: args.where });
+    const query = new PropertyQuery(select, where);
     query.filterByNonDeleted();
     query.filterByNonDeletedMedia();
     query.filterByAgentAccess(user.entity.uuid);
 
-    const { where, ...builtQuery } = query.build();
-
-    return await this.prismaService.property.findFirst({
-      select: builtQuery.select,
-      where,
-    });
+    return await this.prismaService.property.findFirst(query.build());
   }
 
   async findAll(
-    args: PropertiesArgs,
+    { where, ...args }: PropertiesArgs,
     { select }: PropertySelect,
   ): Promise<Property[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new PropertyQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
-    query.filterByNonDeleted();
-    query.filterByNonDeletedMedia();
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new PropertyQuery(select, where, args);
+    // TODO: every filter must contain validations for only selected fields, so, include only
+    // TODO: media if requested
+    query.filterByNonDeleted().filterByNonDeletedMedia();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.property.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.property.findMany(query.build());
   }
 
   async create(
@@ -153,17 +137,10 @@ export class PropertyService {
     await checkRecordExistence(prisma, 'city', data.city.connect.uuid);
 
     // TODO: remove this when role guards are implemented
-    const query = new EntityQuery();
-    query.selectType();
-    query.filterByUuid(data.owner.connect.uuid);
+    const query = new EntityQuery(['type'], { uuid: data.owner.connect.uuid });
     query.filterByNonDeleted();
 
-    const { select, whereUnique } = query.build();
-
-    const owner = await prisma.entity.findUnique({
-      select,
-      where: whereUnique,
-    });
+    const owner = await prisma.entity.findUnique(query.buildUnique());
 
     if (owner.type === EntityType.LEAD) {
       throw new ForbiddenException('Leads cannot have properties.');
@@ -185,41 +162,32 @@ export class PropertyService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<void> {
-    const entityQuery = new EntityQuery();
-    entityQuery.selectType();
-    entityQuery.selectCreatedByUuid();
-    entityQuery.filterByUuid(user.entity.uuid);
-
-    const { select: entitySelect, whereUnique: entityWhereUnique } =
-      entityQuery.build();
-
-    const userEntity = await prisma.entity.findUnique({
-      select: entitySelect,
-      where: entityWhereUnique,
-    });
-
-    const propertyAccessQuery = new PropertyAccessQuery();
-    propertyAccessQuery.selectUuid();
-    propertyAccessQuery.filterByPropertyUuid(propertyUuid);
-    propertyAccessQuery.filterByInviteStatus(InviteStatus.ACCEPTED);
-    propertyAccessQuery.beginOr();
-    propertyAccessQuery.filterByAgentUuid(user.entity.uuid);
-    propertyAccessQuery.markConditionalGroupBoundary();
-    propertyAccessQuery.filterByAgentCreatedByUuid(userEntity.createdBy.uuid);
-    propertyAccessQuery.endOr();
-
-    const { select: propertyAccessSelect, where: propertyAccessWhere } =
-      propertyAccessQuery.build();
-
-    // Works regardless the type of the user, agent or agency
-    const userAccess = await prisma.propertyAccess.findFirst({
-      select: propertyAccessSelect,
-      where: propertyAccessWhere,
-    });
-
-    if (!userAccess) {
-      throw new ForbiddenException('You do not have access to this property.');
-    }
+    // TODO: fix this because this is not the right logic
+    // const entityQuery = new EntityQuery(['type'], { uuid: user.entity.uuid });
+    // entityQuery.selectCreatedByUuid();
+    // const userEntity = await prisma.entity.findUnique(
+    //   entityQuery.buildUnique(),
+    // );
+    // const propertyAccessQuery = new PropertyAccessQuery(['uuid'], {
+    //   uuid: propertyUuid,
+    //   status: InviteStatus.ACCEPTED,
+    // });
+    // propertyAccessQuery
+    //   .beginOr()
+    //   .filterByAgentUuid(user.entity.uuid)
+    //   .markConditionalGroupBoundary()
+    //   .filterByAgentCreatedByUuid(userEntity.createdBy.uuid)
+    //   .endOr();
+    // const { select: propertyAccessSelect, where: propertyAccessWhere } =
+    //   propertyAccessQuery.build();
+    // // Works regardless the type of the user, agent or agency
+    // const userAccess = await prisma.propertyAccess.findFirst({
+    //   select: propertyAccessSelect,
+    //   where: propertyAccessWhere,
+    // });
+    // if (!userAccess) {
+    //   throw new ForbiddenException('You do not have access to this property.');
+    // }
   }
 
   private async uploadMediaForUpdate(

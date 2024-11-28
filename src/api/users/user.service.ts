@@ -22,22 +22,14 @@ export class UserService {
     }
   }
 
-  async findAll(args: UsersArgs, { select }: UserSelect): Promise<User[]> {
-    args.where = this.filterTransformationService.transformWhere(args.where);
-    const query = new UserQuery({
-      select,
-      where: args.where,
-      orderBy: args.orderBy,
-    });
+  async findAll(
+    { where, ...args }: UsersArgs,
+    { select }: UserSelect,
+  ): Promise<User[]> {
+    where = this.filterTransformationService.transformWhere(where);
+    const query = new UserQuery(select, where, args);
     query.filterByNonDeleted();
 
-    const { where, orderBy, ...builtQuery } = query.build();
-
-    return this.prismaService.user.findMany({
-      ...args,
-      select: builtQuery.select,
-      where,
-      orderBy,
-    });
+    return this.prismaService.user.findMany(query.build());
   }
 }
