@@ -188,8 +188,6 @@ export abstract class BaseQuery<
   }
 
   private addSelect(fields: TSelect | (keyof TSelect)[]): void {
-    if (!this.select) this.select = {} as TSelect;
-
     if (Array.isArray(fields)) {
       this.select = fields.reduce((acc, key) => {
         (acc as Record<string, boolean>)[key as string] = true;
