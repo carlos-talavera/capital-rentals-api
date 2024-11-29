@@ -71,6 +71,7 @@ export abstract class BaseQuery<
     }
 
     this.orMode = true;
+    this.conditionalGroups.push({} as TWhereInput);
 
     return this;
   }
@@ -95,6 +96,7 @@ export abstract class BaseQuery<
     }
 
     this.andMode = true;
+    this.conditionalGroups.push({} as TWhereInput);
 
     return this;
   }
@@ -125,13 +127,7 @@ export abstract class BaseQuery<
 
   protected addCondition(condition: TWhereInput): void {
     if (this.conditionalGroups.length > 0) {
-      const lastGroup =
-        this.conditionalGroups[this.conditionalGroups.length - 1];
-      this.conditionalGroups[this.conditionalGroups.length - 1] = {
-        ...lastGroup,
-        ...condition,
-      };
-
+      this.addConditionToGroup(condition);
       return;
     }
 
@@ -141,21 +137,39 @@ export abstract class BaseQuery<
     };
   }
 
-  // TODO: add support for OR and AND in nested conditions
   protected addNestedCondition<
     K1 extends keyof TWhereInput,
     K2 extends keyof TWhereInput[K1],
-  >(key1: K1, key2: K2, value: TWhereInput[K1][K2]): void {
-    if (!this.where[key1] || typeof this.where[key1] !== 'object') {
-      this.where[key1] = {} as TWhereInput[K1];
+    V extends TWhereInput[K1][K2],
+  >(key1: K1, key2: K2, value: V): void {
+    if (this.conditionalGroups.length > 0) {
+      this.updateNestedConditions(
+        this.conditionalGroups[this.conditionalGroups.length - 1],
+        key1,
+        key2,
+        value,
+      );
+      return;
     }
 
-    if (!this.where[key1][key2] || typeof this.where[key1][key2] !== 'object') {
-      this.where[key1][key2] = {} as TWhereInput[K1][K2];
+    this.updateNestedConditions(this.where, key1, key2, value);
+  }
+
+  private updateNestedConditions<
+    K1 extends keyof TWhereInput,
+    K2 extends keyof TWhereInput[K1],
+    V extends TWhereInput[K1][K2],
+  >(target: TWhereInput, key1: K1, key2: K2, value: V): void {
+    if (!target[key1] || typeof target[key1] !== 'object') {
+      target[key1] = {} as TWhereInput[K1];
     }
 
-    this.where[key1][key2] = {
-      ...this.where[key1][key2],
+    if (!target[key1][key2] || typeof target[key1][key2] !== 'object') {
+      target[key1][key2] = {} as TWhereInput[K1][K2];
+    }
+
+    target[key1][key2] = {
+      ...target[key1][key2],
       ...value,
     };
   }
@@ -188,6 +202,14 @@ export abstract class BaseQuery<
     this.select = {
       ...this.select,
       ...fields,
+    };
+  }
+
+  private addConditionToGroup(condition: TWhereInput): void {
+    const lastGroup = this.conditionalGroups[this.conditionalGroups.length - 1];
+    this.conditionalGroups[this.conditionalGroups.length - 1] = {
+      ...lastGroup,
+      ...condition,
     };
   }
 }
