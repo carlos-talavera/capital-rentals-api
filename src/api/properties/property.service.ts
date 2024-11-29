@@ -148,7 +148,7 @@ export class PropertyService {
     await checkRecordExistence(prisma, 'city', data.city.connect.uuid);
 
     const query = new EntityQuery(['type'], { uuid: data.owner.connect.uuid });
-    query.filterByNonDeleted().filterByCreatedBy(user.entity.uuid);
+    query.filterByNonDeleted().filterByCreatedByUuid(user.entity.uuid);
 
     const owner = await prisma.entity.findUnique(query.buildUnique());
 
