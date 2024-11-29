@@ -1,10 +1,18 @@
 import {
   BaseWhereInput,
+  FieldKeys,
+  ModelSelect,
+  PathToResolvedType,
   QueryData,
   QueryOperations,
   QueryOptions,
   UniqueQueryData,
 } from 'src/shared/types';
+import {
+  convertFieldsToSelect,
+  mergeSelects,
+  updateNestedConditions,
+} from 'src/shared/utils';
 
 export abstract class BaseQuery<
   TSelect,
@@ -143,7 +151,7 @@ export abstract class BaseQuery<
     V extends TWhereInput[K1][K2],
   >(key1: K1, key2: K2, value: V): void {
     if (this.conditionalGroups.length > 0) {
-      this.updateNestedConditions(
+      updateNestedConditions(
         this.conditionalGroups[this.conditionalGroups.length - 1],
         key1,
         key2,
@@ -152,7 +160,22 @@ export abstract class BaseQuery<
       return;
     }
 
-    this.updateNestedConditions(this.where, key1, key2, value);
+    updateNestedConditions(this.where, key1, key2, value);
+  }
+
+  protected buildDeepSelect<P extends ModelSelect>(
+    path: P,
+    fields: Array<FieldKeys<PathToResolvedType<P>>>,
+  ): void {
+    const keys = path.split('.');
+    let nestedSelect: any = convertFieldsToSelect(fields);
+
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const key = keys[i];
+      nestedSelect = { [key]: { select: nestedSelect } };
+    }
+
+    this.select = mergeSelects(this.select, nestedSelect);
   }
 
   private initializeSelect(fields: TSelect | (keyof TSelect)[]): void {
@@ -161,32 +184,13 @@ export abstract class BaseQuery<
     }
 
     if (Array.isArray(fields)) {
-      this.select = this.convertFieldsToSelect(fields);
+      this.select = convertFieldsToSelect(fields);
       return;
     }
 
     this.select = {
       ...this.select,
       ...fields,
-    };
-  }
-
-  private updateNestedConditions<
-    K1 extends keyof TWhereInput,
-    K2 extends keyof TWhereInput[K1],
-    V extends TWhereInput[K1][K2],
-  >(target: TWhereInput, key1: K1, key2: K2, value: V): void {
-    if (!target[key1] || typeof target[key1] !== 'object') {
-      target[key1] = {} as TWhereInput[K1];
-    }
-
-    if (!target[key1][key2] || typeof target[key1][key2] !== 'object') {
-      target[key1][key2] = {} as TWhereInput[K1][K2];
-    }
-
-    target[key1][key2] = {
-      ...target[key1][key2],
-      ...value,
     };
   }
 
@@ -201,13 +205,6 @@ export abstract class BaseQuery<
       ...this.where,
       [key]: [...existingConditions, ...this.conditionalGroups],
     };
-  }
-
-  private convertFieldsToSelect(fields: any[]): TSelect {
-    return fields.reduce((acc, key) => {
-      (acc as Record<string, boolean>)[key as string] = true;
-      return acc;
-    }, {} as TSelect);
   }
 
   private appendConditionToGroup(condition: TWhereInput): void {

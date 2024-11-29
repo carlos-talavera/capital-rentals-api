@@ -41,37 +41,3 @@ export type BaseWhereInput<T> = {
   AND?: T | T[];
   OR?: T[];
 };
-
-// export type IsUnion<T> = [T] extends [infer U]
-//   ? U extends any
-//     ? [T] extends [U]
-//       ? false
-//       : true
-//     : false
-//   : never;
-
-// export type Paths<T, D extends number = 10> = [D] extends [never]
-//   ? never
-//   : T extends object
-//     ? {
-//         [K in keyof T]-?: K extends string
-//           ? T[K] extends boolean
-//             ? `${K}` // If it's a boolean, treat it as a leaf node
-//             : IsUnion<T[K]> extends true
-//               ?
-//                   | `${K}`
-//                   | (Paths<Extract<T[K], object>, Prev[D]> extends infer R
-//                       ? `${K}.${R & string}`
-//                       : never)
-//               :
-//                   | `${K}`
-//                   | (Paths<T[K], Prev[D]> extends infer R
-//                       ? `${K}.${R & string}`
-//                       : never)
-//           : never;
-//       }[keyof T]
-//     : never;
-
-// export type Prev = [never, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-// export type ModelSelect = Paths<Property, 3> | Paths<Entity, 3>;
