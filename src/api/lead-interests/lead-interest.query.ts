@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { BaseQuery } from 'src/shared/queries/base';
-
+import { Entity } from '../entities/models';
 
 export class LeadInterestQuery extends BaseQuery<
   Prisma.EntityInterestSelect,
@@ -8,16 +8,8 @@ export class LeadInterestQuery extends BaseQuery<
   Prisma.EntityInterestWhereUniqueInput,
   Prisma.EntityInterestOrderByWithRelationInput
 > {
-  selectEntityUuid(): this {
-    if (!this.select.entity || typeof this.select.entity !== 'object') {
-      this.select.entity = { select: {} };
-    }
-
-    this.select.entity.select = {
-      ...this.select.entity.select,
-      uuid: true,
-    };
-
+  selectEntity(fields: (keyof Entity)[]): this {
+    this.buildDeepSelect('entity', fields);
     return this;
   }
 }

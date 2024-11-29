@@ -129,8 +129,8 @@ export class LeadInterestService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entityInterest', leadInterestUuid);
 
-    const query = new LeadInterestQuery({}, { uuid: leadInterestUuid });
-    query.selectEntityUuid();
+    const query = new LeadInterestQuery([], { uuid: leadInterestUuid });
+    query.selectEntity(['uuid']);
     query.filterByNonDeleted();
 
     const leadInterest = await prisma.entityInterest.findUnique(
