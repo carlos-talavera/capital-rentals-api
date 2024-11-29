@@ -189,10 +189,7 @@ export abstract class BaseQuery<
 
   private addSelect(fields: TSelect | (keyof TSelect)[]): void {
     if (Array.isArray(fields)) {
-      this.select = fields.reduce((acc, key) => {
-        (acc as Record<string, boolean>)[key as string] = true;
-        return acc;
-      }, this.select);
+      this.select = this.transformFieldsToSelect(fields);
 
       return;
     }
@@ -201,6 +198,13 @@ export abstract class BaseQuery<
       ...this.select,
       ...fields,
     };
+  }
+
+  private transformFieldsToSelect(fields: any[]): TSelect {
+    return fields.reduce((acc, key) => {
+      (acc as Record<string, boolean>)[key as string] = true;
+      return acc;
+    }, {} as TSelect);
   }
 
   private addConditionToGroup(condition: TWhereInput): void {
