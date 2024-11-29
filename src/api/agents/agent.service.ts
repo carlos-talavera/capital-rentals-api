@@ -1,11 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { EntityType, Prisma } from '@prisma/client';
+import {
+  ConnectionType,
+  EntityType,
+  InviteStatus,
+  Prisma,
+} from '@prisma/client';
 import { EntityService } from 'src/api/entities/entity.service';
+import { EntityConnectionQuery } from 'src/api/entity-connections/entity-connection.query';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
+import { Entity } from '../entities/models';
 import { UserService } from '../users/user.service';
 import { AgentCreateInput, AgentUpdateInput } from './dto';
 
@@ -50,6 +57,23 @@ export class AgentService {
 
       return response;
     });
+  }
+
+  async getAgency(uuid: string): Promise<Entity> {
+    const query = new EntityConnectionQuery([], {
+      status: InviteStatus.ACCEPTED,
+      type: ConnectionType.EMPLOYMENT,
+    });
+    query
+      .selectEntityOf(['uuid'])
+      .filterByEntityUuid(uuid)
+      .filterByEntityType(EntityType.AGENT);
+
+    const connection = await this.prismaService.entityConnection.findFirst(
+      query.build(),
+    );
+
+    return connection.entityOf;
   }
 
   private async prepareCreatePayload(
