@@ -9,15 +9,6 @@ export class EntityQuery extends BaseQuery<
   Prisma.EntityWhereUniqueInput,
   Prisma.EntityOrderByWithRelationInput
 > {
-  selectType(): this {
-    this.select = {
-      ...this.select,
-      type: true,
-    };
-
-    return this;
-  }
-
   selectCreatedByUuid(): this {
     if (!this.select.createdBy || typeof this.select.createdBy !== 'object') {
       this.select.createdBy = { select: {} };

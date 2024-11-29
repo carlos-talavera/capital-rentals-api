@@ -9,15 +9,6 @@ export class PropertyAccessQuery extends BaseQuery<
   Prisma.PropertyAccessWhereUniqueInput,
   Prisma.PropertyAccessOrderByWithRelationInput
 > {
-  selectUuid(): this {
-    this.select = {
-      ...this.select,
-      uuid: true,
-    };
-
-    return this;
-  }
-
   filterByPropertyUuid(uuid: string): this {
     this.addCondition({ property: { uuid } });
 

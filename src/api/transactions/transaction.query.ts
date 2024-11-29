@@ -9,15 +9,6 @@ export class TransactionQuery extends BaseQuery<
   Prisma.TransactionWhereUniqueInput,
   Prisma.TransactionOrderByWithRelationInput
 > {
-  selectUuid(): this {
-    this.select = {
-      ...this.select,
-      uuid: true,
-    };
-
-    return this;
-  }
-
   filterByParticipantAccess(uuid: string): this {
     this.addNestedCondition('participants', 'every', { entity: { uuid } });
 
