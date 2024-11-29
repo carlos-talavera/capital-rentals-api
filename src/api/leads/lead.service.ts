@@ -66,7 +66,7 @@ export class LeadService {
     await checkRecordExistence(prisma, 'entity', leadUuid);
 
     const query = new EntityQuery(['type'], { uuid: leadUuid });
-    query.selectCreatedByUuid();
+    query.selectCreatedBy(['uuid']);
 
     const lead = await prisma.entity.findUnique(query.buildUnique());
 

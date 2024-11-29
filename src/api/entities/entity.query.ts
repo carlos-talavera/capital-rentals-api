@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { BaseQuery } from 'src/shared/queries/base';
+import { Entity } from './models';
 
 export class EntityQuery extends BaseQuery<
   Prisma.EntitySelect,
@@ -7,15 +8,8 @@ export class EntityQuery extends BaseQuery<
   Prisma.EntityWhereUniqueInput,
   Prisma.EntityOrderByWithRelationInput
 > {
-  selectCreatedByUuid(): this {
-    if (!this.select.createdBy || typeof this.select.createdBy !== 'object') {
-      this.select.createdBy = { select: {} };
-    }
-
-    this.select.createdBy.select = {
-      ...this.select.createdBy.select,
-      uuid: true,
-    };
+  selectCreatedBy(fields: (keyof Entity)[]): this {
+    this.buildDeepSelect('createdBy', fields);
 
     return this;
   }

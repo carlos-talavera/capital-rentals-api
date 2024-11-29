@@ -1,1 +1,5 @@
-export type PathTypeMap = {};
+import { Entity } from 'src/api/entities/models';
+
+export type PathTypeMap = {
+  createdBy: Entity;
+};
