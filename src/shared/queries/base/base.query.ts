@@ -56,19 +56,13 @@ export abstract class BaseQuery<
   }
 
   filterByNonDeleted(): this {
-    this.where = {
-      ...this.where,
-      deletedAt: null,
-    };
+    this.addCondition({ deletedAt: null } as any);
 
     return this;
   }
 
   filterByUuid(uuid: string): this {
-    this.where = {
-      ...this.where,
-      uuid,
-    };
+    this.addCondition({ uuid } as any);
 
     return this;
   }
