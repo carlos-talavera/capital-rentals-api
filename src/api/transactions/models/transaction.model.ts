@@ -19,7 +19,7 @@ export class Transaction {
   status?: TransactionStatus;
 
   @Field(() => Date)
-  expireAt?: string;
+  expireAt?: Date;
 
   @Field(() => Boolean)
   isPublic?: boolean;
@@ -37,11 +37,11 @@ export class Transaction {
   participants?: Participant[];
 
   @Field(() => GraphQLISODateTime)
-  createdAt?: string;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt?: string;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
-  deletedAt?: string;
+  deletedAt?: Date;
 }

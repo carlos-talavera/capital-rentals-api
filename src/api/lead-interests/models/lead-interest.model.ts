@@ -25,7 +25,7 @@ export class LeadInterest {
   householdSize?: number;
 
   @Field(() => Date)
-  moveInDate?: string;
+  moveInDate?: Date;
 
   @Field(() => TransactionType)
   deal?: TransactionType;
@@ -40,11 +40,11 @@ export class LeadInterest {
   entity?: Entity;
 
   @Field(() => GraphQLISODateTime)
-  createdAt?: string;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt?: string;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
-  deletedAt?: string;
+  deletedAt?: Date;
 }

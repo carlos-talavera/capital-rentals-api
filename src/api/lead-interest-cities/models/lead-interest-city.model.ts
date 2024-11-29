@@ -7,11 +7,11 @@ export class LeadInterestCity {
   city?: City;
 
   @Field(() => GraphQLISODateTime)
-  createdAt?: string;
+  createdAt?: Date;
 
   @Field(() => GraphQLISODateTime)
-  updatedAt?: string;
+  updatedAt?: Date;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
-  deletedAt?: string;
+  deletedAt?: Date;
 }
