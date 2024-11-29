@@ -1,45 +1,10 @@
-interface QueryOperations<
-  TSelect,
-  TWhereInput,
-  TWhereUniqueInput,
-  TOrderByInput,
-> {
-  build(): QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>;
-  buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput>;
-  filterByNonDeleted(): this;
-  filterByUuid(uuid: string): this;
-  beginOr(): this;
-  endOr(): this;
-  beginAnd(): this;
-  endAnd(): this;
-  markConditionalGroupBoundary(): this;
-}
-
-type QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> = {
-  select: TSelect;
-  where: TWhereInput;
-  orderBy?: TOrderByInput;
-  cursor?: TWhereUniqueInput;
-  take?: number;
-  skip?: number;
-};
-
-type UniqueQueryData<TSelect, TWhereUniqueInput> = {
-  select: TSelect;
-  where: TWhereUniqueInput;
-};
-
-type QueryOptions<TOrderByInput, TWhereUniqueInput> = {
-  orderBy?: TOrderByInput;
-  cursor?: TWhereUniqueInput;
-  take?: number;
-  skip?: number;
-};
-
-type BaseWhereInput<T> = {
-  AND?: T | T[];
-  OR?: T[];
-};
+import {
+  BaseWhereInput,
+  QueryData,
+  QueryOperations,
+  QueryOptions,
+  UniqueQueryData,
+} from 'src/shared/types';
 
 export abstract class BaseQuery<
   TSelect,
