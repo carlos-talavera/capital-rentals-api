@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
 import { EntityService } from 'src/api/entities/entity.service';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
@@ -6,19 +6,20 @@ import { User, UserSelect } from 'src/api/users/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
-import { checkRecordExistence } from 'src/shared/utils';
+import { UserService } from '../users/user.service';
 import { AgentCreateInput, AgentUpdateInput } from './dto';
 
 @Injectable()
 export class AgentService {
   constructor(
     private prismaService: PrismaService,
+    private userService: UserService,
     private entityService: EntityService,
   ) {}
 
   async create(data: AgentCreateInput, { select }: UserSelect): Promise<User> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureAgentIsCreatable(prisma, data.email);
+      await this.userService.ensureUserIsCreatable(prisma, data.email);
 
       const createData = await this.prepareCreatePayload(prisma, data);
 
@@ -37,7 +38,7 @@ export class AgentService {
     { select }: UserSelect,
   ): Promise<User> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureAgentIsUpdatable(prisma, where.uuid);
+      await this.userService.ensureUserIsUpdatable(prisma, where.uuid);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -49,26 +50,6 @@ export class AgentService {
 
       return response;
     });
-  }
-
-  private async ensureAgentIsCreatable(
-    prisma: PrismaTransactionClient,
-    email: string,
-  ): Promise<void> {
-    const userExists = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (userExists) {
-      throw new ConflictException('User already exists');
-    }
-  }
-
-  private async ensureAgentIsUpdatable(
-    prisma: PrismaTransactionClient,
-    agentUuid: string,
-  ): Promise<void> {
-    await checkRecordExistence(prisma, 'user', agentUuid);
   }
 
   private async prepareCreatePayload(

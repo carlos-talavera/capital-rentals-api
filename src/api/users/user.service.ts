@@ -1,5 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { PrismaTransactionClient } from 'src/shared/types';
+import { checkRecordExistence } from 'src/shared/utils';
 import { UserArgs, UsersArgs } from './dto';
 import { User, UserSelect } from './models';
 import { UserQuery } from './user.query';
@@ -31,5 +33,25 @@ export class UserService {
     query.filterByNonDeleted();
 
     return this.prismaService.user.findMany(query.build());
+  }
+
+  async ensureUserIsCreatable(
+    prisma: PrismaTransactionClient,
+    email: string,
+  ): Promise<void> {
+    const userExists = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (userExists) {
+      throw new ConflictException('User already exists');
+    }
+  }
+
+  async ensureUserIsUpdatable(
+    prisma: PrismaTransactionClient,
+    uuid: string,
+  ): Promise<void> {
+    await checkRecordExistence(prisma, 'user', uuid);
   }
 }
