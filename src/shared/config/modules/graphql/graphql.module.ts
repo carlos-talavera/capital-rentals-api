@@ -9,6 +9,7 @@ import {
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import {
+  AgencyModule,
   AgentModule,
   CityModule,
   CountryModule,
@@ -32,6 +33,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
     FilterTransformationModule,
     UserModule,
     EntityModule,
+    AgencyModule,
     AgentModule,
     ProfessionModule,
     CountryModule,
