@@ -27,7 +27,7 @@ export abstract class BaseQuery<
     where: TWhereInput,
     options?: QueryOptions<TOrderByInput, TWhereUniqueInput>,
   ) {
-    this.addSelect(select);
+    this.initializeSelect(select);
     this.where = where;
     this.options = options;
   }
@@ -85,7 +85,7 @@ export abstract class BaseQuery<
 
     this.orMode = false;
     this.conditionalGroups = [];
-    this.addLogicalConditions('OR');
+    this.applyLogicalConditions('OR');
 
     return this;
   }
@@ -110,7 +110,7 @@ export abstract class BaseQuery<
 
     this.andMode = false;
     this.conditionalGroups = [];
-    this.addLogicalConditions('AND');
+    this.applyLogicalConditions('AND');
 
     return this;
   }
@@ -127,7 +127,7 @@ export abstract class BaseQuery<
 
   protected addCondition(condition: TWhereInput): void {
     if (this.conditionalGroups.length > 0) {
-      this.addConditionToGroup(condition);
+      this.appendConditionToGroup(condition);
       return;
     }
 
@@ -155,6 +155,22 @@ export abstract class BaseQuery<
     this.updateNestedConditions(this.where, key1, key2, value);
   }
 
+  private initializeSelect(fields: TSelect | (keyof TSelect)[]): void {
+    if (!this.select) {
+      this.select = {} as TSelect;
+    }
+
+    if (Array.isArray(fields)) {
+      this.select = this.convertFieldsToSelect(fields);
+      return;
+    }
+
+    this.select = {
+      ...this.select,
+      ...fields,
+    };
+  }
+
   private updateNestedConditions<
     K1 extends keyof TWhereInput,
     K2 extends keyof TWhereInput[K1],
@@ -174,7 +190,7 @@ export abstract class BaseQuery<
     };
   }
 
-  private addLogicalConditions(key: keyof BaseWhereInput<TWhereInput>): void {
+  private applyLogicalConditions(key: keyof BaseWhereInput<TWhereInput>): void {
     let existingConditions = this.where[key] || [];
 
     if (!Array.isArray(existingConditions)) {
@@ -187,31 +203,14 @@ export abstract class BaseQuery<
     };
   }
 
-  private addSelect(fields: TSelect | (keyof TSelect)[]): void {
-    if (!this.select) {
-      this.select = {} as TSelect;
-    }
-
-    if (Array.isArray(fields)) {
-      this.select = this.transformFieldsToSelect(fields);
-
-      return;
-    }
-
-    this.select = {
-      ...this.select,
-      ...fields,
-    };
-  }
-
-  private transformFieldsToSelect(fields: any[]): TSelect {
+  private convertFieldsToSelect(fields: any[]): TSelect {
     return fields.reduce((acc, key) => {
       (acc as Record<string, boolean>)[key as string] = true;
       return acc;
     }, {} as TSelect);
   }
 
-  private addConditionToGroup(condition: TWhereInput): void {
+  private appendConditionToGroup(condition: TWhereInput): void {
     const lastGroup = this.conditionalGroups[this.conditionalGroups.length - 1];
     this.conditionalGroups[this.conditionalGroups.length - 1] = {
       ...lastGroup,
