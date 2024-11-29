@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { EntityQuery } from 'src/api/entities/entity.query';
@@ -68,7 +72,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsCreatable(prisma, data);
+      await this.ensurePropertyIsCreatable(prisma, data, user);
 
       // TODO: use property created ID to generate the key prefix
       const uploadedMediaUrls = await this.fileService.uploadMany(
@@ -135,20 +139,24 @@ export class PropertyService {
     });
   }
 
-  // TODO: check if the user is the agent who created the owner
   private async ensurePropertyIsCreatable(
     prisma: PrismaTransactionClient,
     data: PropertyCreateInput,
+    user: AuthUser,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', data.owner.connect.uuid);
     await checkRecordExistence(prisma, 'city', data.city.connect.uuid);
 
-    // TODO: remove this when role guards are implemented
     const query = new EntityQuery(['type'], { uuid: data.owner.connect.uuid });
-    query.filterByNonDeleted();
+    query.filterByNonDeleted().filterByCreatedBy(user.entity.uuid);
 
     const owner = await prisma.entity.findUnique(query.buildUnique());
 
+    if (!owner) {
+      throw new NotFoundException('Owner not found');
+    }
+
+    // TODO: remove this when role guards are implemented
     if (owner.type === EntityType.LEAD) {
       throw new ForbiddenException('Leads cannot have properties.');
     }
