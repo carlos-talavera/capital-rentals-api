@@ -4,6 +4,7 @@ interface EntityConnectionPrismaSelect {
   id?: boolean;
   uuid?: boolean;
   status?: boolean;
+  type?: boolean;
   entity?: EntitySelect;
   entityOf?: EntitySelect;
   createdAt?: boolean;

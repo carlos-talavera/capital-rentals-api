@@ -1,5 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { InviteStatus } from '@prisma/client';
+import { ConnectionType, InviteStatus } from '@prisma/client';
 import { Entity } from 'src/api/entities/models';
 
 @ObjectType()
@@ -12,6 +12,9 @@ export class EntityConnection {
 
   @Field(() => InviteStatus)
   status?: InviteStatus;
+
+  @Field(() => ConnectionType)
+  type?: ConnectionType;
 
   @Field(() => Entity)
   entity?: Entity;
