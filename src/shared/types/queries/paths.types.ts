@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
-import { Entity } from 'src/api/entities/models';
-import { EntityConnection } from 'src/api/entity-connections/models';
-import { Property } from 'src/api/properties/models';
+import { ModelSelect } from './model-select.type';
 import { PathTypeMap } from './path-type-map.type';
 
 type IsDate<T> = T extends Date ? true : false;
@@ -10,7 +8,7 @@ type NonFunctionKeys<T> = {
   [K in keyof T]: T[K] extends Function ? never : K;
 }[keyof T];
 
-type Paths<T, D extends number = 10> = [D] extends [never]
+export type Paths<T, D extends number = 10> = [D] extends [never]
   ? never
   : T extends object
     ? IsDate<T> extends true
@@ -65,8 +63,3 @@ export type FieldKeys<T> = keyof T extends string ? keyof T : never;
 
 export type PathToResolvedType<P extends ModelSelect> =
   P extends keyof PathTypeMap ? PathTypeMap[P] : never;
-
-export type ModelSelect =
-  | Paths<Property, 2>
-  | Paths<Entity, 2>
-  | Paths<EntityConnection, 2>;
