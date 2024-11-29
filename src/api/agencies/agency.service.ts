@@ -59,7 +59,10 @@ export class AgencyService {
     });
   }
 
-  async getAgents(uuid: string): Promise<Entity[]> {
+  async getAgents(
+    prisma: PrismaTransactionClient,
+    uuid: string,
+  ): Promise<Entity[]> {
     const query = new EntityConnectionQuery([], {
       status: InviteStatus.ACCEPTED,
       type: ConnectionType.EMPLOYMENT,
@@ -69,9 +72,7 @@ export class AgencyService {
       .filterByEntityUuid(uuid)
       .filterByEntityOfType(EntityType.AGENT);
 
-    const connections = await this.prismaService.entityConnection.findMany(
-      query.build(),
-    );
+    const connections = await prisma.entityConnection.findMany(query.build());
 
     return connections.map((connection) => connection.entityOf);
   }
