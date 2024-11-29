@@ -1,7 +1,6 @@
 import { InviteStatus, Prisma } from '@prisma/client';
 import { BaseQuery } from 'src/shared/queries/base';
 
-
 export class PropertyAccessQuery extends BaseQuery<
   Prisma.PropertyAccessSelect,
   Prisma.PropertyAccessWhereInput,
@@ -22,6 +21,12 @@ export class PropertyAccessQuery extends BaseQuery<
 
   filterByAgentUuid(uuid: string): this {
     this.addCondition({ agent: { uuid } });
+
+    return this;
+  }
+
+  filterByAgentUuidIn(uuids: string[]): this {
+    this.addNestedCondition('agent', 'uuid', { in: uuids });
 
     return this;
   }

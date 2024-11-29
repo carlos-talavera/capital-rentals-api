@@ -11,6 +11,10 @@ import {
 } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
+import { AgencyService } from '../agencies/agency.service';
+import { AgentService } from '../agents/agent.service';
+import { Entity } from '../entities/models';
+import { PropertyAccessQuery } from '../property-accesses/property-access.query';
 import {
   PropertiesArgs,
   PropertyArgs,
@@ -27,6 +31,8 @@ export class PropertyService {
     private prismaService: PrismaService,
     private filterTransformationService: FilterTransformationService,
     private fileService: FileService,
+    private agencyService: AgencyService,
+    private agentService: AgentService,
   ) {}
 
   async findOne(
@@ -163,32 +169,69 @@ export class PropertyService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<void> {
-    // TODO: fix this because this is not the right logic
-    // const entityQuery = new EntityQuery(['type'], { uuid: user.entity.uuid });
-    // entityQuery.selectCreatedByUuid();
-    // const userEntity = await prisma.entity.findUnique(
-    //   entityQuery.buildUnique(),
-    // );
-    // const propertyAccessQuery = new PropertyAccessQuery(['uuid'], {
-    //   uuid: propertyUuid,
-    //   status: InviteStatus.ACCEPTED,
-    // });
-    // propertyAccessQuery
-    //   .beginOr()
-    //   .filterByAgentUuid(user.entity.uuid)
-    //   .markConditionalGroupBoundary()
-    //   .filterByAgentCreatedByUuid(userEntity.createdBy.uuid)
-    //   .endOr();
-    // const { select: propertyAccessSelect, where: propertyAccessWhere } =
-    //   propertyAccessQuery.build();
-    // // Works regardless the type of the user, agent or agency
-    // const userAccess = await prisma.propertyAccess.findFirst({
-    //   select: propertyAccessSelect,
-    //   where: propertyAccessWhere,
-    // });
-    // if (!userAccess) {
-    //   throw new ForbiddenException('You do not have access to this property.');
-    // }
+    const hasDirectAccess = await this.checkPropertyDirectAccess(
+      prisma,
+      propertyUuid,
+      user,
+    );
+
+    if (hasDirectAccess) return;
+
+    const hasIndirectAccess = await this.checkPropertyIndirectAccess(
+      prisma,
+      propertyUuid,
+      user,
+    );
+
+    if (!hasIndirectAccess) {
+      throw new ForbiddenException('You do not have access to this property.');
+    }
+  }
+
+  private async checkPropertyDirectAccess(
+    prisma: PrismaTransactionClient,
+    propertyUuid: string,
+    user: AuthUser,
+  ): Promise<boolean> {
+    const query = new PropertyAccessQuery(['uuid'], {
+      uuid: propertyUuid,
+      status: InviteStatus.ACCEPTED,
+    });
+    query.filterByAgentUuid(user.entity.uuid);
+
+    const directAccess = await prisma.propertyAccess.findFirst(query.build());
+
+    return !!directAccess;
+  }
+
+  private async checkPropertyIndirectAccess(
+    prisma: PrismaTransactionClient,
+    propertyUuid: string,
+    user: AuthUser,
+  ): Promise<boolean> {
+    let agency = {} as Entity;
+
+    if (user.entity.type === EntityType.AGENT) {
+      agency = await this.agentService.getAgency(prisma, user.entity.uuid);
+    } else {
+      agency = user.entity;
+    }
+
+    const agencyAgents = await this.agencyService.getAgents(
+      prisma,
+      agency.uuid,
+    );
+
+    const query = new PropertyAccessQuery(['uuid'], {
+      uuid: propertyUuid,
+      status: InviteStatus.ACCEPTED,
+    });
+
+    query.filterByAgentUuidIn(agencyAgents.map((agent) => agent.uuid));
+
+    const indirectAccess = await prisma.propertyAccess.findFirst(query.build());
+
+    return !!indirectAccess;
   }
 
   private async uploadMediaForUpdate(
