@@ -69,6 +69,7 @@ model EntityConnection {
   entityId Int @map("entity_id")
   entityOfId Int @map("entity_of_id")
   status InviteStatus
+  type ConnectionType
   entity Entity @relation("connections", fields: [entityId], references: [id])
   entityOf Entity @relation("connection_of", fields: [entityOfId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
@@ -83,6 +84,11 @@ enum InviteStatus {
   PENDING
   ACCEPTED
   DECLINED
+}
+
+enum ConnectionType {
+  EMPLOYMENT
+  PARTNERSHIP
 }
 
 model Profession {
