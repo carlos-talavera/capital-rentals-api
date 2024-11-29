@@ -7,19 +7,6 @@ export class PropertyQuery extends BaseQuery<
   Prisma.PropertyWhereUniqueInput,
   Prisma.PropertyOrderByWithRelationInput
 > {
-  selectOwnerUuid(): this {
-    if (!this.select.owner || typeof this.select.owner !== 'object') {
-      this.select.owner = { select: {} };
-    }
-
-    this.select.owner.select = {
-      ...this.select.owner.select,
-      uuid: true,
-    };
-
-    return this;
-  }
-
   filterByNonDeletedMedia(): this {
     this.addNestedCondition('media', 'every', { deletedAt: null });
 
