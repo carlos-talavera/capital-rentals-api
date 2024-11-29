@@ -7,6 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { EntityUpdateInput } from 'src/api/entities/dto';
 
 @InputType()
 export class UserUpdateInput {
@@ -23,4 +24,8 @@ export class UserUpdateInput {
   @MaxLength(255)
   @Field(() => String, { nullable: true })
   email?: string;
+
+  @IsOptional()
+  @Field(() => EntityUpdateInput, { nullable: true })
+  entity?: EntityUpdateInput;
 }

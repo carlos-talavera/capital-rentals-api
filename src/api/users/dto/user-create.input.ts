@@ -7,6 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { EntityCreateInput } from 'src/api/entities/dto';
 import { UserCreateNestedOneWithoutInvitesInput } from './';
 
 @InputType()
@@ -22,6 +23,9 @@ export class UserCreateInput {
   @MaxLength(255)
   @Field(() => String)
   email: string;
+
+  @Field(() => EntityCreateInput)
+  entity: EntityCreateInput;
 
   @IsOptional()
   @Field(() => UserCreateNestedOneWithoutInvitesInput, { nullable: true })
