@@ -188,6 +188,10 @@ export abstract class BaseQuery<
   }
 
   private addSelect(fields: TSelect | (keyof TSelect)[]): void {
+    if (!this.select) {
+      this.select = {} as TSelect;
+    }
+
     if (Array.isArray(fields)) {
       this.select = this.transformFieldsToSelect(fields);
 
