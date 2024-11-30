@@ -3,6 +3,7 @@ export * from './agents/agent.module';
 export * from './cities/city.module';
 export * from './countries/country.module';
 export * from './entities/entity.module';
+export * from './entity-connections/entity-connection.module';
 export * from './lead-interests/lead-interest.module';
 export * from './leads/lead.module';
 export * from './participants/participant.module';
