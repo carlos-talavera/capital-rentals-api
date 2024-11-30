@@ -68,7 +68,7 @@ model EntityConnection {
   uuid String @unique @db.Uuid @default(uuid())
   entityId Int @map("entity_id")
   entityOfId Int @map("entity_of_id")
-  status InviteStatus
+  status InviteStatus @default(PENDING)
   type ConnectionType
   entity Entity @relation("connections", fields: [entityId], references: [id])
   entityOf Entity @relation("connection_of", fields: [entityOfId], references: [id])
@@ -182,7 +182,7 @@ model PropertyAccess {
   uuid String @unique @db.Uuid @default(uuid())
   propertyId Int @map("property_id")
   agentId Int @map("entity_id")
-  status InviteStatus
+  status InviteStatus @default(PENDING)
   property Property @relation(fields: [propertyId], references: [id])
   agent Entity @relation(fields: [agentId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
@@ -283,7 +283,7 @@ model Transaction {
   uuid String @unique @db.Uuid @default(uuid())
   propertyId Int @map("property_id")
   type TransactionType
-  status TransactionStatus
+  status TransactionStatus @default(IN_PROGRESS)
   expireAt DateTime @db.Date @map("expire_at")
   isPublic Boolean @default(false) @map("is_public")
   maxTenants Int? @db.SmallInt @map("max_tenants")
@@ -318,7 +318,7 @@ model Offer {
   transactionId Int @map("transaction_id")
   amount Int @db.Integer
   currency Currency
-  status OfferStatus
+  status OfferStatus @default(IN_PROGRESS)
   entity Entity @relation(fields: [entityId], references: [id])
   transaction Transaction @relation(fields: [transactionId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
@@ -350,7 +350,7 @@ model Participant {
   transactionId Int @map("transaction_id")
   accessLevel ParticipantAccessLevel @map("access_level")
   feePercentage Int @db.SmallInt @map("fee_percentage")
-  status ParticipantStatus
+  status ParticipantStatus @default(PENDING)
   entity Entity @relation(fields: [entityId], references: [id])
   transaction Transaction @relation(fields: [transactionId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
