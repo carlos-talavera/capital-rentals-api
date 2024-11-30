@@ -57,21 +57,18 @@ export class PropertyOwnerService {
     });
   }
 
-  private async ensurePropertyOwnerIsUpdatable(
+  async ensurePropertyOwnerIsUpdatable(
     prisma: PrismaTransactionClient,
     ownerUuid: string,
     user: AuthUser,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', ownerUuid);
 
-    const query = new EntityQuery([], {
+    const query = new EntityQuery(['uuid'], {
       uuid: ownerUuid,
       type: EntityType.OWNER,
     });
-    query
-      .selectCreatedBy(['uuid'])
-      .filterByNonDeleted()
-      .filterByCreatedByUuid(user.entity.uuid);
+    query.filterByNonDeleted().filterByCreatedByUuid(user.entity.uuid);
 
     const owner = await prisma.entity.findFirst(query.build());
 
