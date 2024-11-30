@@ -198,7 +198,7 @@ export class PropertyService {
 
     const directAccess = await prisma.propertyAccess.findFirst(query.build());
 
-    return !!directAccess;
+    return Boolean(directAccess);
   }
 
   private async checkPropertyIndirectAccess(
@@ -228,7 +228,7 @@ export class PropertyService {
 
     const indirectAccess = await prisma.propertyAccess.findFirst(query.build());
 
-    return !!indirectAccess;
+    return Boolean(indirectAccess);
   }
 
   private async uploadMediaForUpdate(
