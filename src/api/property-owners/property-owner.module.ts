@@ -6,5 +6,6 @@ import { PropertyOwnerService } from './property-owner.service';
 @Module({
   imports: [],
   providers: [PropertyOwnerService, PropertyOwnerResolver, EntityService],
+  exports: [PropertyOwnerService],
 })
 export class PropertyOwnerModule {}

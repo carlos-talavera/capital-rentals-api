@@ -1,11 +1,6 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
-import { EntityQuery } from 'src/api/entities/entity.query';
 import { AuthUser } from 'src/shared/auth/models';
 import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
 import { FileService, PrismaService } from 'src/shared/modules';
@@ -15,6 +10,7 @@ import { AgencyService } from '../agencies/agency.service';
 import { AgentService } from '../agents/agent.service';
 import { Entity } from '../entities/models';
 import { PropertyAccessQuery } from '../property-accesses/property-access.query';
+import { PropertyOwnerService } from '../property-owners/property-owner.service';
 import {
   PropertiesArgs,
   PropertyArgs,
@@ -32,6 +28,7 @@ export class PropertyService {
     private fileService: FileService,
     private agencyService: AgencyService,
     private agentService: AgentService,
+    private propertyOwnerService: PropertyOwnerService,
   ) {}
 
   async findOne(
@@ -133,22 +130,18 @@ export class PropertyService {
     data: PropertyCreateInput,
     user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', data.owner.connect.uuid);
     await checkRecordExistence(prisma, 'city', data.city.connect.uuid);
 
-    const query = new EntityQuery(['type'], { uuid: data.owner.connect.uuid });
-    query.filterByNonDeleted().filterByCreatedByUuid(user.entity.uuid);
-
-    const owner = await prisma.entity.findUnique(query.buildUnique());
-
-    if (!owner) {
-      throw new NotFoundException('Owner not found');
-    }
+    await this.propertyOwnerService.ensurePropertyOwnerIsUpdatable(
+      prisma,
+      data.owner.connect.uuid,
+      user,
+    );
 
     // TODO: remove this when role guards are implemented
-    if (owner.type === EntityType.LEAD) {
-      throw new ForbiddenException('Leads cannot have properties.');
-    }
+    // if (owner.type === EntityType.LEAD) {
+    //   throw new ForbiddenException('Leads cannot have properties.');
+    // }
   }
 
   private async ensurePropertyIsUpdatable(
