@@ -1,10 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import {
-  OfferStatus,
-  ParticipantAccessLevel,
-  ParticipantStatus,
-  TransactionStatus,
-} from '@prisma/client';
+import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
 import { Property } from 'src/api/properties/models';
 import { PropertyQuery } from 'src/api/properties/property.query';
 import { AuthUser } from 'src/shared/auth/models';
@@ -69,11 +64,9 @@ export class TransactionService {
         data: {
           ...transactionData,
           expireAt: new Date(expireAt),
-          status: TransactionStatus.IN_PROGRESS,
           offers: {
             create: {
               ...offer,
-              status: OfferStatus.IN_PROGRESS,
               entity: {
                 connect: {
                   uuid: property.owner.uuid,

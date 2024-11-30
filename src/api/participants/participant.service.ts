@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
+import { ParticipantAccessLevel } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
@@ -32,10 +32,7 @@ export class ParticipantService {
       await this.ensureParticipantIsCreatable(prisma, data, user);
 
       const response = await prisma.participant.create({
-        data: {
-          ...data,
-          status: ParticipantStatus.PENDING,
-        },
+        data,
         select,
       });
 
