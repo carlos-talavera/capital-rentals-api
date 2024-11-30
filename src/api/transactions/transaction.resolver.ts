@@ -20,7 +20,7 @@ export class TransactionResolver {
 
   @Query(() => Transaction)
   async transaction(
-    @GraphQLWhere() @Args() args: TransactionArgs,
+    @Args() args: TransactionArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
   ): Promise<Transaction> {

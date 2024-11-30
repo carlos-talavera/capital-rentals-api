@@ -15,7 +15,7 @@ export class UserResolver {
 
   @Query(() => User)
   async user(
-    @GraphQLWhere() @Args() args: UserArgs,
+    @Args() args: UserArgs,
     @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
   ): Promise<User> {
     const response = await this.userService.findOne(args, fields);

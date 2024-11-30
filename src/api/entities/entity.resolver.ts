@@ -15,7 +15,7 @@ export class EntityResolver {
 
   @Query(() => Entity)
   async entity(
-    @GraphQLWhere() @Args() args: EntityArgs,
+    @Args() args: EntityArgs,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
   ): Promise<Entity> {
     const response = await this.entityService.findOne(args, fields);

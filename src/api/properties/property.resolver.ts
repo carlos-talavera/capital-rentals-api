@@ -22,7 +22,7 @@ export class PropertyResolver {
 
   @Query(() => Property)
   async property(
-    @GraphQLWhere() @Args() args: PropertyArgs,
+    @Args() args: PropertyArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
