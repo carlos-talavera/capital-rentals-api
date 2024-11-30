@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { EntityService } from 'src/api/entities/entity.service';
@@ -65,21 +65,16 @@ export class LeadService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', leadUuid);
 
-    const query = new EntityQuery(['type'], { uuid: leadUuid });
-    query.selectCreatedBy(['uuid']);
+    const query = new EntityQuery(['uuid'], {
+      uuid: leadUuid,
+      type: EntityType.LEAD,
+    });
+    query.filterByNonDeleted().filterByCreatedByUuid(user.entity.uuid);
 
-    const lead = await prisma.entity.findUnique(query.buildUnique());
+    const lead = await prisma.entity.findFirst(query.build());
 
-    if (lead.type !== EntityType.LEAD) {
-      throw new ForbiddenException(
-        'The specified entity is not a lead. Please verify the entity type and try again.',
-      );
-    }
-
-    if (lead.createdBy.uuid !== user.entity.uuid) {
-      throw new ForbiddenException(
-        'You do not have permission to update this lead.',
-      );
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
     }
   }
 
