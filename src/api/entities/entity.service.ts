@@ -17,7 +17,7 @@ export class EntityService {
     { select }: EntitySelect,
   ): Promise<Entity> {
     const query = new EntityQuery(select, where);
-    query.filterByNonDeleted().filterByNonDeletedConnections();
+    query.filterByNonDeleted();
 
     return this.prismaService.entity.findFirst(query.build());
   }
@@ -27,7 +27,7 @@ export class EntityService {
     { select }: EntitySelect,
   ): Promise<Entity[]> {
     const query = new EntityQuery(select, where, args);
-    query.filterByNonDeleted().filterByNonDeletedConnections();
+    query.filterByNonDeleted();
 
     return this.prismaService.entity.findMany(query.build());
   }

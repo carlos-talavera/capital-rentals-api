@@ -20,7 +20,20 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
+  filterByNonDeleted(): this {
+    super.filterByNonDeleted();
+
+    if (this.select.connections) {
+      this.filterByNonDeletedConnections();
+    }
+
+    return this;
+  }
+
   filterByNonDeletedConnections(): this {
+    if (!this.select.connections) {
+      throw new Error('Connections are not requested');
+    }
     this.addNestedCondition('connections', 'every', { deletedAt: null });
 
     return this;

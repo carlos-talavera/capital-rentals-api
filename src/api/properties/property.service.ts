@@ -40,10 +40,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     const query = new PropertyQuery(select, where);
-    query
-      .filterByNonDeleted()
-      .filterByNonDeletedMedia()
-      .filterByAgentAccess(user.entity.uuid);
+    query.filterByNonDeleted().filterByAgentAccess(user.entity.uuid);
 
     return this.prismaService.property.findFirst(query.build());
   }
@@ -53,9 +50,7 @@ export class PropertyService {
     { select }: PropertySelect,
   ): Promise<Property[]> {
     const query = new PropertyQuery(select, where, args);
-    // TODO: every filter must contain validations for only selected fields, so, include only
-    // TODO: media if requested
-    query.filterByNonDeleted().filterByNonDeletedMedia();
+    query.filterByNonDeleted();
 
     return this.prismaService.property.findMany(query.build());
   }

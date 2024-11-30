@@ -116,10 +116,7 @@ export class TransactionService {
       },
       { uuid: propertyUuid },
     );
-    query
-      .filterByNonDeleted()
-      .filterByNonDeletedMedia()
-      .filterByAgentAccess(user.entity.uuid);
+    query.filterByNonDeleted().filterByAgentAccess(user.entity.uuid);
 
     return await prisma.property.findFirst(query.build());
   }
