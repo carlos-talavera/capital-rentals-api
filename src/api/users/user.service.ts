@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
 import { UserArgs, UsersArgs } from './dto';
@@ -8,10 +8,7 @@ import { UserQuery } from './user.query';
 
 @Injectable()
 export class UserService {
-  constructor(
-    private prismaService: PrismaService,
-    private filterTransformationService: FilterTransformationService,
-  ) {}
+  constructor(private prismaService: PrismaService) {}
 
   async findOne(args: UserArgs, { select }: UserSelect): Promise<User> {
     const response = await this.prismaService.user.findUnique({
@@ -28,7 +25,6 @@ export class UserService {
     { where, ...args }: UsersArgs,
     { select }: UserSelect,
   ): Promise<User[]> {
-    where = this.filterTransformationService.transformWhere(where);
     const query = new UserQuery(select, where, args);
     query.filterByNonDeleted();
 

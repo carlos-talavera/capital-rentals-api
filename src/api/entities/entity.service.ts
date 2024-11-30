@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
-import {
-  FileService,
-  FilterTransformationService,
-  PrismaService,
-} from 'src/shared/modules';
+import { FileService, PrismaService } from 'src/shared/modules';
 import { EntitiesArgs, EntityArgs } from './dto';
 import { EntityQuery } from './entity.query';
 import { Entity, EntitySelect } from './models';
@@ -13,7 +9,6 @@ import { Entity, EntitySelect } from './models';
 export class EntityService {
   constructor(
     private prismaService: PrismaService,
-    private filterTransformationService: FilterTransformationService,
     private fileService: FileService,
   ) {}
 
@@ -31,7 +26,6 @@ export class EntityService {
     { where, ...args }: EntitiesArgs,
     { select }: EntitySelect,
   ): Promise<Entity[]> {
-    where = this.filterTransformationService.transformWhere(where);
     const query = new EntityQuery(select, where, args);
     query.filterByNonDeleted().filterByNonDeletedConnections();
 

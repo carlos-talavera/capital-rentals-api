@@ -1,6 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import { EntitiesArgs, EntityArgs } from './dto';
 import { EntityService } from './entity.service';
 import { Entity, EntitySelect } from './models';
@@ -11,7 +15,7 @@ export class EntityResolver {
 
   @Query(() => Entity)
   async entity(
-    @Args() args: EntityArgs,
+    @GraphQLWhere() @Args() args: EntityArgs,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
   ): Promise<Entity> {
     const response = await this.entityService.findOne(args, fields);
@@ -25,7 +29,7 @@ export class EntityResolver {
 
   @Query(() => [Entity])
   async entities(
-    @Args() args: EntitiesArgs,
+    @GraphQLWhere() @Args() args: EntitiesArgs,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
   ): Promise<Entity[]> {
     return this.entityService.findAll(args, fields);

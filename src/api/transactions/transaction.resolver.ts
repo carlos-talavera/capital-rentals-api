@@ -1,7 +1,11 @@
 import { NotFoundException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import {
   TransactionArgs,
   TransactionCreateInput,
@@ -16,7 +20,7 @@ export class TransactionResolver {
 
   @Query(() => Transaction)
   async transaction(
-    @Args() args: TransactionArgs,
+    @GraphQLWhere() @Args() args: TransactionArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
   ): Promise<Transaction> {
@@ -31,7 +35,7 @@ export class TransactionResolver {
 
   @Query(() => [Transaction])
   async transactions(
-    @Args() args: TransactionsArgs,
+    @GraphQLWhere() @Args() args: TransactionsArgs,
     @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
   ): Promise<Transaction[]> {
     return this.transactionService.findAll(args, fields);

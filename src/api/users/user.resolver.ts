@@ -1,6 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import { UserArgs, UsersArgs } from './dto';
 import { User, UserSelect } from './models';
 import { UserService } from './user.service';
@@ -11,7 +15,7 @@ export class UserResolver {
 
   @Query(() => User)
   async user(
-    @Args() args: UserArgs,
+    @GraphQLWhere() @Args() args: UserArgs,
     @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
   ): Promise<User> {
     const response = await this.userService.findOne(args, fields);
@@ -25,7 +29,7 @@ export class UserResolver {
 
   @Query(() => [User])
   async users(
-    @Args() args: UsersArgs,
+    @GraphQLWhere() @Args() args: UsersArgs,
     @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
   ): Promise<User[]> {
     return this.userService.findAll(args, fields);

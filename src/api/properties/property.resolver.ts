@@ -1,7 +1,11 @@
 import { NotFoundException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import {
   PropertiesArgs,
   PropertyArgs,
@@ -18,7 +22,7 @@ export class PropertyResolver {
 
   @Query(() => Property)
   async property(
-    @Args() args: PropertyArgs,
+    @GraphQLWhere() @Args() args: PropertyArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
@@ -33,7 +37,7 @@ export class PropertyResolver {
 
   @Query(() => [Property])
   async properties(
-    @Args() args: PropertiesArgs,
+    @GraphQLWhere() @Args() args: PropertiesArgs,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property[]> {
     return this.propertyService.findAll(args, fields);

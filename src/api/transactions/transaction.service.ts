@@ -8,7 +8,7 @@ import {
 import { Property } from 'src/api/properties/models';
 import { PropertyQuery } from 'src/api/properties/property.query';
 import { AuthUser } from 'src/shared/auth/models';
-import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import {
   TransactionArgs,
@@ -20,10 +20,7 @@ import { TransactionQuery } from './transaction.query';
 
 @Injectable()
 export class TransactionService {
-  constructor(
-    private prismaService: PrismaService,
-    private filterTransformationService: FilterTransformationService,
-  ) {}
+  constructor(private prismaService: PrismaService) {}
 
   async findOne(
     { where }: TransactionArgs,
@@ -41,7 +38,6 @@ export class TransactionService {
     { where, ...args }: TransactionsArgs,
     { select }: TransactionSelect,
   ): Promise<Transaction[]> {
-    where = this.filterTransformationService.transformWhere(where);
     const query = new TransactionQuery(select, where, args);
     query.filterByNonDeleted();
 

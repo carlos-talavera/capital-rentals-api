@@ -3,10 +3,7 @@ import { Currency, TransactionType } from '@prisma/client';
 import { IsOptional } from 'class-validator';
 import { LeadInterestCityListRelationFilter } from 'src/api/lead-interest-cities/dto';
 import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-} from 'src/shared/modules/filters/common/dto';
+import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class LeadInterestWhereInput {

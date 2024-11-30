@@ -1,7 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
 import { CityWhereInput } from 'src/api/cities/dto';
-import { DateTimeFilter } from 'src/shared/modules/filters/common/dto';
+import { DateTimeFilter } from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class LeadInterestCityWhereInput {

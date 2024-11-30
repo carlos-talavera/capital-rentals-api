@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { LeadService } from 'src/api/leads/lead.service';
 import { AuthUser } from 'src/shared/auth/models';
-import { FilterTransformationService, PrismaService } from 'src/shared/modules';
+import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import {
   checkRecordExistence,
@@ -20,7 +20,6 @@ import { LeadInterest, LeadInterestSelect } from './models';
 export class LeadInterestService {
   constructor(
     private prismaService: PrismaService,
-    private filterTransformationService: FilterTransformationService,
     private leadService: LeadService,
   ) {}
 
@@ -28,7 +27,6 @@ export class LeadInterestService {
     { where, ...args }: LeadInterestsArgs,
     { select }: LeadInterestSelect,
   ): Promise<LeadInterest[]> {
-    where = this.filterTransformationService.transformWhere(where);
     const query = new LeadInterestQuery(select, where, args);
     query.filterByNonDeleted();
 

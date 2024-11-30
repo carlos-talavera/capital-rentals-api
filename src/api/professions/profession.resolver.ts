@@ -1,5 +1,9 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import { ProfessionsArgs } from './dto';
 import { Profession, ProfessionSelect } from './models';
 import { ProfessionService } from './profession.service';
@@ -10,7 +14,7 @@ export class ProfessionResolver {
 
   @Query(() => [Profession])
   async professions(
-    @Args() args: ProfessionsArgs,
+    @GraphQLWhere() @Args() args: ProfessionsArgs,
     @GraphQLFields() { fields }: IGraphQLFields<ProfessionSelect>,
   ): Promise<Profession[]> {
     return this.professionService.findAll(args, fields);

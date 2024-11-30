@@ -1,11 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 
-import {
-  ConfigService,
-  FilterTransformationModule,
-  PrismaModule,
-} from 'src/shared/modules';
+import { ConfigService, PrismaModule } from 'src/shared/modules';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import {
@@ -30,7 +26,6 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
 @Module({
   imports: [
     PrismaModule,
-    FilterTransformationModule,
     UserModule,
     EntityModule,
     AgencyModule,

@@ -1,6 +1,10 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
 import { ParticipantService } from './participant.service';
@@ -11,7 +15,7 @@ export class ParticipantResolver {
 
   @Query(() => [Participant])
   async participants(
-    @Args() args: ParticipantsArgs,
+    @GraphQLWhere() @Args() args: ParticipantsArgs,
     @GraphQLFields() { fields }: IGraphQLFields<ParticipantSelect>,
   ): Promise<Participant[]> {
     return this.participantService.findAll(args, fields);

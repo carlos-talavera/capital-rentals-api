@@ -8,11 +8,7 @@ import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { EntityQuery } from 'src/api/entities/entity.query';
 import { AuthUser } from 'src/shared/auth/models';
 import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
-import {
-  FileService,
-  FilterTransformationService,
-  PrismaService,
-} from 'src/shared/modules';
+import { FileService, PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
 import { AgencyService } from '../agencies/agency.service';
@@ -33,7 +29,6 @@ import { PropertyQuery } from './property.query';
 export class PropertyService {
   constructor(
     private prismaService: PrismaService,
-    private filterTransformationService: FilterTransformationService,
     private fileService: FileService,
     private agencyService: AgencyService,
     private agentService: AgentService,
@@ -57,7 +52,6 @@ export class PropertyService {
     { where, ...args }: PropertiesArgs,
     { select }: PropertySelect,
   ): Promise<Property[]> {
-    where = this.filterTransformationService.transformWhere(where);
     const query = new PropertyQuery(select, where, args);
     // TODO: every filter must contain validations for only selected fields, so, include only
     // TODO: media if requested

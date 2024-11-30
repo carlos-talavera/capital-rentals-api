@@ -1,5 +1,9 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import { CountryService } from './country.service';
 import { CountriesArgs } from './dto';
 import { Country, CountrySelect } from './models';
@@ -10,7 +14,7 @@ export class CountryResolver {
 
   @Query(() => [Country])
   async countries(
-    @Args() args: CountriesArgs,
+    @GraphQLWhere() @Args() args: CountriesArgs,
     @GraphQLFields() { fields }: IGraphQLFields<CountrySelect>,
   ): Promise<Country[]> {
     return this.countryService.findAll(args, fields);

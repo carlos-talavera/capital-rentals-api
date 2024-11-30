@@ -1,6 +1,10 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
 import {
   LeadInterestCreateInput,
   LeadInterestsArgs,
@@ -16,7 +20,7 @@ export class LeadInterestResolver {
 
   @Query(() => [LeadInterest])
   async leadInterests(
-    @Args() args: LeadInterestsArgs,
+    @GraphQLWhere() @Args() args: LeadInterestsArgs,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
   ): Promise<LeadInterest[]> {
     return this.leadInterestService.findAll(args, fields);
