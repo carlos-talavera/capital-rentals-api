@@ -29,7 +29,7 @@ export abstract class BaseQuery<
 
   private orMode: boolean = false;
   private andMode: boolean = false;
-  private conditionalGroups: TWhereInput[] = [];
+  private conditionalGroup: TWhereInput = {} as TWhereInput;
 
   constructor(
     select: TSelect | (keyof TSelect)[],
@@ -81,8 +81,11 @@ export abstract class BaseQuery<
   }
 
   protected addCondition(condition: TWhereInput): void {
-    if (this.conditionalGroups.length > 0) {
-      this.appendConditionToGroup(condition);
+    if (this.orMode || this.andMode) {
+      this.conditionalGroup = {
+        ...this.conditionalGroup,
+        ...condition,
+      };
       return;
     }
 
@@ -97,13 +100,8 @@ export abstract class BaseQuery<
     K2 extends keyof TWhereInput[K1],
     V extends TWhereInput[K1][K2],
   >(key1: K1, key2: K2, value: V): void {
-    if (this.conditionalGroups.length > 0) {
-      updateNestedConditions(
-        this.conditionalGroups[this.conditionalGroups.length - 1],
-        key1,
-        key2,
-        value,
-      );
+    if (this.orMode || this.andMode) {
+      updateNestedConditions(this.conditionalGroup, key1, key2, value);
       return;
     }
 
@@ -147,7 +145,6 @@ export abstract class BaseQuery<
     }
 
     this.orMode = true;
-    this.conditionalGroups.push({} as TWhereInput);
 
     return this;
   }
@@ -160,7 +157,6 @@ export abstract class BaseQuery<
     }
 
     this.orMode = false;
-    this.conditionalGroups = [];
 
     return this;
   }
@@ -171,7 +167,6 @@ export abstract class BaseQuery<
     }
 
     this.andMode = true;
-    this.conditionalGroups.push({} as TWhereInput);
 
     return this;
   }
@@ -184,7 +179,6 @@ export abstract class BaseQuery<
     }
 
     this.andMode = false;
-    this.conditionalGroups = [];
 
     return this;
   }
@@ -193,22 +187,12 @@ export abstract class BaseQuery<
     key: keyof BaseWhereInput<TWhereInput>,
     queries: ((q: this) => this)[],
   ): void {
-    queries.forEach((query, index) => {
+    queries.forEach((query) => {
       query(this);
       this.where = mergeWithDeepChecking(this.where, {
-        [key]: this.conditionalGroups,
+        [key]: [this.conditionalGroup],
       } as TWhereInput);
-      if (index < queries.length - 1) {
-        this.conditionalGroups.push({} as TWhereInput);
-      }
+      this.conditionalGroup = {} as TWhereInput;
     });
-  }
-
-  private appendConditionToGroup(condition: TWhereInput): void {
-    const lastGroup = this.conditionalGroups[this.conditionalGroups.length - 1];
-    this.conditionalGroups[this.conditionalGroups.length - 1] = {
-      ...lastGroup,
-      ...condition,
-    };
   }
 }
