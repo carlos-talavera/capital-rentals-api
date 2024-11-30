@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { EntityService } from 'src/api/entities/entity.service';
@@ -8,6 +8,7 @@ import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
 import { FileService, PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
+import { EntityQuery } from '../entities/entity.query';
 import { PropertyOwnerCreateInput, PropertyOwnerUpdateInput } from './dto';
 
 @Injectable()
@@ -63,23 +64,19 @@ export class PropertyOwnerService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', ownerUuid);
 
-    const owner = await prisma.entity.findUnique({
-      where: {
-        uuid: ownerUuid,
-      },
-      select: { type: true, createdBy: { select: { uuid: true } } },
+    const query = new EntityQuery([], {
+      uuid: ownerUuid,
+      type: EntityType.OWNER,
     });
+    query
+      .selectCreatedBy(['uuid'])
+      .filterByNonDeleted()
+      .filterByCreatedByUuid(user.entity.uuid);
 
-    if (owner.type !== EntityType.OWNER) {
-      throw new ForbiddenException(
-        'The specified entity is not a property owner. Please verify the entity type and try again.',
-      );
-    }
+    const owner = await prisma.entity.findFirst(query.build());
 
-    if (owner.createdBy.uuid !== user.entity.uuid) {
-      throw new ForbiddenException(
-        'You do not have permission to update this property owner.',
-      );
+    if (!owner) {
+      throw new NotFoundException('Owner not found');
     }
   }
 
