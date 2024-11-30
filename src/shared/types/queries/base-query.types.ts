@@ -8,11 +8,8 @@ export interface QueryOperations<
   buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput>;
   filterByNonDeleted(): this;
   filterByUuid(uuid: string): this;
-  beginOr(): this;
-  endOr(): this;
-  beginAnd(): this;
-  endAnd(): this;
-  markConditionalGroupBoundary(): this;
+  or(queries: ((q: this) => this)[]): void;
+  and(queries: ((q: this) => this)[]): void;
 }
 
 export type QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> =

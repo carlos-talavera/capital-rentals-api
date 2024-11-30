@@ -11,6 +11,7 @@ import {
 import {
   convertFieldsToSelect,
   mergeSelects,
+  mergeWithDeepChecking,
   updateNestedConditions,
 } from 'src/shared/utils';
 
@@ -67,64 +68,16 @@ export abstract class BaseQuery<
     return this;
   }
 
-  beginOr(): this {
-    if (this.orMode || this.andMode) {
-      throw new Error('Nested clauses are not supported');
-    }
-
-    this.orMode = true;
-    this.conditionalGroups.push({} as TWhereInput);
-
-    return this;
+  or(queries: ((q: this) => this)[]): void {
+    this.beginOr();
+    this.applyLogicalConditions('OR', queries);
+    this.endOr();
   }
 
-  endOr(): this {
-    if (!this.orMode) {
-      throw new Error(
-        'Cannot end an or clause without a corresponding beginOr',
-      );
-    }
-
-    this.orMode = false;
-    this.conditionalGroups = [];
-    this.applyLogicalConditions('OR');
-
-    return this;
-  }
-
-  beginAnd(): this {
-    if (this.orMode || this.andMode) {
-      throw new Error('Nested clauses are not supported');
-    }
-
-    this.andMode = true;
-    this.conditionalGroups.push({} as TWhereInput);
-
-    return this;
-  }
-
-  endAnd(): this {
-    if (!this.andMode) {
-      throw new Error(
-        'Cannot end an and clause without a corresponding beginAnd',
-      );
-    }
-
-    this.andMode = false;
-    this.conditionalGroups = [];
-    this.applyLogicalConditions('AND');
-
-    return this;
-  }
-
-  markConditionalGroupBoundary(): this {
-    if (!this.orMode && !this.andMode) {
-      throw new Error('Cannot start a group without a conditional');
-    }
-
-    this.conditionalGroups.push({} as TWhereInput);
-
-    return this;
+  and(queries: ((q: this) => this)[]): void {
+    this.beginAnd();
+    this.applyLogicalConditions('AND', queries);
+    this.endAnd();
   }
 
   protected addCondition(condition: TWhereInput): void {
@@ -188,17 +141,67 @@ export abstract class BaseQuery<
     };
   }
 
-  private applyLogicalConditions(key: keyof BaseWhereInput<TWhereInput>): void {
-    let existingConditions = this.where[key] || [];
-
-    if (!Array.isArray(existingConditions)) {
-      existingConditions = [existingConditions];
+  private beginOr(): this {
+    if (this.orMode || this.andMode) {
+      throw new Error('Nested clauses are not supported');
     }
 
-    this.where = {
-      ...this.where,
-      [key]: [...existingConditions, ...this.conditionalGroups],
-    };
+    this.orMode = true;
+    this.conditionalGroups.push({} as TWhereInput);
+
+    return this;
+  }
+
+  private endOr(): this {
+    if (!this.orMode) {
+      throw new Error(
+        'Cannot end an or clause without a corresponding beginOr',
+      );
+    }
+
+    this.orMode = false;
+    this.conditionalGroups = [];
+
+    return this;
+  }
+
+  private beginAnd(): this {
+    if (this.orMode || this.andMode) {
+      throw new Error('Nested clauses are not supported');
+    }
+
+    this.andMode = true;
+    this.conditionalGroups.push({} as TWhereInput);
+
+    return this;
+  }
+
+  private endAnd(): this {
+    if (!this.andMode) {
+      throw new Error(
+        'Cannot end an and clause without a corresponding beginAnd',
+      );
+    }
+
+    this.andMode = false;
+    this.conditionalGroups = [];
+
+    return this;
+  }
+
+  private applyLogicalConditions(
+    key: keyof BaseWhereInput<TWhereInput>,
+    queries: ((q: this) => this)[],
+  ): void {
+    queries.forEach((query, index) => {
+      query(this);
+      this.where = mergeWithDeepChecking(this.where, {
+        [key]: this.conditionalGroups,
+      } as TWhereInput);
+      if (index < queries.length - 1) {
+        this.conditionalGroups.push({} as TWhereInput);
+      }
+    });
   }
 
   private appendConditionToGroup(condition: TWhereInput): void {
