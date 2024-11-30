@@ -10,7 +10,6 @@ import {
 } from 'src/shared/types';
 import {
   convertFieldsToSelect,
-  mergeSelects,
   mergeWithDeepChecking,
   updateNestedConditions,
 } from 'src/shared/utils';
@@ -120,7 +119,7 @@ export abstract class BaseQuery<
       nestedSelect = { [key]: { select: nestedSelect } };
     }
 
-    this.select = mergeSelects(this.select, nestedSelect);
+    this.select = mergeWithDeepChecking(this.select, nestedSelect);
   }
 
   private initializeSelect(fields: TSelect | (keyof TSelect)[]): void {
