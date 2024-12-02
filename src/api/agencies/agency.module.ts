@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { EntityService } from '../entities/entity.service';
-import { UserService } from '../users/user.service';
+import { EntityModule } from '../entities/entity.module';
+import { UserModule } from '../users/user.module';
 import { AgencyResolver } from './agency.resolver';
 import { AgencyService } from './agency.service';
 
 @Module({
-  imports: [],
-  providers: [AgencyService, AgencyResolver, UserService, EntityService],
+  imports: [UserModule, EntityModule],
+  providers: [AgencyService, AgencyResolver],
   exports: [AgencyService],
 })
 export class AgencyModule {}

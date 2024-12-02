@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { EntityService } from '../entities/entity.service';
+import { EntityModule } from '../entities/entity.module';
 import { PropertyOwnerResolver } from './property-owner.resolver';
 import { PropertyOwnerService } from './property-owner.service';
 
 @Module({
-  imports: [],
-  providers: [PropertyOwnerService, PropertyOwnerResolver, EntityService],
+  imports: [EntityModule],
+  providers: [PropertyOwnerService, PropertyOwnerResolver],
   exports: [PropertyOwnerService],
 })
 export class PropertyOwnerModule {}

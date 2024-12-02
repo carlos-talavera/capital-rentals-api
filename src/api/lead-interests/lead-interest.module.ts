@@ -1,16 +1,10 @@
 import { Module } from '@nestjs/common';
-import { EntityService } from '../entities/entity.service';
-import { LeadService } from '../leads/lead.service';
+import { LeadModule } from '../leads/lead.module';
 import { LeadInterestResolver } from './lead-interest.resolver';
 import { LeadInterestService } from './lead-interest.service';
 
 @Module({
-  imports: [],
-  providers: [
-    LeadInterestService,
-    LeadInterestResolver,
-    LeadService,
-    EntityService,
-  ],
+  imports: [LeadModule],
+  providers: [LeadInterestService, LeadInterestResolver],
 })
 export class LeadInterestModule {}

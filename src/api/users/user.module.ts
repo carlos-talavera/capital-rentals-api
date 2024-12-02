@@ -5,5 +5,6 @@ import { UserService } from './user.service';
 @Module({
   imports: [],
   providers: [UserService, UserResolver],
+  exports: [UserService],
 })
 export class UserModule {}
