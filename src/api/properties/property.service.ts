@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InviteStatus, Prisma } from '@prisma/client';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { PropertyAccessService } from 'src/api/property-accesses/property-access.service';
 import { AuthUser } from 'src/shared/auth/models';
-import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
-import { FileService, PrismaService } from 'src/shared/modules';
+import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
+import { PropertyMediaService } from '../property-media/property-media.service';
 import { PropertyOwnerService } from '../property-owners/property-owner.service';
 import {
   PropertiesArgs,
@@ -22,7 +21,7 @@ import { PropertyQuery } from './property.query';
 export class PropertyService {
   constructor(
     private prismaService: PrismaService,
-    private fileService: FileService,
+    private propertyMediaService: PropertyMediaService,
     private propertyOwnerService: PropertyOwnerService,
     private propertyAccessService: PropertyAccessService,
   ) {}
@@ -57,9 +56,9 @@ export class PropertyService {
       await this.ensurePropertyIsCreatable(prisma, data, user);
 
       // TODO: use property created ID to generate the key prefix
-      const uploadedMediaUrls = await this.fileService.uploadMany(
+      const uploadedMediaUrls = await this.propertyMediaService.uploadMedia(
         data.media,
-        `${PROPERTY_MEDIA_KEY_PREFIX}/0`,
+        0,
       );
 
       const response = await prisma.property.create({
@@ -104,7 +103,10 @@ export class PropertyService {
       const { mediaToAdd, ...rest } = data;
 
       // TODO: use property updated ID to generate the key prefix
-      const uploadedMediaUrls = await this.uploadMediaForUpdate(mediaToAdd, 0);
+      const uploadedMediaUrls = await this.propertyMediaService.uploadMedia(
+        mediaToAdd,
+        0,
+      );
 
       const updateData = await this.prepareUpdatePayload(
         rest,
@@ -151,20 +153,6 @@ export class PropertyService {
       prisma,
       propertyUuid,
       user,
-    );
-  }
-
-  private async uploadMediaForUpdate(
-    mediaToAdd: GraphQLUpload[],
-    propertyId: number,
-  ): Promise<string[]> {
-    if (!mediaToAdd || mediaToAdd.length === 0) {
-      return [];
-    }
-    // TODO: use property ID to generate the key prefix
-    return this.fileService.uploadMany(
-      mediaToAdd,
-      `${PROPERTY_MEDIA_KEY_PREFIX}/${propertyId}`,
     );
   }
 
