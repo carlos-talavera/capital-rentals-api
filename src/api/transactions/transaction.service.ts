@@ -99,18 +99,12 @@ export class TransactionService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery(
-      {
-        owner: {
-          select: {
-            uuid: true,
-          },
-        },
-      },
-      { uuid: propertyUuid },
-    );
-    query.filterByNonDeleted().filterByAgentAccessUuid(user.entity.uuid);
+    const query = new PropertyQuery([], { uuid: propertyUuid });
+    query
+      .selectOwner(['uuid'])
+      .filterByNonDeleted()
+      .filterByAgentAccessUuid(user.entity.uuid);
 
-    return await prisma.property.findFirst(query.build());
+    return prisma.property.findFirst(query.build());
   }
 }
