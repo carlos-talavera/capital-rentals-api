@@ -151,15 +151,15 @@ export class PropertyService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'property', propertyUuid);
 
-    await this.checkPropertyAccess(prisma, propertyUuid, user);
+    await this.authorizePropertyAccess(prisma, propertyUuid, user);
   }
 
-  private async checkPropertyAccess(
+  private async authorizePropertyAccess(
     prisma: PrismaTransactionClient,
     propertyUuid: string,
     user: AuthUser,
   ): Promise<void> {
-    const hasDirectAccess = await this.checkPropertyDirectAccess(
+    const hasDirectAccess = await this.hasDirectPropertyAccess(
       prisma,
       propertyUuid,
       user,
@@ -167,18 +167,19 @@ export class PropertyService {
 
     if (hasDirectAccess) return;
 
-    const hasIndirectAccess = await this.checkPropertyIndirectAccess(
-      prisma,
-      propertyUuid,
-      user,
-    );
+    const hasAccessThroughAgencyAgents =
+      await this.hasPropertyAccessThroughAgencyAgents(
+        prisma,
+        propertyUuid,
+        user,
+      );
 
-    if (!hasIndirectAccess) {
+    if (!hasAccessThroughAgencyAgents) {
       throw new ForbiddenException('You do not have access to this property.');
     }
   }
 
-  private async checkPropertyDirectAccess(
+  private async hasDirectPropertyAccess(
     prisma: PrismaTransactionClient,
     propertyUuid: string,
     user: AuthUser,
@@ -194,7 +195,7 @@ export class PropertyService {
     return Boolean(directAccess);
   }
 
-  private async checkPropertyIndirectAccess(
+  private async hasPropertyAccessThroughAgencyAgents(
     prisma: PrismaTransactionClient,
     propertyUuid: string,
     user: AuthUser,
