@@ -220,9 +220,11 @@ export class PropertyService {
 
     query.filterByAgentUuidIn(agencyAgents.map((agent) => agent.uuid));
 
-    const indirectAccess = await prisma.propertyAccess.findFirst(query.build());
+    const accessThroughAgencyAgents = await prisma.propertyAccess.findFirst(
+      query.build(),
+    );
 
-    return Boolean(indirectAccess);
+    return Boolean(accessThroughAgencyAgents);
   }
 
   private async uploadMediaForUpdate(
