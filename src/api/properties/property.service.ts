@@ -32,7 +32,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     const query = new PropertyQuery(select, where);
-    query.filterByNonDeleted().filterByAgentAccessUuid(user.entity.uuid);
+    query.filterByNonDeleted().filterByAgentUuidAccess(user.entity.uuid);
 
     return this.prismaService.property.findFirst(query.build());
   }

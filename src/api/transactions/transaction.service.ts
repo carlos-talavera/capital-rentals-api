@@ -103,7 +103,7 @@ export class TransactionService {
     query
       .selectOwner(['uuid'])
       .filterByNonDeleted()
-      .filterByAgentAccessUuid(user.entity.uuid);
+      .filterByAgentUuidAccess(user.entity.uuid);
 
     return prisma.property.findFirst(query.build());
   }
