@@ -21,7 +21,7 @@ import {
   TransactionModule,
   UserModule,
 } from 'src/api';
-import { IGraphQLError } from './models/context.interface';
+import { GraphQLError } from './models/context.interface';
 import { registerGraphQLEnums } from './setup/register-graphql-enums';
 
 @Module({
@@ -55,7 +55,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
 
           Logger.error(errorMessage);
 
-          const graphQLFormattedError: IGraphQLError = {
+          const graphQLFormattedError: GraphQLError = {
             name:
               error.extensions?.exception?.response?.error ||
               'Internal Server Error',
