@@ -1,22 +1,11 @@
 import { Module } from '@nestjs/common';
-import { AgencyService } from '../agencies/agency.service';
-import { AgentService } from '../agents/agent.service';
-import { EntityService } from '../entities/entity.service';
-import { PropertyOwnerService } from '../property-owners/property-owner.service';
-import { UserService } from '../users/user.service';
+import { PropertyAccessModule } from '../property-accesses/property-access.module';
+import { PropertyOwnerModule } from '../property-owners/property-owner.module';
 import { PropertyResolver } from './property.resolver';
 import { PropertyService } from './property.service';
 
 @Module({
-  imports: [],
-  providers: [
-    PropertyService,
-    PropertyResolver,
-    UserService,
-    AgencyService,
-    AgentService,
-    EntityService,
-    PropertyOwnerService,
-  ],
+  imports: [PropertyAccessModule, PropertyOwnerModule],
+  providers: [PropertyService, PropertyResolver],
 })
 export class PropertyModule {}
