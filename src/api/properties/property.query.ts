@@ -27,7 +27,7 @@ export class PropertyQuery extends BaseQuery<
     return this;
   }
 
-  filterByAgentAccess(uuid: string): this {
+  filterByAgentAccessUuid(uuid: string): this {
     this.addNestedCondition('accesses', 'some', { agent: { uuid } });
 
     return this;
