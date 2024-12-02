@@ -4,4 +4,5 @@ export type PathTypeMap = {
   createdBy: Entity;
   entity: Entity;
   entityOf: Entity;
+  owner: Entity;
 };
