@@ -15,7 +15,6 @@ export class CountryService {
     user: AuthUser,
   ): Promise<Country[]> {
     const query = new CountryQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.country.findMany(query.build());
   }
