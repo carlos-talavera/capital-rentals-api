@@ -6,6 +6,7 @@ export * from './entity-create-nested-one-without-participants.input';
 export * from './entity-create-nested-one-without-properties.input';
 export * from './entity-create.input';
 export * from './entity-invite-nested-one-without-connections.input';
+export * from './entity-list-relation-filter.input';
 export * from './entity-order-by.input';
 export * from './entity-update.input';
 export * from './entity-where-unique.input';

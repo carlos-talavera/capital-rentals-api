@@ -7,6 +7,7 @@ import {
   NumberFilter,
   StringFilter,
 } from 'src/shared/modules/filters/dto';
+import { EntityListRelationFilter } from './';
 
 @InputType()
 export class EntityWhereInput {
@@ -45,6 +46,10 @@ export class EntityWhereInput {
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })
   createdBy?: EntityWhereInput;
+
+  @IsOptional()
+  @Field(() => EntityListRelationFilter, { nullable: true })
+  entities?: EntityListRelationFilter;
 
   @IsOptional()
   @Field(() => EntityConnectionListRelationFilter, { nullable: true })
