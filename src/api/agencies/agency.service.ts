@@ -128,7 +128,6 @@ export class AgencyService {
       { email: data.email, type: EntityType.AGENT },
       user,
     );
-    query.filterByNonDeleted();
 
     const entity = await prisma.entity.findFirst(query.build());
 

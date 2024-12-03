@@ -1,13 +1,45 @@
-import { Prisma } from '@prisma/client';
+import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
-import { Entity } from './models';
+import { QueryOptions } from 'src/shared/types';
+import {
+  TransactionOrderByInput,
+  TransactionWhereUniqueInput,
+} from '../transactions/dto';
+import {
+  EntityOrderByInput,
+  EntityWhereInput,
+  EntityWhereUniqueInput,
+} from './dto';
+import { Entity, EntitySelect } from './models';
 
 export class EntityQuery extends BaseQuery<
-  Prisma.EntitySelect,
-  Prisma.EntityWhereInput,
-  Prisma.EntityWhereUniqueInput,
-  Prisma.EntityOrderByWithRelationInput
+  EntitySelect['select'],
+  EntityWhereInput,
+  EntityWhereUniqueInput,
+  EntityOrderByInput
 > {
+  constructor(
+    select: EntitySelect['select'] | (keyof EntitySelect['select'])[],
+    where: EntityWhereInput,
+    user: AuthUser,
+    options?: QueryOptions<
+      TransactionOrderByInput,
+      TransactionWhereUniqueInput
+    >,
+  ) {
+    super(select, where, user, options);
+
+    this.filterByNonDeleted();
+
+    if (this.select.connections) {
+      this.filterByNonDeletedConnections();
+    }
+
+    if (this.select.entities) {
+      this.filterByNonDeletedEntities();
+    }
+  }
+
   selectCreatedBy(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('createdBy', fields);
 
@@ -20,21 +52,14 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  filterByNonDeleted(): this {
-    super.filterByNonDeleted();
-
-    if (this.select.connections) {
-      this.filterByNonDeletedConnections();
-    }
+  private filterByNonDeletedConnections(): this {
+    this.addNestedCondition('connections', 'every', { deletedAt: null });
 
     return this;
   }
 
-  filterByNonDeletedConnections(): this {
-    if (!this.select.connections) {
-      throw new Error('Connections are not requested');
-    }
-    this.addNestedCondition('connections', 'every', { deletedAt: null });
+  private filterByNonDeletedEntities(): this {
+    this.addNestedCondition('entities', 'every', { deletedAt: null });
 
     return this;
   }

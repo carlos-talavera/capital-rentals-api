@@ -19,7 +19,6 @@ export class EntityService {
     user: AuthUser,
   ): Promise<Entity> {
     const query = new EntityQuery(select, where, user);
-    query.filterByNonDeleted();
 
     return this.prismaService.entity.findFirst(query.build());
   }
@@ -30,7 +29,6 @@ export class EntityService {
     user: AuthUser,
   ): Promise<Entity[]> {
     const query = new EntityQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.entity.findMany(query.build());
   }

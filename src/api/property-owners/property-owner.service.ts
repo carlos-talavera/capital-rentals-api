@@ -72,7 +72,7 @@ export class PropertyOwnerService {
       },
       user,
     );
-    query.filterByNonDeleted().filterByCreatedBy(user.entity.uuid);
+    query.filterByCreatedBy(user.entity.uuid);
 
     const owner = await prisma.entity.findFirst(query.build());
 
