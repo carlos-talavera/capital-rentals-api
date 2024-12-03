@@ -2,6 +2,7 @@ import { registerEnumType } from '@nestjs/graphql';
 import {
   ConnectionType,
   Currency,
+  EntityInterestStatus,
   EntityType,
   InviteStatus,
   OfferStatus,
@@ -57,6 +58,10 @@ function registerGraphQLEnums() {
 
   registerEnumType(ConnectionType, {
     name: 'ConnectionType',
+  });
+
+  registerEnumType(EntityInterestStatus, {
+    name: 'EntityInterestStatus',
   });
 
   registerEnumType(OrderByArg, {

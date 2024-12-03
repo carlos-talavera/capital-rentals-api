@@ -1,5 +1,9 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { Currency, TransactionType } from '@prisma/client';
+import {
+  Currency,
+  EntityInterestStatus,
+  TransactionType,
+} from '@prisma/client';
 import { Entity } from 'src/api/entities/models';
 import { LeadInterestCity } from 'src/api/lead-interest-cities/models';
 import { PropertyDetail } from 'src/api/property-details/models';
@@ -29,6 +33,9 @@ export class LeadInterest {
 
   @Field(() => TransactionType)
   deal?: TransactionType;
+
+  @Field(() => EntityInterestStatus)
+  status?: EntityInterestStatus;
 
   @Field(() => [LeadInterestCity])
   cities?: LeadInterestCity[];

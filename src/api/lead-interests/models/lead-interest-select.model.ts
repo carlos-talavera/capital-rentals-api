@@ -11,6 +11,7 @@ interface LeadInterestPrismaSelect {
   householdSize?: boolean;
   moveInDate?: boolean;
   deal?: boolean;
+  status?: boolean;
   cities?: LeadInterestCitySelect;
   interestDetails?: PropertyDetailSelect;
   entity?: EntitySelect;
