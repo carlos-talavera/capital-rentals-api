@@ -1,7 +1,9 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
+import { AgencyFindNestedOneWithoutPropertiesInput } from 'src/api/agencies/dto';
 import { CityWhereInput } from 'src/api/cities/dto';
 import { EntityWhereInput } from 'src/api/entities/dto';
+import { PropertyAccessListRelationFilter } from 'src/api/property-accesses/dto';
 import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
 import { PropertyMediaListRelationFilter } from 'src/api/property-media/dto';
 import {
@@ -37,6 +39,10 @@ export class PropertyWhereInput {
   owner?: EntityWhereInput;
 
   @IsOptional()
+  @Field(() => AgencyFindNestedOneWithoutPropertiesInput, { nullable: true })
+  agency?: AgencyFindNestedOneWithoutPropertiesInput;
+
+  @IsOptional()
   @Field(() => PropertyMediaListRelationFilter, { nullable: true })
   media?: PropertyMediaListRelationFilter;
 
@@ -47,6 +53,10 @@ export class PropertyWhereInput {
   @IsOptional()
   @Field(() => PropertyDetailWhereInput, { nullable: true })
   details?: PropertyDetailWhereInput;
+
+  @IsOptional()
+  @Field(() => PropertyAccessListRelationFilter, { nullable: true })
+  accesses?: PropertyAccessListRelationFilter;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
