@@ -2,17 +2,13 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaTransactionClient } from 'src/shared/types';
-import { AgencyService } from '../agencies/agency.service';
 import { AgentService } from '../agents/agent.service';
 import { Entity } from '../entities/models';
 import { PropertyAccessQuery } from '../property-accesses/property-access.query';
 
 @Injectable()
 export class PropertyAccessService {
-  constructor(
-    private agencyService: AgencyService,
-    private agentService: AgentService,
-  ) {}
+  constructor(private agentService: AgentService) {}
 
   async authorizePropertyAccess(
     prisma: PrismaTransactionClient,
@@ -27,14 +23,13 @@ export class PropertyAccessService {
 
     if (hasDirectAccess) return;
 
-    const hasAccessThroughAgencyAgents =
-      await this.hasPropertyAccessThroughAgencyAgents(
-        prisma,
-        propertyUuid,
-        user,
-      );
+    const hasAccessThroughAgency = await this.hasPropertyAccessThroughAgency(
+      prisma,
+      propertyUuid,
+      user,
+    );
 
-    if (!hasAccessThroughAgencyAgents) {
+    if (!hasAccessThroughAgency) {
       throw new ForbiddenException('You do not have access to this property.');
     }
   }
@@ -48,32 +43,32 @@ export class PropertyAccessService {
       uuid: propertyUuid,
       status: InviteStatus.ACCEPTED,
     });
-    query.filterByAgentUuid(user.entity.uuid);
+    query.filterByAgent(user.entity.uuid);
 
     const directAccess = await prisma.propertyAccess.findFirst(query.build());
 
     return Boolean(directAccess);
   }
 
-  private async hasPropertyAccessThroughAgencyAgents(
+  private async hasPropertyAccessThroughAgency(
     prisma: PrismaTransactionClient,
     propertyUuid: string,
     user: AuthUser,
   ): Promise<boolean> {
-    const agencyAgents = await this.getUserAgencyAgents(prisma, user);
+    const agency = await this.getUserAgency(prisma, user);
 
     const query = new PropertyAccessQuery(['uuid'], {
       uuid: propertyUuid,
       status: InviteStatus.ACCEPTED,
     });
 
-    query.filterByAgentUuidIn(agencyAgents.map((agent) => agent.uuid));
+    query.filterByAgent(agency.uuid);
 
-    const accessThroughAgencyAgents = await prisma.propertyAccess.findFirst(
+    const accessThroughAgency = await prisma.propertyAccess.findFirst(
       query.build(),
     );
 
-    return Boolean(accessThroughAgencyAgents);
+    return Boolean(accessThroughAgency);
   }
 
   private async getUserAgency(
@@ -85,19 +80,5 @@ export class PropertyAccessService {
     }
 
     return user.entity;
-  }
-
-  private async getUserAgencyAgents(
-    prisma: PrismaTransactionClient,
-    user: AuthUser,
-  ): Promise<Entity[]> {
-    const agency = await this.getUserAgency(prisma, user);
-
-    const agencyAgents = await this.agencyService.getAgents(
-      prisma,
-      agency.uuid,
-    );
-
-    return agencyAgents;
   }
 }
