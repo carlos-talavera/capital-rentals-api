@@ -5,6 +5,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
+import { AgentService } from '../agents/agent.service';
 import { PropertyMediaService } from '../property-media/property-media.service';
 import { PropertyOwnerService } from '../property-owners/property-owner.service';
 import {
@@ -21,6 +22,7 @@ import { PropertyQuery } from './property.query';
 export class PropertyService {
   constructor(
     private prismaService: PrismaService,
+    private agentService: AgentService,
     private propertyMediaService: PropertyMediaService,
     private propertyOwnerService: PropertyOwnerService,
     private propertyAccessService: PropertyAccessService,
@@ -32,7 +34,6 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     const query = new PropertyQuery(select, where, user);
-    query.filterByNonDeleted().filterByAgentAccess(user.entity.uuid);
 
     return this.prismaService.property.findFirst(query.build());
   }
@@ -42,10 +43,18 @@ export class PropertyService {
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property[]> {
-    const query = new PropertyQuery(select, where, user, args);
-    query.filterByNonDeleted();
+    return this.prismaService.$transaction(async (prisma) => {
+      if (where.agency)
+        await this.agentService.validateIsPartOfAgency(
+          prisma,
+          where.agency.connect.uuid,
+          user,
+        );
 
-    return this.prismaService.property.findMany(query.build());
+      const query = new PropertyQuery(select, where, user, args);
+
+      return this.prismaService.property.findMany(query.build());
+    });
   }
 
   async create(

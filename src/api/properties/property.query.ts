@@ -1,41 +1,55 @@
-import { ConflictException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
+import { QueryOptions } from 'src/shared/types';
 import { Entity } from '../entities/models';
+import {
+  PropertyOrderByInput,
+  PropertyWhereInput,
+  PropertyWhereUniqueInput,
+} from './dto';
+import { PropertySelect } from './models';
 
 export class PropertyQuery extends BaseQuery<
-  Prisma.PropertySelect,
-  Prisma.PropertyWhereInput,
-  Prisma.PropertyWhereUniqueInput,
-  Prisma.PropertyOrderByWithRelationInput
+  PropertySelect['select'],
+  PropertyWhereInput,
+  PropertyWhereUniqueInput,
+  PropertyOrderByInput
 > {
+  constructor(
+    select: PropertySelect['select'] | (keyof PropertySelect['select'])[],
+    where: PropertyWhereInput,
+    user: AuthUser,
+    options?: QueryOptions<PropertyOrderByInput, PropertyWhereUniqueInput>,
+  ) {
+    super(select, where, user, options);
+
+    this.filterByNonDeleted();
+
+    if (this.where.agency) {
+      this.filterByAgentAccess(this.where.agency.connect.uuid);
+    } else {
+      this.filterByAgentAccess(user.entity.uuid);
+    }
+
+    if (this.select.media) {
+      this.filterByNonDeletedMedia();
+    }
+  }
+
   selectOwner(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('owner', fields);
 
     return this;
   }
 
-  filterByNonDeleted(): this {
-    super.filterByNonDeleted();
-
-    if (this.select.media) {
-      this.filterByNonDeletedMedia();
-    }
-
-    return this;
-  }
-
-  filterByNonDeletedMedia(): this {
-    if (!this.select.media) {
-      throw new ConflictException('Media is not requested');
-    }
-    this.addNestedCondition('media', 'every', { deletedAt: null });
-
-    return this;
-  }
-
-  filterByAgentAccess(uuid: string): this {
+  private filterByAgentAccess(uuid: string): this {
     this.addNestedCondition('accesses', 'some', { agent: { uuid } });
+
+    return this;
+  }
+
+  private filterByNonDeletedMedia(): this {
+    this.addNestedCondition('media', 'every', { deletedAt: null });
 
     return this;
   }

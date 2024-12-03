@@ -102,10 +102,7 @@ export class TransactionService {
   ): Promise<Property> {
     const query = new PropertyQuery([], { uuid: propertyUuid }, user);
 
-    query
-      .selectOwner(['uuid'])
-      .filterByNonDeleted()
-      .filterByAgentAccess(user.entity.uuid);
+    query.selectOwner(['uuid']);
 
     return prisma.property.findFirst(query.build());
   }
