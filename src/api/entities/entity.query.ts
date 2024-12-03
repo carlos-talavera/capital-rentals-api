@@ -38,6 +38,10 @@ export class EntityQuery extends BaseQuery<
     if (this.select.entities) {
       this.filterByNonDeletedEntities();
     }
+
+    if (this.select.connectionOf) {
+      this.filterByNonDeletedConnectionOf();
+    }
   }
 
   selectCreatedBy(fields: (keyof Entity)[]): this {
@@ -54,6 +58,12 @@ export class EntityQuery extends BaseQuery<
 
   private filterByNonDeletedConnections(): this {
     this.addNestedCondition('connections', 'every', { deletedAt: null });
+
+    return this;
+  }
+
+  private filterByNonDeletedConnectionOf(): this {
+    this.addNestedCondition('connectionOf', 'every', { deletedAt: null });
 
     return this;
   }
