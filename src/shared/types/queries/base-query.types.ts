@@ -6,7 +6,6 @@ export interface QueryOperations<
 > {
   build(): QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>;
   buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput>;
-  filterByNonDeleted(): this;
   filterByUuid(uuid: string): this;
   or(queries: ((q: this) => this)[]): void;
   and(queries: ((q: this) => this)[]): void;

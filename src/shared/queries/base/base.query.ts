@@ -60,12 +60,6 @@ export abstract class BaseQuery<
     };
   }
 
-  filterByNonDeleted(): this {
-    this.addCondition({ deletedAt: null } as any);
-
-    return this;
-  }
-
   filterByUuid(uuid: string): this {
     this.addCondition({ uuid } as any);
 
@@ -82,6 +76,12 @@ export abstract class BaseQuery<
     this.beginAnd();
     this.applyLogicalConditions('AND', queries);
     this.endAnd();
+  }
+
+  protected filterByNonDeleted(): this {
+    this.addCondition({ deletedAt: null } as any);
+
+    return this;
   }
 
   protected addCondition(condition: TWhereInput): void {
