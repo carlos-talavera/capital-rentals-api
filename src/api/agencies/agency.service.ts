@@ -76,7 +76,7 @@ export class AgencyService {
     });
     query
       .selectEntityOf(['uuid'])
-      .filterByEntityUuid(uuid)
+      .filterByEntity(uuid)
       .filterByEntityOfType(EntityType.AGENT);
 
     const connections = await prisma.entityConnection.findMany(query.build());

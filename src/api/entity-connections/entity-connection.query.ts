@@ -14,7 +14,7 @@ export class EntityConnectionQuery extends BaseQuery<
     return this;
   }
 
-  filterByEntityUuid(uuid: string): this {
+  filterByEntity(uuid: string): this {
     this.addCondition({ entity: { uuid } });
 
     return this;
