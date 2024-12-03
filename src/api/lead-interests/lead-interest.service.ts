@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { LeadService } from 'src/api/leads/lead.service';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
@@ -29,7 +29,6 @@ export class LeadInterestService {
     user: AuthUser,
   ): Promise<LeadInterest[]> {
     const query = new LeadInterestQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.entityInterest.findMany(query.build());
   }
@@ -128,18 +127,16 @@ export class LeadInterestService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entityInterest', leadInterestUuid);
 
-    const query = new LeadInterestQuery([], { uuid: leadInterestUuid }, user);
-    query.selectEntity(['uuid']);
-    query.filterByNonDeleted();
-
-    const leadInterest = await prisma.entityInterest.findUnique(
-      query.buildUnique(),
-    );
-
-    await this.leadService.ensureLeadIsUpdatable(
-      prisma,
-      leadInterest.entity.uuid,
+    const query = new LeadInterestQuery(
+      ['uuid'],
+      { uuid: leadInterestUuid },
       user,
     );
+
+    const leadInterest = await prisma.entityInterest.findFirst(query.build());
+
+    if (!leadInterest) {
+      throw new NotFoundException('Lead interest not found');
+    }
   }
 }
