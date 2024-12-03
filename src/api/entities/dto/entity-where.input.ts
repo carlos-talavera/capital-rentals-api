@@ -56,6 +56,10 @@ export class EntityWhereInput {
   connections?: EntityConnectionListRelationFilter;
 
   @IsOptional()
+  @Field(() => EntityConnectionListRelationFilter, { nullable: true })
+  connectionOf?: EntityConnectionListRelationFilter;
+
+  @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
   createdAt?: DateTimeFilter | Date;
 
