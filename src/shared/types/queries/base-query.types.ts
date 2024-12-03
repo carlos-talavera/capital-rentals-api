@@ -37,4 +37,5 @@ export type QueryOptions<TOrderByInput, TWhereUniqueInput> = {
 export type BaseWhereInput<T> = {
   AND?: T | T[];
   OR?: T[];
+  [key: string]: any;
 };
