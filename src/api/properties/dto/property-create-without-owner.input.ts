@@ -1,7 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
-import { CityCreateNestedOneWithoutPropertyInput } from 'src/api/cities/dto';
+import { CityCreateOneWithoutPropertyInput } from 'src/api/cities/dto';
 import { PropertyDetailCreateForPropertyOwnerInput } from 'src/api/property-details/dto';
 
 @InputType()
@@ -20,8 +20,8 @@ export class PropertyCreateWithoutOwnerInput {
   @Field(() => [GraphQLUpload])
   media: GraphQLUpload[];
 
-  @Field(() => CityCreateNestedOneWithoutPropertyInput)
-  city: CityCreateNestedOneWithoutPropertyInput;
+  @Field(() => CityCreateOneWithoutPropertyInput)
+  city: CityCreateOneWithoutPropertyInput;
 
   @Field(() => PropertyDetailCreateForPropertyOwnerInput)
   details: PropertyDetailCreateForPropertyOwnerInput;
