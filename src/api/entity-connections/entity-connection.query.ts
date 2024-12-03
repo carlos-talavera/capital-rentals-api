@@ -32,6 +32,12 @@ export class EntityConnectionQuery extends BaseQuery<
     this.filterByNonDeleted();
   }
 
+  selectEntity(fields: (keyof Entity)[]): this {
+    this.buildDeepSelect('entity', fields);
+
+    return this;
+  }
+
   selectEntityOf(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entityOf', fields);
 
@@ -40,6 +46,12 @@ export class EntityConnectionQuery extends BaseQuery<
 
   filterByEntity(uuid: string): this {
     this.addCondition({ entity: { uuid } });
+
+    return this;
+  }
+
+  filterByEntityOf(uuid: string): this {
+    this.addCondition({ entityOf: { uuid } });
 
     return this;
   }

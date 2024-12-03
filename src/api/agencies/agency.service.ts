@@ -80,13 +80,13 @@ export class AgencyService {
       user,
     );
     query
-      .selectEntityOf(['uuid'])
-      .filterByEntity(agencyUuid)
-      .filterByEntityOfType(EntityType.AGENT);
+      .selectEntity(['uuid'])
+      .filterByEntityOf(agencyUuid)
+      .filterByEntityType(EntityType.AGENT);
 
     const connections = await prisma.entityConnection.findMany(query.build());
 
-    return connections.map((connection) => connection.entityOf);
+    return connections.map((connection) => connection.entity);
   }
 
   async inviteAgent(
