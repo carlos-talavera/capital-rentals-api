@@ -15,7 +15,6 @@ export class CityService {
     user: AuthUser,
   ): Promise<City[]> {
     const query = new CityQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.city.findMany(query.build());
   }
