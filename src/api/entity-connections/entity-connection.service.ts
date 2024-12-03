@@ -15,7 +15,6 @@ export class EntityConnectionService {
     user: AuthUser,
   ): Promise<EntityConnection> {
     const query = new EntityConnectionQuery(select, where, user);
-    query.filterByNonDeleted();
 
     return this.prismaService.entityConnection.findFirst(query.build());
   }
@@ -26,7 +25,6 @@ export class EntityConnectionService {
     user: AuthUser,
   ): Promise<EntityConnection[]> {
     const query = new EntityConnectionQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.entityConnection.findMany(query.build());
   }
