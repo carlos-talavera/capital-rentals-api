@@ -1,9 +1,9 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import { EntityWhereUniqueInput } from './';
+import { EntityWhereUniqueInput } from '.';
 
 @InputType()
-export class EntityCreateNestedOneWithoutPropertiesInput {
+export class EntityCreateOneWithoutPropertiesInput {
   @Field(() => EntityWhereUniqueInput)
   connect: EntityWhereUniqueInput;
 }
