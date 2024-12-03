@@ -15,7 +15,6 @@ export class StateService {
     user: AuthUser,
   ): Promise<State[]> {
     const query = new StateQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.state.findMany(query.build());
   }
