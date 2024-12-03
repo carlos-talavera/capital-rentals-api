@@ -14,7 +14,7 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  filterByCreatedByUuid(uuid: string): this {
+  filterByCreatedBy(uuid: string): this {
     this.addCondition({ createdBy: { uuid } });
 
     return this;
