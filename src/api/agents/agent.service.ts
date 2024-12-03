@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   ConnectionType,
   EntityType,
@@ -80,6 +80,18 @@ export class AgentService {
     const connection = await prisma.entityConnection.findFirst(query.build());
 
     return connection.entityOf;
+  }
+
+  async validateIsPartOfAgency(
+    prisma: PrismaTransactionClient,
+    agencyUuid: string,
+    user: AuthUser,
+  ): Promise<void> {
+    const agency = await this.getAgency(prisma, user);
+
+    if (!agency || agency.uuid !== agencyUuid) {
+      throw new ForbiddenException('You are not part of the agency');
+    }
   }
 
   private async prepareCreatePayload(
