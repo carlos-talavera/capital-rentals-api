@@ -41,7 +41,7 @@ export class TransactionQuery extends BaseQuery<
   }
 
   private filterByParticipantAccess(uuid: string): this {
-    this.addNestedCondition('participants', 'every', { entity: { uuid } });
+    this.addNestedCondition('participants', 'some', { entity: { uuid } });
 
     return this;
   }
