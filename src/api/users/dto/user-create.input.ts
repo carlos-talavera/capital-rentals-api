@@ -8,7 +8,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { EntityCreateInput } from 'src/api/entities/dto';
-import { UserCreateNestedOneWithoutInvitesInput } from './';
+import { UserCreateOneWithoutInvitesInput } from './';
 
 @InputType()
 export class UserCreateInput {
@@ -28,6 +28,6 @@ export class UserCreateInput {
   entity: EntityCreateInput;
 
   @IsOptional()
-  @Field(() => UserCreateNestedOneWithoutInvitesInput, { nullable: true })
-  invitedBy?: UserCreateNestedOneWithoutInvitesInput;
+  @Field(() => UserCreateOneWithoutInvitesInput, { nullable: true })
+  invitedBy?: UserCreateOneWithoutInvitesInput;
 }

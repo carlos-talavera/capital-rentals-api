@@ -1,9 +1,9 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import { UserWhereUniqueInput } from './';
+import { UserWhereUniqueInput } from '.';
 
 @InputType()
-export class UserCreateNestedOneWithoutInvitesInput {
+export class UserCreateOneWithoutInvitesInput {
   @Field(() => UserWhereUniqueInput)
   connect: UserWhereUniqueInput;
 }
