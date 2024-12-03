@@ -72,10 +72,7 @@ export class AgentService {
       },
       user,
     );
-    query
-      .selectEntityOf(['uuid'])
-      .filterByEntity(user.entity.uuid)
-      .filterByEntityType(EntityType.AGENT);
+    query.selectEntityOf(['uuid']);
 
     const connection = await prisma.entityConnection.findFirst(query.build());
 

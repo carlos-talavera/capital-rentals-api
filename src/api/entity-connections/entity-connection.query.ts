@@ -1,4 +1,3 @@
-import { EntityType } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -30,6 +29,7 @@ export class EntityConnectionQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
+    this.filterByEntityOrEntityOf(user.entity.uuid);
   }
 
   selectEntity(fields: (keyof Entity)[]): this {
@@ -44,26 +44,20 @@ export class EntityConnectionQuery extends BaseQuery<
     return this;
   }
 
-  filterByEntity(uuid: string): this {
+  private filterByEntity(uuid: string): this {
     this.addCondition({ entity: { uuid } });
 
     return this;
   }
 
-  filterByEntityOf(uuid: string): this {
+  private filterByEntityOf(uuid: string): this {
     this.addCondition({ entityOf: { uuid } });
 
     return this;
   }
 
-  filterByEntityType(type: EntityType): this {
-    this.addCondition({ entity: { type } });
-
-    return this;
-  }
-
-  filterByEntityOfType(type: EntityType): this {
-    this.addCondition({ entityOf: { type } });
+  private filterByEntityOrEntityOf(uuid: string): this {
+    this.or([(q) => q.filterByEntity(uuid), (q) => q.filterByEntityOf(uuid)]);
 
     return this;
   }

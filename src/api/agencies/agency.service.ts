@@ -68,7 +68,6 @@ export class AgencyService {
 
   async getAgents(
     prisma: PrismaTransactionClient,
-    agencyUuid: string,
     user: AuthUser,
   ): Promise<Entity[]> {
     const query = new EntityConnectionQuery(
@@ -79,14 +78,14 @@ export class AgencyService {
       },
       user,
     );
-    query
-      .selectEntity(['uuid'])
-      .filterByEntityOf(agencyUuid)
-      .filterByEntityType(EntityType.AGENT);
+    query.selectEntity(['uuid']);
 
-    const connections = await prisma.entityConnection.findMany(query.build());
+    const response = await prisma.entityConnection.findMany(query.build());
+    const connections = response
+      .filter((connection) => connection.entityOf.uuid === user.entity.uuid)
+      .map((connection) => connection.entity);
 
-    return connections.map((connection) => connection.entity);
+    return connections;
   }
 
   async inviteAgent(
