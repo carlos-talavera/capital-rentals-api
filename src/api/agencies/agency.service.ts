@@ -68,7 +68,7 @@ export class AgencyService {
 
   async getAgents(
     prisma: PrismaTransactionClient,
-    uuid: string,
+    agencyUuid: string,
   ): Promise<Entity[]> {
     const query = new EntityConnectionQuery([], {
       status: InviteStatus.ACCEPTED,
@@ -76,7 +76,7 @@ export class AgencyService {
     });
     query
       .selectEntityOf(['uuid'])
-      .filterByEntity(uuid)
+      .filterByEntity(agencyUuid)
       .filterByEntityOfType(EntityType.AGENT);
 
     const connections = await prisma.entityConnection.findMany(query.build());
