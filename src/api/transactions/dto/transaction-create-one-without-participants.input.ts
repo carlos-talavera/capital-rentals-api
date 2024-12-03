@@ -1,9 +1,9 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import { TransactionWhereUniqueInput } from './';
+import { TransactionWhereUniqueInput } from '.';
 
 @InputType()
-export class TransactionCreateNestedOneWithoutParticipantsInput {
+export class TransactionCreateOneWithoutParticipantsInput {
   @Field(() => TransactionWhereUniqueInput)
   connect: TransactionWhereUniqueInput;
 }
