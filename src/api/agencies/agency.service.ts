@@ -123,17 +123,17 @@ export class AgencyService {
     data: EntityInviteNestedOneWithoutConnectionsInput,
     user: AuthUser,
   ): Promise<void> {
-    const query = new EntityQuery(['type'], { email: data.email }, user);
+    const query = new EntityQuery(
+      ['type'],
+      { email: data.email, type: EntityType.AGENT },
+      user,
+    );
     query.filterByNonDeleted();
 
     const entity = await prisma.entity.findFirst(query.build());
 
     if (!entity) {
       throw new NotFoundException('User not found');
-    }
-
-    if (entity.type !== EntityType.AGENT) {
-      throw new NotFoundException('User is not an agent');
     }
   }
 
