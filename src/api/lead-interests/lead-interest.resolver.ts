@@ -21,9 +21,10 @@ export class LeadInterestResolver {
   @Query(() => [LeadInterest])
   async leadInterests(
     @GraphQLWhere() @Args() args: LeadInterestsArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
   ): Promise<LeadInterest[]> {
-    return this.leadInterestService.findAll(args, fields);
+    return this.leadInterestService.findAll(args, fields, user);
   }
 
   @Mutation(() => LeadInterest)

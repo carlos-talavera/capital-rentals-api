@@ -69,11 +69,16 @@ export class AgencyService {
   async getAgents(
     prisma: PrismaTransactionClient,
     agencyUuid: string,
+    user: AuthUser,
   ): Promise<Entity[]> {
-    const query = new EntityConnectionQuery([], {
-      status: InviteStatus.ACCEPTED,
-      type: ConnectionType.EMPLOYMENT,
-    });
+    const query = new EntityConnectionQuery(
+      [],
+      {
+        status: InviteStatus.ACCEPTED,
+        type: ConnectionType.EMPLOYMENT,
+      },
+      user,
+    );
     query
       .selectEntityOf(['uuid'])
       .filterByEntity(agencyUuid)
@@ -90,7 +95,7 @@ export class AgencyService {
     user: AuthUser,
   ): Promise<EntityConnection> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureAgentInviteIsCreatable(prisma, data);
+      await this.ensureAgentInviteIsCreatable(prisma, data, user);
 
       const response = await prisma.entityConnection.create({
         data: {
@@ -116,8 +121,9 @@ export class AgencyService {
   private async ensureAgentInviteIsCreatable(
     prisma: PrismaTransactionClient,
     data: EntityInviteNestedOneWithoutConnectionsInput,
+    user: AuthUser,
   ): Promise<void> {
-    const query = new EntityQuery(['type'], { email: data.email });
+    const query = new EntityQuery(['type'], { email: data.email }, user);
     query.filterByNonDeleted();
 
     const entity = await prisma.entity.findFirst(query.build());

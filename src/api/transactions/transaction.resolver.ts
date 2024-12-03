@@ -36,9 +36,10 @@ export class TransactionResolver {
   @Query(() => [Transaction])
   async transactions(
     @GraphQLWhere() @Args() args: TransactionsArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
   ): Promise<Transaction[]> {
-    return this.transactionService.findAll(args, fields);
+    return this.transactionService.findAll(args, fields, user);
   }
 
   @Mutation(() => Transaction)

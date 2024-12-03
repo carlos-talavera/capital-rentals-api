@@ -1,4 +1,5 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
@@ -15,8 +16,9 @@ export class CountryResolver {
   @Query(() => [Country])
   async countries(
     @GraphQLWhere() @Args() args: CountriesArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<CountrySelect>,
   ): Promise<Country[]> {
-    return this.countryService.findAll(args, fields);
+    return this.countryService.findAll(args, fields, user);
   }
 }

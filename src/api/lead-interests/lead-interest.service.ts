@@ -26,8 +26,9 @@ export class LeadInterestService {
   async findAll(
     { where, ...args }: LeadInterestsArgs,
     { select }: LeadInterestSelect,
+    user: AuthUser,
   ): Promise<LeadInterest[]> {
-    const query = new LeadInterestQuery(select, where, args);
+    const query = new LeadInterestQuery(select, where, user, args);
     query.filterByNonDeleted();
 
     return this.prismaService.entityInterest.findMany(query.build());
@@ -127,7 +128,7 @@ export class LeadInterestService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entityInterest', leadInterestUuid);
 
-    const query = new LeadInterestQuery([], { uuid: leadInterestUuid });
+    const query = new LeadInterestQuery([], { uuid: leadInterestUuid }, user);
     query.selectEntity(['uuid']);
     query.filterByNonDeleted();
 

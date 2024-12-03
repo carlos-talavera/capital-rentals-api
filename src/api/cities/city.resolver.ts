@@ -1,4 +1,5 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
@@ -15,12 +16,13 @@ export class CityResolver {
   @Query(() => [City])
   async cities(
     @GraphQLWhere() @Args() args: CitiesArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<CitySelect>,
   ): Promise<City[]> {
     if (!args?.where?.state?.id) {
       throw new Error('You must provide a state id');
     }
 
-    return this.cityService.findAll(args, fields);
+    return this.cityService.findAll(args, fields, user);
   }
 }

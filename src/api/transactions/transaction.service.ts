@@ -22,7 +22,7 @@ export class TransactionService {
     { select }: TransactionSelect,
     user: AuthUser,
   ): Promise<Transaction> {
-    const query = new TransactionQuery(select, where);
+    const query = new TransactionQuery(select, where, user);
     query.filterByNonDeleted();
     query.filterByParticipantAccess(user.entity.uuid);
 
@@ -32,8 +32,9 @@ export class TransactionService {
   async findAll(
     { where, ...args }: TransactionsArgs,
     { select }: TransactionSelect,
+    user: AuthUser,
   ): Promise<Transaction[]> {
-    const query = new TransactionQuery(select, where, args);
+    const query = new TransactionQuery(select, where, user, args);
     query.filterByNonDeleted();
 
     return this.prismaService.transaction.findMany(query.build());
@@ -99,7 +100,7 @@ export class TransactionService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery([], { uuid: propertyUuid });
+    const query = new PropertyQuery([], { uuid: propertyUuid }, user);
     query
       .selectOwner(['uuid'])
       .filterByNonDeleted()

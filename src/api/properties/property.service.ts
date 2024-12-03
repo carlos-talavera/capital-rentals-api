@@ -31,7 +31,7 @@ export class PropertyService {
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery(select, where);
+    const query = new PropertyQuery(select, where, user);
     query.filterByNonDeleted().filterByAgentUuidAccess(user.entity.uuid);
 
     return this.prismaService.property.findFirst(query.build());
@@ -40,8 +40,9 @@ export class PropertyService {
   async findAll(
     { where, ...args }: PropertiesArgs,
     { select }: PropertySelect,
+    user: AuthUser,
   ): Promise<Property[]> {
-    const query = new PropertyQuery(select, where, args);
+    const query = new PropertyQuery(select, where, user, args);
     query.filterByNonDeleted();
 
     return this.prismaService.property.findMany(query.build());

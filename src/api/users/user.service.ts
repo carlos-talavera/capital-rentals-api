@@ -1,4 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
+import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
@@ -10,22 +11,23 @@ import { UserQuery } from './user.query';
 export class UserService {
   constructor(private prismaService: PrismaService) {}
 
-  async findOne(args: UserArgs, { select }: UserSelect): Promise<User> {
-    const response = await this.prismaService.user.findUnique({
-      ...args,
-      select,
-    });
+  async findOne(
+    { where }: UserArgs,
+    { select }: UserSelect,
+    user: AuthUser,
+  ): Promise<User> {
+    const query = new UserQuery(select, where, user);
+    query.filterByNonDeleted();
 
-    if (!response || response.deletedAt) {
-      return null;
-    }
+    return this.prismaService.user.findFirst(query.build());
   }
 
   async findAll(
     { where, ...args }: UsersArgs,
     { select }: UserSelect,
+    user: AuthUser,
   ): Promise<User[]> {
-    const query = new UserQuery(select, where, args);
+    const query = new UserQuery(select, where, user, args);
     query.filterByNonDeleted();
 
     return this.prismaService.user.findMany(query.build());

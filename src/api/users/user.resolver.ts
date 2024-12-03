@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Args, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
@@ -16,9 +17,10 @@ export class UserResolver {
   @Query(() => User)
   async user(
     @Args() args: UserArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
   ): Promise<User> {
-    const response = await this.userService.findOne(args, fields);
+    const response = await this.userService.findOne(args, fields, user);
 
     if (!response) {
       throw new NotFoundException();
@@ -30,8 +32,9 @@ export class UserResolver {
   @Query(() => [User])
   async users(
     @GraphQLWhere() @Args() args: UsersArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
   ): Promise<User[]> {
-    return this.userService.findAll(args, fields);
+    return this.userService.findAll(args, fields, user);
   }
 }

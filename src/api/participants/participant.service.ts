@@ -16,8 +16,9 @@ export class ParticipantService {
   async findAll(
     { where, ...args }: ParticipantsArgs,
     { select }: ParticipantSelect,
+    user: AuthUser,
   ): Promise<Participant[]> {
-    const query = new ParticipantQuery(select, where, args);
+    const query = new ParticipantQuery(select, where, user, args);
     query.filterByNonDeleted();
 
     return this.prismaService.participant.findMany(query.build());
@@ -53,11 +54,16 @@ export class ParticipantService {
       data.transaction.connect.uuid,
     );
 
-    const query = new TransactionQuery(['uuid'], {
-      uuid: data.transaction.connect.uuid,
-    });
-    query.filterByParticipantAccess(user.entity.uuid);
-    query.filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
+    const query = new TransactionQuery(
+      ['uuid'],
+      {
+        uuid: data.transaction.connect.uuid,
+      },
+      user,
+    );
+    query
+      .filterByParticipantAccess(user.entity.uuid)
+      .filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
 
     const participantAccess = await prisma.transaction.findFirst(query.build());
 

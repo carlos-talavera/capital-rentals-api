@@ -39,10 +39,14 @@ export class PropertyAccessService {
     propertyUuid: string,
     user: AuthUser,
   ): Promise<boolean> {
-    const query = new PropertyAccessQuery(['uuid'], {
-      uuid: propertyUuid,
-      status: InviteStatus.ACCEPTED,
-    });
+    const query = new PropertyAccessQuery(
+      ['uuid'],
+      {
+        uuid: propertyUuid,
+        status: InviteStatus.ACCEPTED,
+      },
+      user,
+    );
     query.filterByAgent(user.entity.uuid);
 
     const directAccess = await prisma.propertyAccess.findFirst(query.build());
@@ -57,10 +61,14 @@ export class PropertyAccessService {
   ): Promise<boolean> {
     const agency = await this.getUserAgency(prisma, user);
 
-    const query = new PropertyAccessQuery(['uuid'], {
-      uuid: propertyUuid,
-      status: InviteStatus.ACCEPTED,
-    });
+    const query = new PropertyAccessQuery(
+      ['uuid'],
+      {
+        uuid: propertyUuid,
+        status: InviteStatus.ACCEPTED,
+      },
+      user,
+    );
 
     query.filterByAgent(agency.uuid);
 
@@ -76,7 +84,7 @@ export class PropertyAccessService {
     user: AuthUser,
   ): Promise<Entity> {
     if (user.entity.type === EntityType.AGENT) {
-      return await this.agentService.getAgency(prisma, user.entity.uuid);
+      return await this.agentService.getAgency(prisma, user.entity.uuid, user);
     }
 
     return user.entity;

@@ -9,6 +9,7 @@ import { EntityService } from 'src/api/entities/entity.service';
 import { EntityConnectionQuery } from 'src/api/entity-connections/entity-connection.query';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
+import { AuthUser } from 'src/shared/auth/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
@@ -62,11 +63,16 @@ export class AgentService {
   async getAgency(
     prisma: PrismaTransactionClient,
     agentUuid: string,
+    user: AuthUser,
   ): Promise<Entity> {
-    const query = new EntityConnectionQuery([], {
-      status: InviteStatus.ACCEPTED,
-      type: ConnectionType.EMPLOYMENT,
-    });
+    const query = new EntityConnectionQuery(
+      [],
+      {
+        status: InviteStatus.ACCEPTED,
+        type: ConnectionType.EMPLOYMENT,
+      },
+      user,
+    );
     query
       .selectEntityOf(['uuid'])
       .filterByEntity(agentUuid)

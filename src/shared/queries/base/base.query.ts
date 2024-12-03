@@ -1,3 +1,4 @@
+import { AuthUser } from 'src/shared/auth/models';
 import {
   BaseWhereInput,
   FieldKeys,
@@ -24,19 +25,23 @@ export abstract class BaseQuery<
 {
   public select: TSelect;
   public where: TWhereInput;
+  protected user: AuthUser;
   public options?: QueryOptions<TOrderByInput, TWhereUniqueInput>;
 
   private orMode: boolean = false;
   private andMode: boolean = false;
   private conditionalGroup: TWhereInput = {} as TWhereInput;
 
+  // TODO: change order user required
   constructor(
     select: TSelect | (keyof TSelect)[],
     where: TWhereInput,
+    user: AuthUser,
     options?: QueryOptions<TOrderByInput, TWhereUniqueInput>,
   ) {
     this.initializeSelect(select);
     this.where = where;
+    this.user = user;
     this.options = options;
   }
 

@@ -16,9 +16,10 @@ export class ParticipantResolver {
   @Query(() => [Participant])
   async participants(
     @GraphQLWhere() @Args() args: ParticipantsArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<ParticipantSelect>,
   ): Promise<Participant[]> {
-    return this.participantService.findAll(args, fields);
+    return this.participantService.findAll(args, fields, user);
   }
 
   @Mutation(() => Participant)

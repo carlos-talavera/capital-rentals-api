@@ -1,4 +1,5 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
+import { AuthUser } from 'src/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
@@ -15,8 +16,9 @@ export class ProfessionResolver {
   @Query(() => [Profession])
   async professions(
     @GraphQLWhere() @Args() args: ProfessionsArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<ProfessionSelect>,
   ): Promise<Profession[]> {
-    return this.professionService.findAll(args, fields);
+    return this.professionService.findAll(args, fields, user);
   }
 }

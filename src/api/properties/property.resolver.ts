@@ -38,9 +38,10 @@ export class PropertyResolver {
   @Query(() => [Property])
   async properties(
     @GraphQLWhere() @Args() args: PropertiesArgs,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property[]> {
-    return this.propertyService.findAll(args, fields);
+    return this.propertyService.findAll(args, fields, user);
   }
 
   @Mutation(() => Property)

@@ -64,10 +64,14 @@ export class PropertyOwnerService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', ownerUuid);
 
-    const query = new EntityQuery(['uuid'], {
-      uuid: ownerUuid,
-      type: EntityType.OWNER,
-    });
+    const query = new EntityQuery(
+      ['uuid'],
+      {
+        uuid: ownerUuid,
+        type: EntityType.OWNER,
+      },
+      user,
+    );
     query.filterByNonDeleted().filterByCreatedBy(user.entity.uuid);
 
     const owner = await prisma.entity.findFirst(query.build());

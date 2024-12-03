@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { AuthUser } from 'src/shared/auth/models';
 import { FileService, PrismaService } from 'src/shared/modules';
 import { EntitiesArgs, EntityArgs } from './dto';
 import { EntityQuery } from './entity.query';
@@ -15,8 +16,9 @@ export class EntityService {
   async findOne(
     { where }: EntityArgs,
     { select }: EntitySelect,
+    user: AuthUser,
   ): Promise<Entity> {
-    const query = new EntityQuery(select, where);
+    const query = new EntityQuery(select, where, user);
     query.filterByNonDeleted();
 
     return this.prismaService.entity.findFirst(query.build());
@@ -25,8 +27,9 @@ export class EntityService {
   async findAll(
     { where, ...args }: EntitiesArgs,
     { select }: EntitySelect,
+    user: AuthUser,
   ): Promise<Entity[]> {
-    const query = new EntityQuery(select, where, args);
+    const query = new EntityQuery(select, where, user, args);
     query.filterByNonDeleted();
 
     return this.prismaService.entity.findMany(query.build());
