@@ -16,7 +16,7 @@ import {
 export class PropertyWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -24,15 +24,15 @@ export class PropertyWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  address?: StringFilter;
+  address?: StringFilter | string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  description?: StringFilter;
+  description?: StringFilter | string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  code?: StringFilter;
+  code?: StringFilter | string;
 
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })
@@ -60,13 +60,13 @@ export class PropertyWhereInput {
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }

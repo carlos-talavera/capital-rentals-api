@@ -12,7 +12,7 @@ import {
 export class PropertyDetailWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -24,35 +24,35 @@ export class PropertyDetailWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  neighborhood?: StringFilter;
+  neighborhood?: StringFilter | string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  zipCode?: StringFilter;
+  zipCode?: StringFilter | string;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  bedrooms?: NumberFilter;
+  bedrooms?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  bathrooms?: NumberFilter;
+  bathrooms?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  squareMeters?: NumberFilter;
+  squareMeters?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  stories?: NumberFilter;
+  stories?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  parkingSpots?: NumberFilter;
+  parkingSpots?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  age?: NumberFilter;
+  age?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => PropertyFurnishing, { nullable: true })
@@ -60,41 +60,41 @@ export class PropertyDetailWhereInput {
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  petFriendly?: BooleanFilter;
+  petFriendly?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  airConditioning?: BooleanFilter;
+  airConditioning?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  backyard?: BooleanFilter;
+  backyard?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  frontYard?: BooleanFilter;
+  frontYard?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  garage?: BooleanFilter;
+  garage?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  terrace?: BooleanFilter;
+  terrace?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  pool?: BooleanFilter;
+  pool?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }

@@ -8,7 +8,7 @@ import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 export class ParticipantWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -20,7 +20,7 @@ export class ParticipantWhereInput {
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  feePercentage?: NumberFilter;
+  feePercentage?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => ParticipantStatus, { nullable: true })
@@ -32,13 +32,13 @@ export class ParticipantWhereInput {
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }

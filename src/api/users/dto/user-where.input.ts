@@ -12,7 +12,7 @@ import {
 export class UserWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -20,15 +20,15 @@ export class UserWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  username?: StringFilter;
+  username?: StringFilter | string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  email?: StringFilter;
+  email?: StringFilter | string;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  isVerified?: BooleanFilter;
+  isVerified?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })
@@ -40,13 +40,13 @@ export class UserWhereInput {
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }

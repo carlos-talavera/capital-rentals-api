@@ -8,20 +8,20 @@ import {
 @InputType()
 export class CountryWhereInput {
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @Field(() => String, { nullable: true })
   uuid?: string;
 
   @Field(() => StringFilter, { nullable: true })
-  name?: StringFilter;
+  name?: StringFilter | string;
 
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }

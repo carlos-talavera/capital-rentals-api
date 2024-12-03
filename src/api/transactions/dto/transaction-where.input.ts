@@ -13,7 +13,7 @@ import {
 export class TransactionWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -29,15 +29,15 @@ export class TransactionWhereInput {
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  expireAt?: DateTimeFilter;
+  expireAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
-  isPublic?: BooleanFilter;
+  isPublic?: BooleanFilter | boolean;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  maxTenants?: NumberFilter;
+  maxTenants?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => OfferListRelationFilter, { nullable: true })
@@ -49,13 +49,13 @@ export class TransactionWhereInput {
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }

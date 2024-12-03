@@ -9,7 +9,7 @@ import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 export class LeadInterestWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -17,11 +17,11 @@ export class LeadInterestWhereInput {
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  minBudget?: NumberFilter;
+  minBudget?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  maxBudget?: NumberFilter;
+  maxBudget?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => Currency, { nullable: true })
@@ -29,11 +29,11 @@ export class LeadInterestWhereInput {
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  householdSize?: NumberFilter;
+  householdSize?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  moveInDate?: DateTimeFilter;
+  moveInDate?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => TransactionType, { nullable: true })

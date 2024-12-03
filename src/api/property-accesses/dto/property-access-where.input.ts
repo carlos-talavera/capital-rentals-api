@@ -9,7 +9,7 @@ import { NumberFilter } from 'src/shared/modules';
 export class PropertyAccessWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })

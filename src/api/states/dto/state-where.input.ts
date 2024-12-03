@@ -9,23 +9,23 @@ import {
 @InputType()
 export class StateWhereInput {
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @Field(() => String, { nullable: true })
   uuid?: string;
 
   @Field(() => StringFilter, { nullable: true })
-  name?: StringFilter;
+  name?: StringFilter | string;
 
   @Field(() => CountryWhereInput, { nullable: true })
   country?: CountryWhereInput;
 
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }

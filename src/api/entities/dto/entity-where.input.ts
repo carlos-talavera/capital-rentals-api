@@ -12,7 +12,7 @@ import {
 export class EntityWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  id?: NumberFilter;
+  id?: NumberFilter | number;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -20,19 +20,19 @@ export class EntityWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  firstName?: StringFilter;
+  firstName?: StringFilter | string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  lastName?: StringFilter;
+  lastName?: StringFilter | string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  email?: StringFilter;
+  email?: StringFilter | string;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  phone?: StringFilter;
+  phone?: StringFilter | string;
 
   @IsOptional()
   @Field(() => EntityType, { nullable: true })
@@ -40,7 +40,11 @@ export class EntityWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  avatar?: StringFilter;
+  avatar?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => EntityWhereInput, { nullable: true })
+  createdBy?: EntityWhereInput;
 
   @IsOptional()
   @Field(() => EntityConnectionListRelationFilter, { nullable: true })
@@ -48,13 +52,13 @@ export class EntityWhereInput {
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  createdAt?: DateTimeFilter;
+  createdAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  updatedAt?: DateTimeFilter;
+  updatedAt?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  deletedAt?: DateTimeFilter;
+  deletedAt?: DateTimeFilter | Date;
 }
