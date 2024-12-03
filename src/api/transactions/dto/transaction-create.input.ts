@@ -9,7 +9,7 @@ import {
   Min,
 } from 'class-validator';
 import { OfferCreateWithoutTransactionInput } from 'src/api/offers/dto';
-import { PropertyCreateNestedOneWithoutTransactionsInput } from 'src/api/properties/dto';
+import { PropertyCreateOneWithoutTransactionsInput } from 'src/api/properties/dto';
 
 @InputType()
 export class TransactionCreateInput {
@@ -31,8 +31,8 @@ export class TransactionCreateInput {
   @Field(() => Int, { nullable: true })
   maxTenants?: number;
 
-  @Field(() => PropertyCreateNestedOneWithoutTransactionsInput)
-  property: PropertyCreateNestedOneWithoutTransactionsInput;
+  @Field(() => PropertyCreateOneWithoutTransactionsInput)
+  property: PropertyCreateOneWithoutTransactionsInput;
 
   @Field(() => OfferCreateWithoutTransactionInput)
   offer: OfferCreateWithoutTransactionInput;
