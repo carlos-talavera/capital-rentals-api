@@ -1,22 +1,29 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { IsOptional } from 'class-validator';
 
 @InputType()
 export class NumberFilter {
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
   eq?: number;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
   gte?: number;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
   lte?: number;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
   gt?: number;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
   lt?: number;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
   not?: number;
 }

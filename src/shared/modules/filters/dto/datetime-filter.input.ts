@@ -1,22 +1,29 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { IsOptional } from 'class-validator';
 
 @InputType()
 export class DateTimeFilter {
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Date, { nullable: true })
   eq?: Date;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Date, { nullable: true })
   gte?: Date;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Date, { nullable: true })
   lte?: Date;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Date, { nullable: true })
   gt?: Date;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Date, { nullable: true })
   lt?: Date;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Date, { nullable: true })
   not?: Date;
 }

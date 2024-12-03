@@ -1,16 +1,21 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { IsOptional } from 'class-validator';
 
 @InputType()
 export class StringFilter {
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => String, { nullable: true })
   eq?: string;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => String, { nullable: true })
   contains?: string;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => String, { nullable: true })
   startsWith?: string;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => String, { nullable: true })
   endsWith?: string;
 }

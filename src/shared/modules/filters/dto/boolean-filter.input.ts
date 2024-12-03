@@ -1,10 +1,13 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { IsOptional } from 'class-validator';
 
 @InputType()
 export class BooleanFilter {
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Boolean, { nullable: true })
   eq?: boolean;
 
-  @Field({ nullable: true })
+  @IsOptional()
+  @Field(() => Boolean, { nullable: true })
   not?: boolean;
 }
