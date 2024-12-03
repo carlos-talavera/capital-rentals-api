@@ -62,7 +62,6 @@ export class AgentService {
 
   async getAgency(
     prisma: PrismaTransactionClient,
-    agentUuid: string,
     user: AuthUser,
   ): Promise<Entity> {
     const query = new EntityConnectionQuery(
@@ -75,7 +74,7 @@ export class AgentService {
     );
     query
       .selectEntityOf(['uuid'])
-      .filterByEntity(agentUuid)
+      .filterByEntity(user.entity.uuid)
       .filterByEntityType(EntityType.AGENT);
 
     const connection = await prisma.entityConnection.findFirst(query.build());
