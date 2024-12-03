@@ -10,7 +10,7 @@ import {
   EntityWhereInput,
   EntityWhereUniqueInput,
 } from './dto';
-import { Entity, EntitySelect } from './models';
+import { EntitySelect } from './models';
 
 export class EntityQuery extends BaseQuery<
   EntitySelect['select'],
@@ -30,6 +30,7 @@ export class EntityQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
+    this.filterByCreatedBy(user.entity.uuid);
 
     if (this.select.connections) {
       this.filterByNonDeletedConnections();
@@ -44,13 +45,7 @@ export class EntityQuery extends BaseQuery<
     }
   }
 
-  selectCreatedBy(fields: (keyof Entity)[]): this {
-    this.buildDeepSelect('createdBy', fields);
-
-    return this;
-  }
-
-  filterByCreatedBy(uuid: string): this {
+  private filterByCreatedBy(uuid: string): this {
     this.addCondition({ createdBy: { uuid } });
 
     return this;

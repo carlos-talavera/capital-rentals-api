@@ -73,7 +73,6 @@ export class LeadService {
       },
       user,
     );
-    query.filterByCreatedBy(user.entity.uuid);
 
     const lead = await prisma.entity.findFirst(query.build());
 
