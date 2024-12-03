@@ -1,9 +1,9 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import { CityWhereUniqueInput } from './';
+import { CityWhereUniqueInput } from '.';
 
 @InputType()
-export class CityCreateNestedOneWithoutLeadInterestCitiesInput {
+export class CityCreateOneWithoutLeadInterestCitiesInput {
   @Field(() => CityWhereUniqueInput)
   connect: CityWhereUniqueInput;
 }
