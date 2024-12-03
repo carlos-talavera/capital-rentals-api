@@ -19,7 +19,6 @@ export class ParticipantService {
     user: AuthUser,
   ): Promise<Participant[]> {
     const query = new ParticipantQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.participant.findMany(query.build());
   }
