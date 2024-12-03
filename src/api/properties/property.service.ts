@@ -66,7 +66,7 @@ export class PropertyService {
       await this.ensurePropertyIsCreatable(prisma, data, user);
 
       // TODO: use property created ID to generate the key prefix
-      const uploadedMediaUrls = await this.propertyMediaService.uploadMedia(
+      const uploadedMediaUrls = await this.propertyMediaService.upload(
         data.media,
         0,
       );
@@ -113,7 +113,7 @@ export class PropertyService {
       const { mediaToAdd, ...rest } = data;
 
       // TODO: use property updated ID to generate the key prefix
-      const uploadedMediaUrls = await this.propertyMediaService.uploadMedia(
+      const uploadedMediaUrls = await this.propertyMediaService.upload(
         mediaToAdd,
         0,
       );
