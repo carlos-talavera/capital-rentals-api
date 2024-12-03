@@ -17,7 +17,6 @@ export class UserService {
     user: AuthUser,
   ): Promise<User> {
     const query = new UserQuery(select, where, user);
-    query.filterByNonDeleted();
 
     return this.prismaService.user.findFirst(query.build());
   }
@@ -28,7 +27,6 @@ export class UserService {
     user: AuthUser,
   ): Promise<User[]> {
     const query = new UserQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.user.findMany(query.build());
   }
