@@ -1,10 +1,27 @@
-import { Prisma } from '@prisma/client';
+import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
-
+import { QueryOptions } from 'src/shared/types';
+import {
+  ProfessionOrderByInput,
+  ProfessionWhereInput,
+  ProfessionWhereUniqueInput,
+} from './dto';
+import { ProfessionSelect } from './models';
 
 export class ProfessionQuery extends BaseQuery<
-  Prisma.ProfessionSelect,
-  Prisma.ProfessionWhereInput,
-  Prisma.ProfessionWhereUniqueInput,
-  Prisma.ProfessionOrderByWithRelationInput
-> {}
+  ProfessionSelect['select'],
+  ProfessionWhereInput,
+  ProfessionWhereUniqueInput,
+  ProfessionOrderByInput
+> {
+  constructor(
+    select: ProfessionSelect['select'] | (keyof ProfessionSelect['select'])[],
+    where: ProfessionWhereInput,
+    user: AuthUser,
+    options?: QueryOptions<ProfessionOrderByInput, ProfessionWhereUniqueInput>,
+  ) {
+    super(select, where, user, options);
+
+    this.filterByNonDeleted();
+  }
+}

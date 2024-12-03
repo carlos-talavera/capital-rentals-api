@@ -15,7 +15,6 @@ export class ProfessionService {
     user: AuthUser,
   ): Promise<Profession[]> {
     const query = new ProfessionQuery(select, where, user, args);
-    query.filterByNonDeleted();
 
     return this.prismaService.profession.findMany(query.build());
   }
