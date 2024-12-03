@@ -115,6 +115,7 @@ model EntityInterest {
   householdSize Int @db.SmallInt @map("household_size")
   moveInDate DateTime @db.Date @map("move_in_date")
   deal TransactionType
+  status EntityInterestStatus @default(IN_PROGRESS)
   entity Entity @relation(fields: [entityId], references: [id])
   interestDetails PropertyDetail @relation(fields: [propertyDetailId], references: [id])
   cities EntityInterestCity[]
@@ -124,6 +125,12 @@ model EntityInterest {
 
   @@map("entity_interests")
   @@index([deletedAt])
+}
+
+enum EntityInterestStatus {
+  IN_PROGRESS
+  ARCHIVED
+  CLOSED
 }
 
 model EntityInterestCity {
