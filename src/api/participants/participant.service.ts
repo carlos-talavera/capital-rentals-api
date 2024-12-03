@@ -61,9 +61,7 @@ export class ParticipantService {
       },
       user,
     );
-    query
-      .filterByParticipantAccess(user.entity.uuid)
-      .filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
+    query.filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
 
     const participantAccess = await prisma.transaction.findFirst(query.build());
 

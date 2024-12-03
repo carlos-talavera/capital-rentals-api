@@ -1,40 +1,47 @@
-import { ParticipantAccessLevel, Prisma } from '@prisma/client';
+import { ParticipantAccessLevel } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import {
+  TransactionOrderByInput,
+  TransactionWhereInput,
+  TransactionWhereUniqueInput,
+} from './dto';
+import { TransactionSelect } from './models';
 
 export class TransactionQuery extends BaseQuery<
-  Prisma.TransactionSelect,
-  Prisma.TransactionWhereInput,
-  Prisma.TransactionWhereUniqueInput,
-  Prisma.TransactionOrderByWithRelationInput
+  TransactionSelect['select'],
+  TransactionWhereInput,
+  TransactionWhereUniqueInput,
+  TransactionOrderByInput
 > {
   constructor(
-    select: Prisma.TransactionSelect | (keyof Prisma.TransactionSelect)[],
-    where: Prisma.TransactionWhereInput,
+    select: TransactionSelect['select'] | (keyof TransactionSelect['select'])[],
+    where: TransactionWhereInput,
     user: AuthUser,
     options?: QueryOptions<
-      Prisma.TransactionOrderByWithRelationInput,
-      Prisma.TransactionWhereUniqueInput
+      TransactionOrderByInput,
+      TransactionWhereUniqueInput
     >,
   ) {
     super(select, where, user, options);
 
     this.filterByNonDeleted();
+    this.filterByParticipantAccess(user.entity.uuid);
 
     if (this.select.participants) {
       this.filterByNonDeletedParticipants();
     }
   }
 
-  filterByParticipantAccess(uuid: string): this {
-    this.addNestedCondition('participants', 'every', { entity: { uuid } });
+  filterByParticipantAccessLevel(accessLevel: ParticipantAccessLevel): this {
+    this.addNestedCondition('participants', 'some', { accessLevel });
 
     return this;
   }
 
-  filterByParticipantAccessLevel(accessLevel: ParticipantAccessLevel): this {
-    this.addNestedCondition('participants', 'some', { accessLevel });
+  private filterByParticipantAccess(uuid: string): this {
+    this.addNestedCondition('participants', 'every', { entity: { uuid } });
 
     return this;
   }
