@@ -2,7 +2,7 @@ import { Field, InputType } from '@nestjs/graphql';
 import { IsEmail, IsLowercase, MaxLength } from 'class-validator';
 
 @InputType()
-export class EntityInviteNestedOneWithoutConnectionsInput {
+export class EntityInviteOneWithoutConnectionsInput {
   @IsEmail()
   @IsLowercase()
   @MaxLength(255)

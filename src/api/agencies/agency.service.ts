@@ -12,7 +12,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
-import { EntityInviteNestedOneWithoutConnectionsInput } from '../entities/dto';
+import { EntityInviteOneWithoutConnectionsInput } from '../entities/dto';
 import { EntityQuery } from '../entities/entity.query';
 import { Entity } from '../entities/models';
 import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
@@ -90,7 +90,7 @@ export class AgencyService {
   }
 
   async inviteAgent(
-    data: EntityInviteNestedOneWithoutConnectionsInput,
+    data: EntityInviteOneWithoutConnectionsInput,
     { select }: EntityConnectionSelect,
     user: AuthUser,
   ): Promise<EntityConnection> {
@@ -120,7 +120,7 @@ export class AgencyService {
 
   private async ensureAgentInviteIsCreatable(
     prisma: PrismaTransactionClient,
-    data: EntityInviteNestedOneWithoutConnectionsInput,
+    data: EntityInviteOneWithoutConnectionsInput,
     user: AuthUser,
   ): Promise<void> {
     const query = new EntityQuery(
