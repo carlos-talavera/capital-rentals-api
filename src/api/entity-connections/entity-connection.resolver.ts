@@ -48,7 +48,7 @@ export class EntityConnectionResolver {
   }
 
   @Mutation(() => EntityConnection)
-  async createEmployment(
+  async createEmploymentConnection(
     @Args('data') data: EntityConnectionCreateForEmploymentInput,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
@@ -57,7 +57,7 @@ export class EntityConnectionResolver {
   }
 
   @Mutation(() => EntityConnection)
-  async createPartnership(
+  async createPartnershipConnection(
     @Args('data') data: EntityConnectionCreateForPartnershipInput,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
