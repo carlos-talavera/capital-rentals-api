@@ -27,6 +27,10 @@ export class LeadInterestQuery extends BaseQuery<
   ) {
     super(select, where, user, options);
 
+    if (options?.bypassDefaultFilters) {
+      return;
+    }
+
     this.filterByNonDeleted();
     this.filterByLeadCreatedBy(user.entity.uuid);
   }
