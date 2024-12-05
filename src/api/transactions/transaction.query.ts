@@ -2,6 +2,8 @@ import { ParticipantAccessLevel } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import { City } from '../cities/models';
+import { Offer } from '../offers/models';
 import {
   TransactionOrderByInput,
   TransactionWhereInput,
@@ -32,6 +34,18 @@ export class TransactionQuery extends BaseQuery<
     if (this.select.participants) {
       this.filterByNonDeletedParticipants();
     }
+  }
+
+  selectOffers(fields: (keyof Offer)[]): this {
+    this.buildDeepSelect('offers', fields);
+
+    return this;
+  }
+
+  selectPropertyCity(fields: (keyof City)[]): this {
+    this.buildDeepSelect('property.city', fields);
+
+    return this;
   }
 
   filterByParticipantAccessLevel(accessLevel: ParticipantAccessLevel): this {
