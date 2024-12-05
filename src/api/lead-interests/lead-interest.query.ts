@@ -1,6 +1,7 @@
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import { Entity } from '../entities/models';
 import {
   LeadInterestOrderByInput,
   LeadInterestWhereInput,
@@ -33,6 +34,12 @@ export class LeadInterestQuery extends BaseQuery<
 
     this.filterByNonDeleted();
     this.filterByLeadCreatedBy(user.entity.uuid);
+  }
+
+  selectLead(fields: (keyof Entity)[]): this {
+    this.buildDeepSelect('entity', fields);
+
+    return this;
   }
 
   filterByLead(uuid: string): this {
