@@ -31,6 +31,7 @@ export type QueryOptions<TOrderByInput, TWhereUniqueInput> = {
   cursor?: TWhereUniqueInput;
   take?: number;
   skip?: number;
+  bypassDefaultFilters?: boolean;
 };
 
 export type BaseWhereInput<T> = {

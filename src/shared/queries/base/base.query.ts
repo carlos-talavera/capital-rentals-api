@@ -49,7 +49,10 @@ export abstract class BaseQuery<
     return {
       select: this.select,
       where: this.where,
-      ...this.options,
+      orderBy: this.options?.orderBy,
+      cursor: this.options?.cursor,
+      take: this.options?.take,
+      skip: this.options?.skip,
     };
   }
 
