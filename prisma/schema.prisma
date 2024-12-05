@@ -153,8 +153,6 @@ model Property {
   ownerId Int @map("owner_id")
   cityId Int @map("city_id")
   propertyDetailId Int @unique @map("property_detail_id")
-  address String @db.VarChar(70)
-  description String
   code String? @unique @db.VarChar(7)
   owner Entity @relation(fields: [ownerId], references: [id])
   media PropertyMedia[]
@@ -200,10 +198,13 @@ model PropertyAccess {
   @@index([deletedAt])
 }
 
+// TODO: update GraphQL models
 model PropertyDetail {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   type PropertyType?
+  address String? @db.VarChar(70)
+  description String?
   neighborhood String? @db.VarChar(20)
   zipCode String? @db.VarChar(5) @map("zip_code")
   bedrooms Int? @db.SmallInt
