@@ -1,31 +1,65 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
-import { EntityWhereUniqueInput } from 'src/api/entities/dto';
-import { Entity, EntitySelect } from 'src/api/entities/models';
+import { NotFoundException } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
-import { LeadCreateInput, LeadUpdateInput } from './dto';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from 'src/shared/decorators';
+import {
+  LeadArgs,
+  LeadCreateInput,
+  LeadsArgs,
+  LeadUpdateInput,
+  LeadWhereUniqueInput,
+} from './dto';
 import { LeadService } from './lead.service';
+import { Lead, LeadSelect } from './models';
 
-@Resolver(() => Entity)
+@Resolver(() => Lead)
 export class LeadResolver {
   constructor(private leadService: LeadService) {}
 
-  @Mutation(() => Entity)
+  @Query(() => Lead)
+  async lead(
+    @Args() args: LeadArgs,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<LeadSelect>,
+  ): Promise<Lead> {
+    const response = await this.leadService.findOne(args, fields, user);
+
+    if (!response) {
+      throw new NotFoundException();
+    }
+
+    return response;
+  }
+
+  @Query(() => [Lead])
+  async leads(
+    @GraphQLWhere() @Args() args: LeadsArgs,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<LeadSelect>,
+  ): Promise<Lead[]> {
+    return this.leadService.findAll(args, fields, user);
+  }
+
+  @Mutation(() => Lead)
   public async createLead(
     @Args('data') data: LeadCreateInput,
     @Args('user') user: AuthUser,
-    @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
-  ): Promise<Entity> {
+    @GraphQLFields() { fields }: IGraphQLFields<LeadSelect>,
+  ): Promise<Lead> {
     return this.leadService.create(data, fields, user);
   }
 
-  @Mutation(() => Entity)
+  @Mutation(() => Lead)
   public async updateLead(
     @Args('data') data: LeadUpdateInput,
-    @Args('where') where: EntityWhereUniqueInput,
+    @Args('where') where: LeadWhereUniqueInput,
     @Args('user') user: AuthUser,
-    @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
-  ): Promise<Entity> {
+    @GraphQLFields() { fields }: IGraphQLFields<LeadSelect>,
+  ): Promise<Lead> {
     return this.leadService.update(data, where, fields, user);
   }
 }

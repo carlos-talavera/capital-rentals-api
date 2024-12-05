@@ -11,7 +11,8 @@ import {
   formatCitiesForConnection,
 } from 'src/shared/utils';
 import { EntityQuery } from '../entities/entity.query';
-import { LeadCreateInput, LeadUpdateInput } from './dto';
+import { LeadArgs, LeadCreateInput, LeadsArgs, LeadUpdateInput } from './dto';
+import { Lead, LeadSelect } from './models';
 
 @Injectable()
 export class LeadService {
@@ -19,6 +20,28 @@ export class LeadService {
     private prismaService: PrismaService,
     private entityService: EntityService,
   ) {}
+
+  async findOne(
+    { where }: LeadArgs,
+    { select }: LeadSelect,
+    user: AuthUser,
+  ): Promise<Lead> {
+    const query = new EntityQuery(select, where, user);
+    query.filterByType(EntityType.LEAD);
+
+    return this.prismaService.entity.findFirst(query.build());
+  }
+
+  async findAll(
+    { where, ...args }: LeadsArgs,
+    { select }: LeadSelect,
+    user: AuthUser,
+  ): Promise<Lead[]> {
+    const query = new EntityQuery(select, where, user, args);
+    query.filterByType(EntityType.LEAD);
+
+    return this.prismaService.entity.findMany(query.build());
+  }
 
   async create(
     data: LeadCreateInput,
