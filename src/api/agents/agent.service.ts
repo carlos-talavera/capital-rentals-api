@@ -10,9 +10,9 @@ import { EntityConnectionQuery } from 'src/api/entity-connections/entity-connect
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
 import { AuthUser } from 'src/shared/auth/models';
-import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
+import { getRealtorProfessionUuid } from 'src/shared/utils';
 import { Entity } from '../entities/models';
 import { UserService } from '../users/user.service';
 import { AgentCreateInput, AgentUpdateInput } from './dto';
@@ -103,10 +103,7 @@ export class AgentService {
       0,
     );
 
-    const { uuid: realtorProfessionUuid } = await prisma.profession.findFirst({
-      where: { name: { equals: REALTOR_PROFESSION_NAME } },
-      select: { uuid: true },
-    });
+    const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
 
     const createData: Prisma.UserCreateInput = {
       ...userData,
