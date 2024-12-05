@@ -2,6 +2,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
 import { Entity } from '../entities/models';
+import { Profession } from '../professions/models';
 import {
   LeadInterestOrderByInput,
   LeadInterestWhereInput,
@@ -38,6 +39,12 @@ export class LeadInterestQuery extends BaseQuery<
 
   selectLead(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity', fields);
+
+    return this;
+  }
+
+  selectLeadProfession(fields: (keyof Profession)[]): this {
+    this.buildDeepSelect('entity.profession', fields);
 
     return this;
   }
