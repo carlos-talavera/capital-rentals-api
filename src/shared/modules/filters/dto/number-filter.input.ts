@@ -26,4 +26,8 @@ export class NumberFilter {
   @IsOptional()
   @Field(() => Number, { nullable: true })
   not?: number;
+
+  @IsOptional()
+  @Field(() => [Number], { nullable: true })
+  in?: number[];
 }
