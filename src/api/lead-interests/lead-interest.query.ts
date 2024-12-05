@@ -56,12 +56,6 @@ export class LeadInterestQuery extends BaseQuery<
     return this;
   }
 
-  filterByLead(uuid: string): this {
-    this.addCondition({ entity: { uuid } });
-
-    return this;
-  }
-
   filterByMinBudgetLessThanOrEqualTo(price: number): this {
     this.addCondition({ minBudget: { lte: price } });
 
