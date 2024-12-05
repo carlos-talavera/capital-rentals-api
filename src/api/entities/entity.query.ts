@@ -34,7 +34,12 @@ export class EntityQuery extends BaseQuery<
     }
 
     this.filterByNonDeleted();
-    this.filterByCreatedBy(user.entity.uuid);
+
+    if (this.where.agency) {
+      this.filterByCreatedBy(this.where.agency.connect.uuid);
+    } else {
+      this.filterByCreatedBy(user.entity.uuid);
+    }
 
     if (this.select.connections) {
       this.filterByNonDeletedConnections();
