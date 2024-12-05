@@ -35,6 +35,12 @@ export class LeadInterestQuery extends BaseQuery<
     this.filterByLeadCreatedBy(user.entity.uuid);
   }
 
+  filterByLead(uuid: string): this {
+    this.addCondition({ entity: { uuid } });
+
+    return this;
+  }
+
   private filterByLeadCreatedBy(uuid: string): this {
     this.addCondition({ entity: { createdBy: { uuid } } });
 
