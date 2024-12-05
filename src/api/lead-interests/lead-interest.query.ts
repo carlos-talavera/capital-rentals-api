@@ -53,6 +53,12 @@ export class LeadInterestQuery extends BaseQuery<
     return this;
   }
 
+  filterByMaxBudgetGreaterThanOrEqualTo(price: number): this {
+    this.addCondition({ maxBudget: { gte: price } });
+
+    return this;
+  }
+
   private filterByLeadCreatedBy(uuid: string): this {
     this.addCondition({ entity: { createdBy: { uuid } } });
 
