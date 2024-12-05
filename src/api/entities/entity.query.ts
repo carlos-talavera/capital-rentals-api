@@ -29,6 +29,10 @@ export class EntityQuery extends BaseQuery<
   ) {
     super(select, where, user, options);
 
+    if (options?.bypassDefaultFilters) {
+      return;
+    }
+
     this.filterByNonDeleted();
     this.filterByCreatedBy(user.entity.uuid);
 
