@@ -4,3 +4,7 @@ export function convertFieldsToSelect<T>(fields: (keyof T)[]): T {
     return acc;
   }, {} as T);
 }
+
+export function convertSelectToFields<T>(select: T): (keyof T)[] {
+  return Object.keys(select) as (keyof T)[];
+}
