@@ -28,8 +28,13 @@ export class EntityConnectionQuery extends BaseQuery<
   ) {
     super(select, where, user, options);
 
+    if (this.where.agency) {
+      this.filterByEntityOrEntityOf(this.where.agency.connect.uuid);
+    } else {
+      this.filterByEntityOrEntityOf(user.entity.uuid);
+    }
+
     this.filterByNonDeleted();
-    this.filterByEntityOrEntityOf(user.entity.uuid);
   }
 
   selectEntity(fields: (keyof Entity)[]): this {
