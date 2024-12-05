@@ -1,12 +1,17 @@
 import { NotFoundException } from '@nestjs/common';
-import { Args, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from 'src/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
 } from 'src/shared/decorators';
-import { EntityConnectionArgs, EntityConnectionsArgs } from './dto';
+import {
+  EntityConnectionArgs,
+  EntityConnectionCreateForEmploymentInput,
+  EntityConnectionCreateForPartnershipInput,
+  EntityConnectionsArgs,
+} from './dto';
 import { EntityConnectionService } from './entity-connection.service';
 import { EntityConnection, EntityConnectionSelect } from './models';
 
@@ -40,5 +45,23 @@ export class EntityConnectionResolver {
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
   ): Promise<EntityConnection[]> {
     return this.entityConnectionService.findAll(args, fields, user);
+  }
+
+  @Mutation(() => EntityConnection)
+  async createEmployment(
+    @Args('data') data: EntityConnectionCreateForEmploymentInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
+  ): Promise<EntityConnection> {
+    return this.entityConnectionService.createEmployment(data, fields, user);
+  }
+
+  @Mutation(() => EntityConnection)
+  async createPartnership(
+    @Args('data') data: EntityConnectionCreateForPartnershipInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
+  ): Promise<EntityConnection> {
+    return this.entityConnectionService.createPartnership(data, fields, user);
   }
 }
