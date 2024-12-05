@@ -74,14 +74,14 @@ export class LeadInterestQuery extends BaseQuery<
     return this;
   }
 
-  filterByCity(cityId: number): this {
-    this.addNestedCondition('cities', 'some', { city: { id: cityId } });
+  filterByLeadCreatedBy(uuid: string): this {
+    this.addNestedCondition('entity', 'createdBy', { uuid });
 
     return this;
   }
 
-  private filterByLeadCreatedBy(uuid: string): this {
-    this.addCondition({ entity: { createdBy: { uuid } } });
+  filterByCity(cityId: number): this {
+    this.addNestedCondition('cities', 'some', { city: { id: cityId } });
 
     return this;
   }
