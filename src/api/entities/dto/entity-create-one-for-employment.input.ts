@@ -5,7 +5,7 @@ import { UserCreateInput } from 'src/api/users/dto';
 import { EntityWhereUniqueEmailInput } from '.';
 
 @InputType()
-export class EntityCreateOneForEmploymentWithoutConnectionsInput {
+export class EntityCreateOneForEmploymentInput {
   @ValidateIf((o) => !o.create)
   @Field(() => EntityWhereUniqueEmailInput, { nullable: true })
   connect?: EntityWhereUniqueEmailInput;
