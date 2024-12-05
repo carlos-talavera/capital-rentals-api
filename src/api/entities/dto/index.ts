@@ -1,5 +1,6 @@
 export * from './entities.args';
-export * from './entity-create-one-without-connections.input';
+export * from './entity-create-one-for-employment-without-connections.input';
+export * from './entity-create-one-for-partnership-without-connections.input';
 export * from './entity-create-one-without-interests.input';
 export * from './entity-create-one-without-participants.input';
 export * from './entity-create-one-without-properties.input';
