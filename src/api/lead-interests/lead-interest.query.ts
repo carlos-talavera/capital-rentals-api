@@ -1,3 +1,4 @@
+import { Currency } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -45,6 +46,12 @@ export class LeadInterestQuery extends BaseQuery<
 
   selectLeadProfession(fields: (keyof Profession)[]): this {
     this.buildDeepSelect('entity.profession', fields);
+
+    return this;
+  }
+
+  filterByBudgetCurrency(budgetCurrency: Currency): this {
+    this.addCondition({ budgetCurrency });
 
     return this;
   }
