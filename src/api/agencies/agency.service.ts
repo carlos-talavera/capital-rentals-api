@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
   ConnectionType,
   EntityType,
@@ -12,14 +12,8 @@ import { AuthUser } from 'src/shared/auth/models';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
-import { EntityInviteOneWithoutConnectionsInput } from '../entities/dto';
-import { EntityQuery } from '../entities/entity.query';
 import { Entity } from '../entities/models';
 import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
-import {
-  EntityConnection,
-  EntityConnectionSelect,
-} from '../entity-connections/models';
 import { UserService } from '../users/user.service';
 import { AgencyCreateInput, AgencyUpdateInput } from './dto';
 
@@ -84,53 +78,6 @@ export class AgencyService {
     const connections = response.map((connection) => connection.entity);
 
     return connections;
-  }
-
-  async inviteAgent(
-    data: EntityInviteOneWithoutConnectionsInput,
-    { select }: EntityConnectionSelect,
-    user: AuthUser,
-  ): Promise<EntityConnection> {
-    return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureAgentInviteIsCreatable(prisma, data, user);
-
-      const response = await prisma.entityConnection.create({
-        data: {
-          type: ConnectionType.EMPLOYMENT,
-          entity: {
-            connect: {
-              email: data.email,
-            },
-          },
-          entityOf: {
-            connect: {
-              uuid: user.entity.uuid,
-            },
-          },
-        },
-        select,
-      });
-
-      return response;
-    });
-  }
-
-  private async ensureAgentInviteIsCreatable(
-    prisma: PrismaTransactionClient,
-    data: EntityInviteOneWithoutConnectionsInput,
-    user: AuthUser,
-  ): Promise<void> {
-    const query = new EntityQuery(
-      ['type'],
-      { email: data.email, type: EntityType.AGENT },
-      user,
-    );
-
-    const entity = await prisma.entity.findFirst(query.build());
-
-    if (!entity) {
-      throw new NotFoundException('User not found');
-    }
   }
 
   private async prepareCreatePayload(
