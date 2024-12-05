@@ -1,3 +1,4 @@
+import { EntityType } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -52,6 +53,12 @@ export class EntityQuery extends BaseQuery<
     if (this.select.connectionOf) {
       this.filterByNonDeletedConnectionOf();
     }
+  }
+
+  filterByType(type: EntityType): this {
+    this.addCondition({ type });
+
+    return this;
   }
 
   private filterByCreatedBy(uuid: string): this {
