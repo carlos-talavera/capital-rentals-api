@@ -55,12 +55,6 @@ export class LeadInterestQuery extends BaseQuery<
     return this;
   }
 
-  filterByCity(cityId: number): this {
-    this.addNestedCondition('cities', 'some', { city: { id: cityId } });
-
-    return this;
-  }
-
   filterByMinBudgetLessThanOrEqualTo(price: number): this {
     this.addCondition({ minBudget: { lte: price } });
 
@@ -69,6 +63,12 @@ export class LeadInterestQuery extends BaseQuery<
 
   filterByMaxBudgetGreaterThanOrEqualTo(price: number): this {
     this.addCondition({ maxBudget: { gte: price } });
+
+    return this;
+  }
+
+  filterByCity(cityId: number): this {
+    this.addNestedCondition('cities', 'some', { city: { id: cityId } });
 
     return this;
   }
