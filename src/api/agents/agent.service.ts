@@ -27,7 +27,7 @@ export class AgentService {
 
   async create(data: AgentCreateInput, { select }: UserSelect): Promise<User> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.userService.ensureUserIsCreatable(prisma, data.email);
+      await this.userService.ensureUserIsCreatable(prisma, data);
 
       const createData = await this.prepareCreatePayload(prisma, data);
 

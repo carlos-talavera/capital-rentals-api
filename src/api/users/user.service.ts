@@ -1,9 +1,13 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
-import { UserArgs, UsersArgs } from './dto';
+import { UserArgs, UserCreateInput, UsersArgs } from './dto';
 import { User, UserSelect } from './models';
 import { UserQuery } from './user.query';
 
@@ -33,14 +37,24 @@ export class UserService {
 
   async ensureUserIsCreatable(
     prisma: PrismaTransactionClient,
-    email: string,
+    data: UserCreateInput,
   ): Promise<void> {
     const userExists = await prisma.user.findUnique({
-      where: { email },
+      where: { email: data.email },
+      select: { uuid: true },
     });
 
     if (userExists) {
       throw new ConflictException('User already exists');
+    }
+
+    const invitedByExists = await prisma.user.findUnique({
+      where: { uuid: data.invitedBy.connect.uuid },
+      select: { uuid: true },
+    });
+
+    if (invitedByExists) {
+      throw new NotFoundException('The user who invited you does not exist');
     }
   }
 
