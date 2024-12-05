@@ -9,7 +9,13 @@ import { FileService, PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
 import { EntityQuery } from '../entities/entity.query';
-import { PropertyOwnerCreateInput, PropertyOwnerUpdateInput } from './dto';
+import {
+  PropertyOwnerArgs,
+  PropertyOwnerCreateInput,
+  PropertyOwnersArgs,
+  PropertyOwnerUpdateInput,
+} from './dto';
+import { PropertyOwner, PropertyOwnerSelect } from './models';
 
 @Injectable()
 export class PropertyOwnerService {
@@ -18,6 +24,28 @@ export class PropertyOwnerService {
     private fileService: FileService,
     private entityService: EntityService,
   ) {}
+
+  async findOne(
+    { where }: PropertyOwnerArgs,
+    { select }: PropertyOwnerSelect,
+    user: AuthUser,
+  ): Promise<PropertyOwner> {
+    const query = new EntityQuery(select, where, user);
+    query.filterByType(EntityType.OWNER);
+
+    return this.prismaService.entity.findFirst(query.build());
+  }
+
+  async findAll(
+    { where, ...args }: PropertyOwnersArgs,
+    { select }: PropertyOwnerSelect,
+    user: AuthUser,
+  ): Promise<PropertyOwner[]> {
+    const query = new EntityQuery(select, where, user, args);
+    query.filterByType(EntityType.OWNER);
+
+    return this.prismaService.entity.findMany(query.build());
+  }
 
   async create(
     data: PropertyOwnerCreateInput,
