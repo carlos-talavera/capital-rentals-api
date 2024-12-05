@@ -108,6 +108,7 @@ export class AgentService {
     const createData: Prisma.UserCreateInput = {
       ...userData,
       email,
+      isVerified: true, // TODO: change this when we have a verification process
       entity: {
         create: {
           ...entity,

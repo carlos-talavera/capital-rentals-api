@@ -70,7 +70,10 @@ export class EntityConnectionService {
                 },
               },
               user: {
-                create: userData,
+                create: {
+                  ...userData,
+                  isVerified: true, // TODO: change this when we have a verification process
+                },
               },
             },
           },
