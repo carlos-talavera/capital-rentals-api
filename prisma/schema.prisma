@@ -198,7 +198,6 @@ model PropertyAccess {
   @@index([deletedAt])
 }
 
-// TODO: update GraphQL models
 model PropertyDetail {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
