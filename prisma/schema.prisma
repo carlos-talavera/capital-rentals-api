@@ -30,7 +30,7 @@ model Entity {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   professionId Int @map("profession_id")
-  createdById Int @map("created_by_id")
+  createdById Int? @map("created_by_id")
   firstName String @db.VarChar(50) @map("first_name")
   lastName String @db.VarChar(30) @map("last_name")
   email String @unique @db.VarChar(255)
