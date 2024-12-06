@@ -12,6 +12,7 @@ import {
 import {
   convertFieldsToSelect,
   mergeWithDeepChecking,
+  OrderByArg,
   updateNestedConditions,
 } from 'src/shared/utils';
 
@@ -32,7 +33,6 @@ export abstract class BaseQuery<
   private andMode: boolean = false;
   private conditionalGroup: TWhereInput = {} as TWhereInput;
 
-  // TODO: change order user required
   constructor(
     select: TSelect | (keyof TSelect)[],
     where: TWhereInput,
@@ -42,7 +42,7 @@ export abstract class BaseQuery<
     this.initializeSelect(select);
     this.where = where;
     this.user = user;
-    this.options = options;
+    this.options = options || {};
   }
 
   build(): QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
@@ -99,6 +99,13 @@ export abstract class BaseQuery<
     this.where = {
       ...this.where,
       ...condition,
+    };
+  }
+
+  protected addOrderBy(key: keyof TSelect, orderBy: OrderByArg): void {
+    this.options.orderBy = {
+      ...this.options.orderBy,
+      [key]: orderBy,
     };
   }
 
