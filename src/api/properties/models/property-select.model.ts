@@ -8,8 +8,6 @@ import { TransactionSelect } from 'src/api/transactions/models';
 interface PropertyPrismaSelect {
   id?: boolean;
   uuid?: boolean;
-  address?: boolean;
-  description?: boolean;
   code?: boolean;
   owner?: EntitySelect;
   media?: PropertyMediaSelect;

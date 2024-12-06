@@ -24,6 +24,14 @@ export class PropertyDetailWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
+  address?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  description?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
   neighborhood?: StringFilter | string;
 
   @IsOptional()

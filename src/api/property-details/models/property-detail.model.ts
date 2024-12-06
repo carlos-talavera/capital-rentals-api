@@ -13,6 +13,12 @@ export class PropertyDetail {
   type?: PropertyType;
 
   @Field(() => String, { nullable: true })
+  address?: string;
+
+  @Field(() => String, { nullable: true })
+  description?: string;
+
+  @Field(() => String, { nullable: true })
   neighborhood?: string;
 
   @Field(() => String, { nullable: true })

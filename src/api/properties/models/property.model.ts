@@ -15,12 +15,6 @@ export class Property {
   uuid?: string;
 
   @Field(() => String)
-  address?: string;
-
-  @Field(() => String)
-  description?: string;
-
-  @Field(() => String)
   code?: string;
 
   @Field(() => Entity)

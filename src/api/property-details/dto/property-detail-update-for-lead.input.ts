@@ -7,11 +7,25 @@ import {
   IsOptional,
   IsString,
   Length,
+  MaxLength,
   Min,
 } from 'class-validator';
 
 @InputType()
 export class PropertyDetailUpdateForLeadInput {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(70)
+  @Field(() => String, { nullable: true })
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @Field(() => String, { nullable: true })
+  description?: string;
+
   @IsOptional()
   @IsString()
   @IsNotEmpty()

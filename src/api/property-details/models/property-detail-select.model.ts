@@ -2,6 +2,8 @@ interface PropertyDetailPrismaSelect {
   id?: boolean;
   uuid?: boolean;
   type?: boolean;
+  address?: boolean;
+  description?: boolean;
   neighborhood?: boolean;
   zipCode?: boolean;
   bedrooms?: boolean;

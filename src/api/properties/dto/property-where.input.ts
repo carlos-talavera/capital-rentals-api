@@ -24,14 +24,6 @@ export class PropertyWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  address?: StringFilter | string;
-
-  @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
-  description?: StringFilter | string;
-
-  @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
   code?: StringFilter | string;
 
   @IsOptional()

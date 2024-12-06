@@ -1,22 +1,10 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { CityCreateOneWithoutPropertyInput } from 'src/api/cities/dto';
 import { PropertyDetailCreateForPropertyOwnerInput } from 'src/api/property-details/dto';
 
 @InputType()
 export class PropertyCreateWithoutOwnerInput {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(70)
-  @Field(() => String)
-  address: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @Field(() => String)
-  description: string;
-
   @Field(() => [GraphQLUpload])
   media: GraphQLUpload[];
 

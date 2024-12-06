@@ -18,6 +18,14 @@ export class PropertyDetailOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  address?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  description?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   neighborhood?: OrderByArg;
 
   @IsOptional()

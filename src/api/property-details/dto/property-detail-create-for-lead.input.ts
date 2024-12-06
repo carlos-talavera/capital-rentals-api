@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -15,6 +16,19 @@ export class PropertyDetailCreateForLeadInput {
   @IsEnum(PropertyType)
   @Field(() => PropertyType)
   type: PropertyType;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(70)
+  @Field(() => String, { nullable: true })
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @Field(() => String, { nullable: true })
+  description?: string;
 
   @IsOptional()
   @IsString()
