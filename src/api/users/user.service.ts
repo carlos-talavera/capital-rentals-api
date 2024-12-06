@@ -48,6 +48,8 @@ export class UserService {
       throw new ConflictException('User already exists');
     }
 
+    if (!data.invitedBy) return;
+
     const invitedByExists = await prisma.user.findUnique({
       where: { uuid: data.invitedBy.connect.uuid },
       select: { uuid: true },
