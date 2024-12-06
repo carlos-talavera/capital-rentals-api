@@ -1,4 +1,4 @@
-import { Currency, TransactionType } from '@prisma/client';
+import { Currency, PropertyType, TransactionType } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -63,6 +63,12 @@ export class LeadInterestQuery extends BaseQuery<
 
   filterByDeal(deal: TransactionType): this {
     this.addCondition({ deal });
+
+    return this;
+  }
+
+  filterByInterestDetailsType(type: PropertyType): this {
+    this.addCondition({ interestDetails: { type } });
 
     return this;
   }
