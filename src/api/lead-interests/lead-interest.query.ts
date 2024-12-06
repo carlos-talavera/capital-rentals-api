@@ -1,4 +1,4 @@
-import { Currency } from '@prisma/client';
+import { Currency, TransactionType } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -57,6 +57,12 @@ export class LeadInterestQuery extends BaseQuery<
 
   filterByBudgetCurrency(budgetCurrency: Currency): this {
     this.addCondition({ budgetCurrency });
+
+    return this;
+  }
+
+  filterByDeal(deal: TransactionType): this {
+    this.addCondition({ deal });
 
     return this;
   }
