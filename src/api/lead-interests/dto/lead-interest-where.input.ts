@@ -5,6 +5,7 @@ import {
   TransactionType,
 } from '@prisma/client';
 import { IsOptional } from 'class-validator';
+import { AgencyFindOneWithoutLeadInterestsInput } from 'src/api/agencies/dto';
 import { EntityWhereInput } from 'src/api/entities/dto';
 import { LeadInterestCityListRelationFilter } from 'src/api/lead-interest-cities/dto';
 import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
@@ -47,6 +48,10 @@ export class LeadInterestWhereInput {
   @IsOptional()
   @Field(() => EntityInterestStatus, { nullable: true })
   status?: EntityInterestStatus;
+
+  @IsOptional()
+  @Field(() => AgencyFindOneWithoutLeadInterestsInput, { nullable: true })
+  agency?: AgencyFindOneWithoutLeadInterestsInput;
 
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })
