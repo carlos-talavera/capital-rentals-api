@@ -42,7 +42,9 @@ export class OfferQuery extends BaseQuery<
   }
 
   private filterByTransactionParticipantAccess(uuid: string): this {
-    this.addNestedCondition('transaction', 'participants', { some: { uuid } });
+    this.addNestedCondition('transaction', 'participants', {
+      some: { entity: { uuid } },
+    });
 
     return this;
   }
