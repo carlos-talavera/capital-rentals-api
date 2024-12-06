@@ -35,7 +35,12 @@ export class LeadInterestQuery extends BaseQuery<
     }
 
     this.filterByNonDeleted();
-    this.filterByLeadCreatedBy(user.entity.uuid);
+
+    if (this.where.agency) {
+      this.filterByLeadCreatedBy(this.where.agency.connect.uuid);
+    } else {
+      this.filterByLeadCreatedBy(user.entity.uuid);
+    }
   }
 
   selectLead(fields: (keyof Entity)[]): this {
