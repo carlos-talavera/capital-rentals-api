@@ -1,4 +1,5 @@
 import { EntitySelect } from 'src/api/entities/models';
+import { TransactionSelect } from 'src/api/transactions/models';
 
 interface OfferPrismaSelect {
   id?: boolean;
@@ -7,6 +8,7 @@ interface OfferPrismaSelect {
   currency?: boolean;
   status?: boolean;
   entity?: EntitySelect;
+  transaction?: TransactionSelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;

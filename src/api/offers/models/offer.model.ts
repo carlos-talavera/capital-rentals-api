@@ -1,6 +1,7 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { Currency, OfferStatus } from '@prisma/client';
 import { Entity } from 'src/api/entities/models';
+import { Transaction } from 'src/api/transactions/models';
 
 @ObjectType()
 export class Offer {
@@ -21,6 +22,9 @@ export class Offer {
 
   @Field(() => Entity)
   entity?: Entity;
+
+  @Field(() => Transaction)
+  transaction?: Transaction;
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;
