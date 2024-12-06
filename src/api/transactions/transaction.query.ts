@@ -4,6 +4,7 @@ import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
 import { City } from '../cities/models';
 import { Offer } from '../offers/models';
+import { PropertyDetail } from '../property-details/models';
 import {
   TransactionOrderByInput,
   TransactionWhereInput,
@@ -44,6 +45,12 @@ export class TransactionQuery extends BaseQuery<
 
   selectPropertyCity(fields: (keyof City)[]): this {
     this.buildDeepSelect('property.city', fields);
+
+    return this;
+  }
+
+  selectPropertyDetails(fields: (keyof PropertyDetail)[]): this {
+    this.buildDeepSelect('property.details', fields);
 
     return this;
   }
