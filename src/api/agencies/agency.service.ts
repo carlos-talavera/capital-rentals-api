@@ -76,19 +76,6 @@ export class AgencyService {
     });
   }
 
-  async getAgents(
-    prisma: PrismaTransactionClient,
-    user: AuthUser,
-  ): Promise<Entity[]> {
-    const query = new EntityConnectionQuery([], {}, user);
-    query.selectEntity(['uuid']).filterByActive().filterByEmployment();
-
-    const response = await prisma.entityConnection.findMany(query.build());
-    const connections = response.map((connection) => connection.entity);
-
-    return connections;
-  }
-
   async getOwnerAgent(
     where: EntityWhereUniqueInput,
     { select }: AgentSelect,
