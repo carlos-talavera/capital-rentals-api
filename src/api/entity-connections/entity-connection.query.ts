@@ -1,4 +1,4 @@
-import { InviteStatus } from '@prisma/client';
+import { ConnectionType, InviteStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -52,6 +52,12 @@ export class EntityConnectionQuery extends BaseQuery<
 
   filterByActive(): this {
     this.addCondition({ status: InviteStatus.ACCEPTED });
+
+    return this;
+  }
+
+  filterByPartnership(): this {
+    this.addCondition({ type: ConnectionType.PARTNERSHIP });
 
     return this;
   }
