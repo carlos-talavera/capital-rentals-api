@@ -1,10 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  ConnectionType,
-  EntityType,
-  InviteStatus,
-  Prisma,
-} from '@prisma/client';
+import { EntityType, Prisma } from '@prisma/client';
 import { EntityService } from 'src/api/entities/entity.service';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { User, UserSelect } from 'src/api/users/models';
@@ -64,15 +59,8 @@ export class AgencyService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
   ): Promise<Entity[]> {
-    const query = new EntityConnectionQuery(
-      [],
-      {
-        status: InviteStatus.ACCEPTED,
-        type: ConnectionType.EMPLOYMENT,
-      },
-      user,
-    );
-    query.selectEntity(['uuid']);
+    const query = new EntityConnectionQuery([], {}, user);
+    query.selectEntity(['uuid']).filterByActive().filterByEmployment();
 
     const response = await prisma.entityConnection.findMany(query.build());
     const connections = response.map((connection) => connection.entity);
