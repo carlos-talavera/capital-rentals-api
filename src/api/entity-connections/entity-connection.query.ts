@@ -1,3 +1,4 @@
+import { InviteStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -45,6 +46,12 @@ export class EntityConnectionQuery extends BaseQuery<
 
   selectEntityOf(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entityOf', fields);
+
+    return this;
+  }
+
+  filterByActive(): this {
+    this.addCondition({ status: InviteStatus.ACCEPTED });
 
     return this;
   }
