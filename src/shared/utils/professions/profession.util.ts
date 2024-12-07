@@ -1,13 +1,14 @@
-import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
+import { ProfessionQuery } from 'src/api/professions/profession.query';
 import { PrismaTransactionClient } from 'src/shared/types';
 
 export async function getRealtorProfessionUuid(
   prisma: PrismaTransactionClient,
 ): Promise<string> {
-  const { uuid } = await prisma.profession.findFirst({
-    where: { name: { equals: REALTOR_PROFESSION_NAME } },
-    select: { uuid: true },
-  });
+  const query = new ProfessionQuery(['uuid'], {}, null);
+
+  query.filterByRealtorProfession();
+
+  const { uuid } = await prisma.profession.findFirst(query.build());
 
   return uuid;
 }
