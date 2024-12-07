@@ -1,4 +1,4 @@
-import { ParticipantAccessLevel, TransactionStatus } from '@prisma/client';
+import { TransactionStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -57,12 +57,6 @@ export class TransactionQuery extends BaseQuery<
 
   filterByActive(): this {
     this.addCondition({ status: TransactionStatus.IN_PROGRESS });
-
-    return this;
-  }
-
-  filterByParticipantAccessLevel(accessLevel: ParticipantAccessLevel): this {
-    this.addNestedCondition('participants', 'some', { accessLevel });
 
     return this;
   }
