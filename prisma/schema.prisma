@@ -292,7 +292,6 @@ model Transaction {
   type TransactionType
   status TransactionStatus @default(IN_PROGRESS)
   expireAt DateTime @db.Date @map("expire_at")
-  isPublic Boolean @default(false) @map("is_public")
   maxTenants Int? @db.SmallInt @map("max_tenants")
   property Property @relation(fields: [propertyId], references: [id])
   offers Offer[]
