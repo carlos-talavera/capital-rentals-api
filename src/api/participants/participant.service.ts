@@ -1,5 +1,4 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { ParticipantAccessLevel } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
@@ -47,12 +46,6 @@ export class ParticipantService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
 
-    await checkRecordExistence(
-      prisma,
-      'transaction',
-      data.transaction.connect.uuid,
-    );
-
     const query = new TransactionQuery(
       ['uuid'],
       {
@@ -60,7 +53,6 @@ export class ParticipantService {
       },
       user,
     );
-    query.filterByParticipantAccessLevel(ParticipantAccessLevel.FULL);
 
     const participantAccess = await prisma.transaction.findFirst(query.build());
 
