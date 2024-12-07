@@ -1,7 +1,7 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 
 @ObjectType()
-export class RecommendationLead {
+export class LeadMatchInfo {
   @Field(() => String)
   name?: string;
 

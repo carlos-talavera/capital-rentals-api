@@ -1,4 +1,4 @@
-interface RecommendationEntityPrismaSelect {
+interface LeadMatchEntityPrismaSelect {
   id?: boolean;
   uuid?: boolean;
   firstName?: boolean;
@@ -9,6 +9,6 @@ interface RecommendationEntityPrismaSelect {
   avatar?: boolean;
 }
 
-export interface RecommendationEntitySelect {
-  select?: RecommendationEntityPrismaSelect;
+export interface LeadMatchEntitySelect {
+  select?: LeadMatchEntityPrismaSelect;
 }

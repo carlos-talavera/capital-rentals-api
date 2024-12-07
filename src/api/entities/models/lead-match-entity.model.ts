@@ -2,7 +2,7 @@ import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
 
 @ObjectType()
-export class RecommendationEntity {
+export class LeadMatchEntity {
   @Field(() => Int)
   id?: number;
 
