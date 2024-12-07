@@ -1,6 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { LeadMatchEntity } from 'src/api/entities/models';
-import { LeadMatchInfo } from 'src/api/leads/models';
+import { LeadMatchEntity, LeadMatchInfo } from './';
 
 @ObjectType()
 export class LeadMatch {

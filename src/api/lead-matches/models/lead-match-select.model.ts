@@ -1,5 +1,4 @@
-import { LeadMatchEntitySelect } from 'src/api/entities/models';
-import { LeadMatchInfoSelect } from 'src/api/leads/models';
+import { LeadMatchEntitySelect, LeadMatchInfoSelect } from './';
 
 interface LeadMatchPrismaSelect {
   entity?: LeadMatchEntitySelect;

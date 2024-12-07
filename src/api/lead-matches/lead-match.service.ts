@@ -4,22 +4,23 @@ import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { convertSelectToFields } from 'src/shared/utils';
-import {
-  Entity,
-  LeadMatchEntity,
-  LeadMatchEntitySelect,
-} from '../entities/models';
+import { Entity } from '../entities/models';
 import { EntityConnectionWhereInput } from '../entity-connections/dto';
 import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
 import { EntityConnection } from '../entity-connections/models';
 import { LeadInterestQuery } from '../lead-interests/lead-interest.query';
 import { LeadInterest } from '../lead-interests/models';
-import { LeadMatchInfo } from '../leads/models';
 import { OfferQuery } from '../offers/offer.query';
 import { Transaction } from '../transactions/models';
 import { TransactionQuery } from '../transactions/transaction.query';
 import { LeadMatchesArgs, LeadMatchWhereInput } from './dto';
-import { LeadMatch, LeadMatchSelect } from './models';
+import {
+  LeadMatch,
+  LeadMatchEntity,
+  LeadMatchEntitySelect,
+  LeadMatchInfo,
+  LeadMatchSelect,
+} from './models';
 
 interface SharedContext {
   prisma: PrismaTransactionClient;
