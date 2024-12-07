@@ -1,16 +1,3 @@
-export interface QueryOperations<
-  TSelect,
-  TWhereInput,
-  TWhereUniqueInput,
-  TOrderByInput,
-> {
-  build(): QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>;
-  buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput>;
-  filterByUuid(uuid: string): this;
-  or(queries: ((q: this) => this)[]): void;
-  and(queries: ((q: this) => this)[]): void;
-}
-
 export type QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> =
   {
     select: TSelect;

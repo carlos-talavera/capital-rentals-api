@@ -5,7 +5,6 @@ import {
   ModelSelect,
   PathToResolvedType,
   QueryData,
-  QueryOperations,
   QueryOptions,
   UniqueQueryData,
 } from 'src/shared/types';
@@ -21,9 +20,7 @@ export abstract class BaseQuery<
   TWhereInput extends BaseWhereInput<TWhereInput>,
   TWhereUniqueInput,
   TOrderByInput,
-> implements
-    QueryOperations<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput>
-{
+> {
   public select: TSelect;
   public where: TWhereInput;
   protected user: AuthUser;
