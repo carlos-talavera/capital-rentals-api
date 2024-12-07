@@ -4,7 +4,7 @@ import { RecommendationLead } from 'src/api/leads/models';
 
 @ObjectType()
 export class Recommendation {
-  @Field(() => RecommendationEntity)
+  @Field(() => RecommendationEntity, { nullable: true })
   entity?: RecommendationEntity; // Agent or agency
 
   @Field(() => [RecommendationLead])
