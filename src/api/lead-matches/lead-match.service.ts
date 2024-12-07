@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Currency, TransactionType } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
@@ -19,15 +20,41 @@ import { Transaction } from '../transactions/models';
 import { TransactionQuery } from '../transactions/transaction.query';
 import { LeadMatchesArgs, LeadMatchWhereInput } from './dto';
 import { LeadMatch, LeadMatchSelect } from './models';
-import {
-  CalculationContext,
-  LeadFinderContext,
-  PartnershipContext,
-  PropertyDetails,
-  PropertyDetailsContext,
-  SharedContext,
-  TransactionContext,
-} from './types';
+
+interface SharedContext {
+  prisma: PrismaTransactionClient;
+  user: AuthUser;
+}
+
+interface TransactionContext extends SharedContext {
+  transactionUuid: string;
+}
+
+interface PropertyDetails {
+  transactionType: TransactionType;
+  cityId: number;
+  price: number;
+  currency: Currency;
+}
+
+interface PropertyDetailsContext extends SharedContext {
+  transaction: Transaction;
+}
+
+interface PartnershipContext extends SharedContext {
+  where: LeadMatchWhereInput;
+  entitySelect: LeadMatchEntitySelect;
+}
+
+interface LeadFinderContext extends SharedContext {
+  propertyDetails: PropertyDetails;
+}
+
+interface CalculationContext extends SharedContext {
+  agencyUuid: string;
+  propertyDetails: PropertyDetails;
+  partnerships: Entity[];
+}
 
 @Injectable()
 export class LeadMatchService {
