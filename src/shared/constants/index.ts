@@ -1,2 +1,2 @@
-export * from './entity.constants';
 export * from './file.constants';
+export * from './profession.constants';
