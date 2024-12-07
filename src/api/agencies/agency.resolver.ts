@@ -1,28 +1,30 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
-import { UserWhereUniqueInput } from 'src/api/users/dto';
-import { User, UserSelect } from 'src/api/users/models';
+import { AuthUser } from 'src/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
+import { EntityWhereUniqueInput } from '../entities/dto';
 import { AgencyService } from './agency.service';
 import { AgencyCreateInput, AgencyUpdateInput } from './dto';
+import { Agency, AgencySelect } from './models';
 
-@Resolver(() => User)
+@Resolver(() => Agency)
 export class AgencyResolver {
   constructor(private agencyService: AgencyService) {}
 
-  @Mutation(() => User)
+  @Mutation(() => Agency)
   public async createAgency(
     @Args('data') data: AgencyCreateInput,
-    @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
-  ): Promise<User> {
+    @GraphQLFields() { fields }: IGraphQLFields<AgencySelect>,
+  ): Promise<Agency> {
     return this.agencyService.create(data, fields);
   }
 
-  @Mutation(() => User)
+  @Mutation(() => Agency)
   public async updateAgency(
     @Args('data') data: AgencyUpdateInput,
-    @Args('where') where: UserWhereUniqueInput,
-    @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
-  ): Promise<User> {
-    return this.agencyService.update(data, where, fields);
+    @Args('where') where: EntityWhereUniqueInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<AgencySelect>,
+  ): Promise<Agency> {
+    return this.agencyService.update(data, where, fields, user);
   }
 }

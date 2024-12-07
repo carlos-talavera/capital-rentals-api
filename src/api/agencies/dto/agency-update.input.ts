@@ -1,5 +1,5 @@
 import { InputType } from '@nestjs/graphql';
-import { UserUpdateInput } from 'src/api/users/dto';
+import { EntityUpdateInput } from 'src/api/entities/dto';
 
 @InputType()
-export class AgencyUpdateInput extends UserUpdateInput {}
+export class AgencyUpdateInput extends EntityUpdateInput {}
