@@ -26,10 +26,6 @@ interface SharedContext {
   user: AuthUser;
 }
 
-interface TransactionContext extends SharedContext {
-  transactionUuid: string;
-}
-
 interface PropertyDetails {
   transactionType: TransactionType;
   cityId: number;
@@ -37,21 +33,8 @@ interface PropertyDetails {
   currency: Currency;
 }
 
-interface PropertyDetailsContext extends SharedContext {
-  transaction: Transaction;
-}
-
-interface PartnershipContext extends SharedContext {
-  where: LeadMatchWhereInput;
-  entitySelect: LeadMatchEntitySelect;
-}
-
-interface LeadFinderContext extends SharedContext {
-  propertyDetails: PropertyDetails;
-}
-
 interface CalculationContext extends SharedContext {
-  agencyUuid: string;
+  agencyUuid: string | null;
   propertyDetails: PropertyDetails;
   partnerships: Entity[];
 }
@@ -66,35 +49,27 @@ export class LeadMatchService {
     user: AuthUser,
   ): Promise<LeadMatch[]> {
     return this.prismaService.$transaction(async (prisma) => {
-      const sharedContext: SharedContext = this.buildSharedContext(
+      const sharedContext: SharedContext = {
         prisma,
         user,
-      );
-
-      const transactionContext: TransactionContext = {
-        ...sharedContext,
-        transactionUuid: where.transaction.connect.uuid,
       };
 
-      const transaction = await this.getTransaction(transactionContext);
+      const transaction = await this.getTransaction(
+        sharedContext,
+        where.transaction.connect.uuid,
+      );
 
       if (!transaction) return [];
 
-      const propertyDetailsContext: PropertyDetailsContext = {
-        ...sharedContext,
-        transaction,
-      };
-
       const propertyDetails = await this.getPropertyDetails(
-        propertyDetailsContext,
+        sharedContext,
+        transaction,
       );
-
-      const partnershipContext: PartnershipContext = {
-        ...sharedContext,
+      const partnerships = await this.getPartnerships(
+        sharedContext,
         where,
-        entitySelect: select.entity,
-      };
-      const partnerships = await this.getPartnerships(partnershipContext);
+        select.entity,
+      );
 
       const calculationContext: CalculationContext = {
         ...sharedContext,
@@ -103,21 +78,15 @@ export class LeadMatchService {
         partnerships,
       };
 
-      return this.calculate(calculationContext);
+      return this.calculateLeadMatches(calculationContext);
     });
   }
 
-  private buildSharedContext(
-    prisma: PrismaTransactionClient,
-    user: AuthUser,
-  ): SharedContext {
-    return { prisma, user };
-  }
-
   private async getTransaction(
-    context: TransactionContext,
+    sharedContext: SharedContext,
+    transactionUuid: string,
   ): Promise<Transaction | null> {
-    const { prisma, user, transactionUuid } = context;
+    const { prisma, user } = sharedContext;
     const query = new TransactionQuery(
       ['uuid', 'type'],
       { uuid: transactionUuid },
@@ -132,9 +101,10 @@ export class LeadMatchService {
   }
 
   private async getPropertyDetails(
-    context: PropertyDetailsContext,
+    sharedContext: SharedContext,
+    transaction: Transaction,
   ): Promise<PropertyDetails> {
-    const { prisma, transaction, user } = context;
+    const { prisma, user } = sharedContext;
     const query = new OfferQuery(
       ['amount', 'currency'],
       { transaction: { uuid: transaction.uuid } },
@@ -152,8 +122,12 @@ export class LeadMatchService {
     };
   }
 
-  async getPartnerships(context: PartnershipContext): Promise<Entity[]> {
-    const { prisma, where, entitySelect, user } = context;
+  async getPartnerships(
+    sharedContext: SharedContext,
+    where: LeadMatchWhereInput,
+    entitySelect: LeadMatchEntitySelect,
+  ): Promise<Entity[]> {
+    const { prisma, user } = sharedContext;
     this.ensureUuidInSelect(entitySelect.select);
 
     const selectFields = convertSelectToFields(entitySelect.select);
@@ -203,18 +177,19 @@ export class LeadMatchService {
     );
   }
 
-  private async calculate(context: CalculationContext): Promise<LeadMatch[]> {
-    const partnershipLeadMatches =
-      await this.getPartnershipLeadMatches(context);
-    const ownLeadMatches = await this.getOwnLeadMatches(context);
+  private async calculateLeadMatches(
+    context: CalculationContext,
+  ): Promise<LeadMatch[]> {
+    const [partnershipLeadMatches, ownLeadMatches] = await Promise.all([
+      this.getPartnershipLeadMatches(context),
+      this.getOwnLeadMatches(context),
+    ]);
 
     const leadMatches = [...partnershipLeadMatches, ...ownLeadMatches].filter(
       (rec) => rec !== null,
     );
 
-    const sortedLeadMatches = this.sortLeadMatches(leadMatches);
-
-    return sortedLeadMatches;
+    return this.sortLeadMatches(leadMatches);
   }
 
   private async getPartnershipLeadMatches(
@@ -222,34 +197,25 @@ export class LeadMatchService {
   ): Promise<LeadMatch[]> {
     const { partnerships } = context;
     const leadMatchesPromises = partnerships.map((partnership) =>
-      this.getPartnershipLeadMatch(partnership, context),
+      this.getPartnershipLeadMatch(context, partnership),
     );
 
-    return await Promise.all(leadMatchesPromises);
+    return Promise.all(leadMatchesPromises);
   }
 
   private async getPartnershipLeadMatch(
-    partnership: Entity,
     context: CalculationContext,
+    partnership: Entity,
   ): Promise<LeadMatch | null> {
-    const leads = await this.getLeadsForPartnership(partnership, context);
-    return leads.length > 0 ? this.buildLeadMatch(partnership, leads) : null;
+    const leads = await this.getLeadsForPartnership(context, partnership);
+    return leads.length > 0 ? this.createLeadMatch(partnership, leads) : null;
   }
 
   private async getLeadsForPartnership(
-    partnership: Entity,
     context: CalculationContext,
+    partnership: Entity,
   ): Promise<LeadMatchInfo[]> {
-    const leadFinderContext: LeadFinderContext = {
-      prisma: context.prisma,
-      user: context.user,
-      propertyDetails: context.propertyDetails,
-    };
-
-    const interests = await this.findLeadInterests(
-      leadFinderContext,
-      partnership.uuid,
-    );
+    const interests = await this.findLeadInterests(context, partnership.uuid);
     return this.extractLeadsFromInterests(interests);
   }
 
@@ -259,7 +225,7 @@ export class LeadMatchService {
     const ownLeads = await this.getOwnLeads(context);
 
     if (ownLeads.length > 0) {
-      return [this.buildLeadMatch(null, ownLeads)];
+      return [this.createLeadMatch(null, ownLeads)];
     }
 
     return [];
@@ -268,22 +234,8 @@ export class LeadMatchService {
   private async getOwnLeads(
     context: CalculationContext,
   ): Promise<LeadMatchInfo[]> {
-    const leadFinderContext: LeadFinderContext = {
-      prisma: context.prisma,
-      user: context.user,
-      propertyDetails: context.propertyDetails,
-    };
-
-    let createdByUuid = context.user.entity.uuid;
-
-    if (context.agencyUuid) {
-      createdByUuid = context.agencyUuid;
-    }
-
-    const interests = await this.findLeadInterests(
-      leadFinderContext,
-      createdByUuid,
-    );
+    const createdByUuid = context.agencyUuid || context.user.entity.uuid;
+    const interests = await this.findLeadInterests(context, createdByUuid);
     return this.extractLeadsFromInterests(interests);
   }
 
@@ -300,7 +252,7 @@ export class LeadMatchService {
   }
 
   private async findLeadInterests(
-    context: LeadFinderContext,
+    context: CalculationContext,
     createdByUuid: string,
   ): Promise<LeadInterest[]> {
     const { prisma, user, propertyDetails } = context;
@@ -315,8 +267,7 @@ export class LeadMatchService {
     );
 
     query.filterByActive();
-
-    this.buildBaseLeadMatchsQuery(query, createdByUuid, propertyDetails);
+    this.buildBaseLeadMatchesQuery(query, createdByUuid, propertyDetails);
 
     return prisma.entityInterest.findMany(query.build());
   }
@@ -330,7 +281,7 @@ export class LeadMatchService {
     }));
   }
 
-  private buildBaseLeadMatchsQuery(
+  private buildBaseLeadMatchesQuery(
     query: LeadInterestQuery,
     createdByUuid: string,
     propertyDetails: PropertyDetails,
@@ -346,7 +297,7 @@ export class LeadMatchService {
       .filterByDeal(propertyDetails.transactionType);
   }
 
-  private buildLeadMatch(
+  private createLeadMatch(
     entity: LeadMatchEntity,
     leads: LeadMatchInfo[],
   ): LeadMatch {
