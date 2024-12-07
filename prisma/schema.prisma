@@ -314,7 +314,7 @@ enum TransactionType {
 enum TransactionStatus {
   IN_PROGRESS
   EXPIRED
-  CANCELLED
+  CANCELED
   CLOSED
 }
 
@@ -345,8 +345,7 @@ enum OfferStatus {
   IN_PROGRESS
   ACCEPTED
   REJECTED
-  WITHDRAWN
-  CANCELLED
+  CANCELED
   CLOSED
 }
 
