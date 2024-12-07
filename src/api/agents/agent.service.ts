@@ -47,9 +47,10 @@ export class AgentService {
     data: AgentUpdateInput,
     where: UserWhereUniqueInput,
     { select }: AgentSelect,
+    user: AuthUser,
   ): Promise<Agent> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.userService.ensureUserIsUpdatable(prisma, where.uuid);
+      await this.userService.ensureUserIsUpdatable(prisma, where.uuid, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 

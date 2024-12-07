@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -62,8 +63,13 @@ export class UserService {
 
   async ensureUserIsUpdatable(
     prisma: PrismaTransactionClient,
-    uuid: string,
+    userUuid: string,
+    user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'user', uuid);
+    await checkRecordExistence(prisma, 'user', userUuid);
+
+    if (user.entity.uuid !== userUuid) {
+      throw new ForbiddenException('You cannot update this user');
+    }
   }
 }

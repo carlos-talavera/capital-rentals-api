@@ -1,5 +1,6 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
+import { AuthUser } from 'src/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
 import { AgentService } from './agent.service';
 import { AgentCreateInput, AgentUpdateInput } from './dto';
@@ -21,8 +22,9 @@ export class AgentResolver {
   public async updateAgent(
     @Args('data') data: AgentUpdateInput,
     @Args('where') where: UserWhereUniqueInput,
+    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
   ): Promise<Agent> {
-    return this.agentService.update(data, where, fields);
+    return this.agentService.update(data, where, fields, user);
   }
 }
