@@ -30,7 +30,7 @@ export class OfferQuery extends BaseQuery<
   }
 
   filterByPropertyOwnerType(): this {
-    this.addNestedCondition('entity', 'type', EntityType.OWNER);
+    this.addCondition({ ...this.where, entity: { type: EntityType.OWNER } });
 
     return this;
   }
