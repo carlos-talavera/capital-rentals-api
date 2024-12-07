@@ -35,8 +35,8 @@ export class OfferQuery extends BaseQuery<
     return this;
   }
 
-  sortByCreatedAt(sortOrder: OrderByArg): this {
-    this.addOrderBy('createdAt', sortOrder);
+  sortByLatest(): this {
+    this.addOrderBy('createdAt', OrderByArg.DESC);
 
     return this;
   }
