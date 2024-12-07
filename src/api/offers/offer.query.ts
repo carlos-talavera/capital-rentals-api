@@ -2,6 +2,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
 import { OrderByArg } from 'src/shared/utils';
+import { TransactionWhereUniqueInput } from '../transactions/dto';
 import {
   OfferOrderByInput,
   OfferWhereInput,
@@ -19,14 +20,12 @@ export class OfferQuery extends BaseQuery<
     select: OfferSelect['select'] | (keyof OfferSelect['select'])[],
     where: OfferWhereInput,
     user: AuthUser,
-    transactionUuid: string,
     options?: QueryOptions<OfferOrderByInput, OfferWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 
     this.filterByNonDeleted();
-    this.filterByTransaction(transactionUuid);
-    this.filterByTransactionParticipantAccess(user.entity.uuid);
+    this.filterByTransaction(where.transaction);
   }
 
   sortByCreatedAt(sortOrder: OrderByArg): this {
@@ -35,16 +34,8 @@ export class OfferQuery extends BaseQuery<
     return this;
   }
 
-  private filterByTransaction(uuid: string): this {
-    this.addCondition({ transaction: { uuid } });
-
-    return this;
-  }
-
-  private filterByTransactionParticipantAccess(uuid: string): this {
-    this.addNestedCondition('transaction', 'participants', {
-      some: { entity: { uuid } },
-    });
+  private filterByTransaction(where: TransactionWhereUniqueInput): this {
+    this.addCondition({ transaction: where });
 
     return this;
   }
