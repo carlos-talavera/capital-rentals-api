@@ -56,6 +56,12 @@ export class EntityConnectionQuery extends BaseQuery<
     return this;
   }
 
+  filterByEmployment(): this {
+    this.addCondition({ type: ConnectionType.EMPLOYMENT });
+
+    return this;
+  }
+
   filterByPartnership(): this {
     this.addCondition({ type: ConnectionType.PARTNERSHIP });
 
