@@ -8,7 +8,6 @@ import {
 import { EntityService } from 'src/api/entities/entity.service';
 import { EntityConnectionQuery } from 'src/api/entity-connections/entity-connection.query';
 import { UserWhereUniqueInput } from 'src/api/users/dto';
-import { User, UserSelect } from 'src/api/users/models';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
@@ -16,6 +15,7 @@ import { getRealtorProfessionUuid } from 'src/shared/utils';
 import { Entity } from '../entities/models';
 import { UserService } from '../users/user.service';
 import { AgentCreateInput, AgentUpdateInput } from './dto';
+import { Agent, AgentSelect } from './models';
 
 @Injectable()
 export class AgentService {
@@ -25,7 +25,10 @@ export class AgentService {
     private entityService: EntityService,
   ) {}
 
-  async create(data: AgentCreateInput, { select }: UserSelect): Promise<User> {
+  async create(
+    data: AgentCreateInput,
+    { select }: AgentSelect,
+  ): Promise<Agent> {
     return this.prismaService.$transaction(async (prisma) => {
       await this.userService.ensureUserIsCreatable(prisma, data);
 
@@ -43,8 +46,8 @@ export class AgentService {
   async update(
     data: AgentUpdateInput,
     where: UserWhereUniqueInput,
-    { select }: UserSelect,
-  ): Promise<User> {
+    { select }: AgentSelect,
+  ): Promise<Agent> {
     return this.prismaService.$transaction(async (prisma) => {
       await this.userService.ensureUserIsUpdatable(prisma, where.uuid);
 
