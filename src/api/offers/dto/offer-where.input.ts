@@ -2,11 +2,14 @@ import { Field, InputType } from '@nestjs/graphql';
 import { Currency, OfferStatus } from '@prisma/client';
 import { IsOptional } from 'class-validator';
 import { EntityWhereInput } from 'src/api/entities/dto';
-import { TransactionWhereInput } from 'src/api/transactions/dto';
+import { TransactionWhereUniqueInput } from 'src/api/transactions/dto';
 import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class OfferWhereInput {
+  @Field(() => TransactionWhereUniqueInput)
+  transaction: TransactionWhereUniqueInput;
+
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
@@ -30,10 +33,6 @@ export class OfferWhereInput {
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })
   entity?: EntityWhereInput;
-
-  @IsOptional()
-  @Field(() => TransactionWhereInput, { nullable: true })
-  transaction?: TransactionWhereInput;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
