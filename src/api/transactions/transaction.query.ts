@@ -1,4 +1,4 @@
-import { ParticipantAccessLevel } from '@prisma/client';
+import { ParticipantAccessLevel, TransactionStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -51,6 +51,12 @@ export class TransactionQuery extends BaseQuery<
 
   selectPropertyDetails(fields: (keyof PropertyDetail)[]): this {
     this.buildDeepSelect('property.details', fields);
+
+    return this;
+  }
+
+  filterByActive(): this {
+    this.addCondition({ status: TransactionStatus.IN_PROGRESS });
 
     return this;
   }
