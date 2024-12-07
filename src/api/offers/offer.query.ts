@@ -1,4 +1,4 @@
-import { EntityType } from '@prisma/client';
+import { EntityType, OfferStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -26,6 +26,12 @@ export class OfferQuery extends BaseQuery<
 
     this.filterByNonDeleted();
     this.filterByTransaction(where.transaction);
+  }
+
+  filterByActive(): this {
+    this.addCondition({ ...this.where, status: OfferStatus.IN_PROGRESS });
+
+    return this;
   }
 
   filterByPropertyOwnerType(): this {
