@@ -66,6 +66,12 @@ export abstract class BaseQuery<
     return this;
   }
 
+  sortByLatest(): this {
+    this.addOrderBy('createdAt' as any, OrderByArg.DESC);
+
+    return this;
+  }
+
   or(queries: ((q: this) => this)[]): void {
     this.beginOr();
     this.applyLogicalConditions('OR', queries);
