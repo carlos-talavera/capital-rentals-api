@@ -1,3 +1,4 @@
+import { EntityType } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
@@ -26,6 +27,12 @@ export class OfferQuery extends BaseQuery<
 
     this.filterByNonDeleted();
     this.filterByTransaction(where.transaction);
+  }
+
+  filterByPropertyOwnerType(): this {
+    this.addNestedCondition('entity', 'type', EntityType.OWNER);
+
+    return this;
   }
 
   sortByCreatedAt(sortOrder: OrderByArg): this {
