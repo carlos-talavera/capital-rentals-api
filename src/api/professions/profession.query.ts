@@ -1,4 +1,5 @@
 import { AuthUser } from 'src/shared/auth/models';
+import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
 import {
@@ -23,5 +24,11 @@ export class ProfessionQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
+  }
+
+  filterByRealtorProfession(): this {
+    this.addCondition({ name: REALTOR_PROFESSION_NAME });
+
+    return this;
   }
 }
