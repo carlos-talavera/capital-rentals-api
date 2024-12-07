@@ -26,10 +26,6 @@ export class TransactionOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
-  isPublic?: OrderByArg;
-
-  @IsOptional()
-  @Field(() => OrderByArg, { nullable: true })
   maxTenants?: OrderByArg;
 
   @IsOptional()

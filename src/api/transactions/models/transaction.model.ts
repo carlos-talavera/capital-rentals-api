@@ -21,9 +21,6 @@ export class Transaction {
   @Field(() => Date)
   expireAt?: Date;
 
-  @Field(() => Boolean)
-  isPublic?: boolean;
-
   @Field(() => Int, { nullable: true })
   maxTenants?: number;
 

@@ -1,13 +1,6 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { TransactionType } from '@prisma/client';
-import {
-  IsBoolean,
-  IsDateString,
-  IsEnum,
-  IsInt,
-  IsOptional,
-  Min,
-} from 'class-validator';
+import { IsDateString, IsEnum, IsInt, IsOptional, Min } from 'class-validator';
 import { OfferCreateWithoutTransactionInput } from 'src/api/offers/dto';
 import { PropertyCreateOneWithoutTransactionsInput } from 'src/api/properties/dto';
 
@@ -20,10 +13,6 @@ export class TransactionCreateInput {
   @IsDateString()
   @Field(() => String)
   expireAt: string;
-
-  @IsBoolean()
-  @Field(() => Boolean)
-  isPublic: boolean;
 
   @IsOptional()
   @IsInt()
