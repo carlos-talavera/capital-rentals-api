@@ -9,7 +9,4 @@ export class Recommendation {
 
   @Field(() => [RecommendationLead])
   leads?: RecommendationLead[];
-
-  @Field(() => Boolean)
-  isOwn?: boolean;
 }
