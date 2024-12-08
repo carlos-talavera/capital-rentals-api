@@ -7,3 +7,4 @@ export * from './agency-find-one-without-lead-interests.input';
 export * from './agency-find-one-without-lead-matches.input';
 export * from './agency-find-one-without-properties.input';
 export * from './agency-update.input';
+export * from './agency-where-unique.input';
