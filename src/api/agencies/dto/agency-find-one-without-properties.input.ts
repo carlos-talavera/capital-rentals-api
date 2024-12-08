@@ -1,8 +1,8 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { EntityWhereUniqueInput } from 'src/api/entities/dto';
+import { AgencyWhereUniqueInput } from './agency-where-unique.input';
 
 @InputType()
 export class AgencyFindOneWithoutPropertiesInput {
-  @Field(() => EntityWhereUniqueInput)
-  connect: EntityWhereUniqueInput;
+  @Field(() => AgencyWhereUniqueInput)
+  connect: AgencyWhereUniqueInput;
 }
