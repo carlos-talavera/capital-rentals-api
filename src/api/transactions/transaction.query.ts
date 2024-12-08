@@ -3,6 +3,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
 import { City } from '../cities/models';
+import { OfferWhereUniqueInput } from '../offers/dto';
 import { Offer } from '../offers/models';
 import { PropertyDetail } from '../property-details/models';
 import {
@@ -57,6 +58,15 @@ export class TransactionQuery extends BaseQuery<
 
   filterByActive(): this {
     this.addCondition({ status: TransactionStatus.IN_PROGRESS });
+
+    return this;
+  }
+
+  filterByOffer(where: OfferWhereUniqueInput): this {
+    this.addNestedCondition('offers', 'some', {
+      uuid: where.uuid,
+      transaction: { uuid: this.where.uuid },
+    });
 
     return this;
   }
