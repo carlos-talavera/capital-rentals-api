@@ -111,7 +111,7 @@ export class LeadMatchService {
       { transaction: { uuid: transaction.uuid } },
       user,
     );
-    query.filterByActive().filterByPropertyOwnerType().sortByLatest();
+    query.filterByPropertyOwnerType().sortByLatest();
 
     const latestOffer = await prisma.offer.findFirst(query.build());
 
