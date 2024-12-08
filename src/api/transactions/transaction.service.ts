@@ -1,15 +1,23 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
+import {
+  OfferStatus,
+  ParticipantAccessLevel,
+  ParticipantStatus,
+  Prisma,
+  TransactionStatus,
+} from '@prisma/client';
 import { Property } from 'src/api/properties/models';
 import { PropertyQuery } from 'src/api/properties/property.query';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
+import { OfferQuery } from '../offers/offer.query';
 import { PropertyWhereUniqueInput } from '../properties/dto';
 import {
   TransactionArgs,
   TransactionCreateInput,
   TransactionsArgs,
+  TransactionUpdateInput,
   TransactionWhereUniqueInput,
 } from './dto';
 import { Transaction, TransactionSelect } from './models';
@@ -94,6 +102,32 @@ export class TransactionService {
     });
   }
 
+  async update(
+    data: TransactionUpdateInput,
+    where: TransactionWhereUniqueInput,
+    { select }: TransactionSelect,
+    user: AuthUser,
+  ): Promise<Transaction> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensureTransactionIsUpdatable(prisma, where, user);
+
+      const updateData = await this.prepareUpdatePayload(
+        prisma,
+        data,
+        where,
+        user,
+      );
+
+      const response = await prisma.transaction.update({
+        where,
+        data: updateData,
+        select,
+      });
+
+      return response;
+    });
+  }
+
   async ensureTransactionIsUpdatable(
     prisma: PrismaTransactionClient,
     where: TransactionWhereUniqueInput,
@@ -127,5 +161,43 @@ export class TransactionService {
     query.selectOwner(['uuid']);
 
     return prisma.property.findFirst(query.build());
+  }
+
+  private async prepareUpdatePayload(
+    prisma: PrismaTransactionClient,
+    data: TransactionUpdateInput,
+    where: TransactionWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<Prisma.TransactionUpdateInput> {
+    const query = new OfferQuery(
+      ['uuid'],
+      { transaction: { uuid: where.uuid } },
+      user,
+    );
+    query.sortByLatest();
+
+    const latestOffer = await prisma.offer.findFirst(query.build());
+
+    const offerUpdateData: Prisma.OfferUpdateInput = {};
+
+    if (data.status === TransactionStatus.CLOSED)
+      offerUpdateData.status = OfferStatus.CLOSED;
+    else if (data.status === TransactionStatus.CANCELED)
+      offerUpdateData.status = OfferStatus.CANCELED;
+
+    const updateData: Prisma.TransactionUpdateInput = {
+      ...data,
+      offers: {
+        update: {
+          where: {
+            uuid: latestOffer.uuid,
+            transaction: { uuid: where.uuid },
+          },
+          data: offerUpdateData,
+        },
+      },
+    };
+
+    return updateData;
   }
 }
