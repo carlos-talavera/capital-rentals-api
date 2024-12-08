@@ -8,8 +8,8 @@ export class PropertyAccessQuery extends BaseQuery<
   Prisma.PropertyAccessWhereUniqueInput,
   Prisma.PropertyAccessOrderByWithRelationInput
 > {
-  filterByInviteStatus(status: InviteStatus): this {
-    this.addCondition({ status });
+  filterByActive(): this {
+    this.addCondition({ status: InviteStatus.ACCEPTED });
 
     return this;
   }

@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus } from '@prisma/client';
+import { EntityType } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { AgentService } from '../agents/agent.service';
@@ -44,11 +44,10 @@ export class PropertyAccessService {
       ['uuid'],
       {
         uuid: where.uuid,
-        status: InviteStatus.ACCEPTED,
       },
       user,
     );
-    query.filterByAgent(user.entity);
+    query.filterByActive().filterByAgent(user.entity);
 
     const directAccess = await prisma.propertyAccess.findFirst(query.build());
 
@@ -66,12 +65,11 @@ export class PropertyAccessService {
       ['uuid'],
       {
         uuid: where.uuid,
-        status: InviteStatus.ACCEPTED,
       },
       user,
     );
 
-    query.filterByAgent({ uuid: agency.uuid });
+    query.filterByActive().filterByAgent({ uuid: agency.uuid });
 
     const accessThroughAgency = await prisma.propertyAccess.findFirst(
       query.build(),
