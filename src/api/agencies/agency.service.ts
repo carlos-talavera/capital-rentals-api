@@ -189,12 +189,12 @@ export class AgencyService {
 
   private async createEmploymentConnection(
     prisma: PrismaTransactionClient,
-    whereOwnerAgent: AgentWhereUniqueInput,
-    whereAgency: AgencyWhereUniqueInput,
+    ownerAgentWhere: AgentWhereUniqueInput,
+    agencyWhere: AgencyWhereUniqueInput,
   ): Promise<void> {
     const connectionData: Prisma.EntityConnectionCreateInput = {
-      entity: { connect: { uuid: whereOwnerAgent.uuid } },
-      entityOf: { connect: { uuid: whereAgency.uuid } },
+      entity: { connect: { uuid: ownerAgentWhere.uuid } },
+      entityOf: { connect: { uuid: agencyWhere.uuid } },
       type: ConnectionType.EMPLOYMENT,
       status: InviteStatus.ACCEPTED,
     };

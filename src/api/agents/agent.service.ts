@@ -77,12 +77,12 @@ export class AgentService {
 
   async validateIsPartOfAgency(
     prisma: PrismaTransactionClient,
-    whereAgency: AgencyWhereUniqueInput,
+    agencyWhere: AgencyWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
     const agency = await this.getAgency(prisma, user);
 
-    if (!agency || agency.uuid !== whereAgency.uuid) {
+    if (!agency || agency.uuid !== agencyWhere.uuid) {
       throw new ForbiddenException('You are not part of the agency');
     }
   }

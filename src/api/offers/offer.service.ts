@@ -86,23 +86,23 @@ export class OfferService {
 
   private async ensureOfferIsUpdatable(
     prisma: PrismaTransactionClient,
-    whereOffer: OfferWhereUniqueInput,
-    whereTransaction: TransactionWhereUniqueInput,
+    offerWhere: OfferWhereUniqueInput,
+    transactionWhere: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
     await this.transactionService.ensureTransactionIsUpdatable(
       prisma,
-      whereTransaction,
+      transactionWhere,
       user,
     );
 
     const latestOffer = await this.getLatestOffer(
       prisma,
-      whereTransaction,
+      transactionWhere,
       user,
     );
 
-    if (latestOffer.uuid !== whereOffer.uuid) {
+    if (latestOffer.uuid !== offerWhere.uuid) {
       throw new ForbiddenException(
         'Cannot update an offer that is not the latest',
       );
@@ -115,12 +115,12 @@ export class OfferService {
 
   private async markLatestActiveOfferAsRejected(
     prisma: PrismaTransactionClient,
-    whereTransaction: TransactionWhereUniqueInput,
+    transactionWhere: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
     const query = new OfferQuery(
       ['uuid'],
-      { transaction: { uuid: whereTransaction.uuid } },
+      { transaction: { uuid: transactionWhere.uuid } },
       user,
     );
     query.filterByActive().sortByLatest();
@@ -137,12 +137,12 @@ export class OfferService {
 
   private async getLatestOffer(
     prisma: PrismaTransactionClient,
-    whereTransaction: TransactionWhereUniqueInput,
+    transactionWhere: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<Offer> {
     const query = new OfferQuery(
       ['uuid', 'status'],
-      { transaction: { uuid: whereTransaction.uuid } },
+      { transaction: { uuid: transactionWhere.uuid } },
       user,
     );
     query.sortByLatest();

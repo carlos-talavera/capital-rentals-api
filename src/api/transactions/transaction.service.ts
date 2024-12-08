@@ -153,10 +153,10 @@ export class TransactionService {
 
   private async findAccessibleProperty(
     prisma: PrismaTransactionClient,
-    whereProperty: PropertyWhereUniqueInput,
+    propertyWhere: PropertyWhereUniqueInput,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery([], { uuid: whereProperty.uuid }, user);
+    const query = new PropertyQuery([], { uuid: propertyWhere.uuid }, user);
 
     query.selectOwner(['uuid']);
 
