@@ -37,9 +37,9 @@ export class EntityQuery extends BaseQuery<
     this.filterByNonDeleted();
 
     if (this.where.agency) {
-      this.filterByCreatedBy(this.where.agency.connect.uuid);
+      this.filterByCreatedBy(this.where.agency.connect);
     } else {
-      this.filterByCreatedBy(user.entity.uuid);
+      this.filterByCreatedBy(user.entity);
     }
 
     if (this.select.connections) {
@@ -61,8 +61,8 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  private filterByCreatedBy(uuid: string): this {
-    this.addCondition({ createdBy: { uuid } });
+  private filterByCreatedBy(where: EntityWhereUniqueInput): this {
+    this.addCondition({ createdBy: { uuid: where.uuid } });
 
     return this;
   }

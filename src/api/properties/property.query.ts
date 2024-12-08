@@ -1,6 +1,7 @@
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import { AgentWhereUniqueInput } from '../agents/dto';
 import { Entity } from '../entities/models';
 import {
   PropertyOrderByInput,
@@ -26,9 +27,9 @@ export class PropertyQuery extends BaseQuery<
     this.filterByNonDeleted();
 
     if (this.where.agency) {
-      this.filterByAgentAccess(this.where.agency.connect.uuid);
+      this.filterByAgentAccess(this.where.agency.connect);
     } else {
-      this.filterByAgentAccess(user.entity.uuid);
+      this.filterByAgentAccess(user.entity);
     }
 
     if (this.select.media) {
@@ -42,8 +43,10 @@ export class PropertyQuery extends BaseQuery<
     return this;
   }
 
-  private filterByAgentAccess(uuid: string): this {
-    this.addNestedCondition('accesses', 'some', { agent: { uuid } });
+  private filterByAgentAccess(where: AgentWhereUniqueInput): this {
+    this.addNestedCondition('accesses', 'some', {
+      agent: { uuid: where.uuid },
+    });
 
     return this;
   }

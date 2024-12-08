@@ -6,6 +6,8 @@ import {
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import { CityWhereUniqueInput } from '../cities/dto';
+import { EntityWhereUniqueInput } from '../entities/dto';
 import { Entity } from '../entities/models';
 import { Profession } from '../professions/models';
 import {
@@ -41,9 +43,9 @@ export class LeadInterestQuery extends BaseQuery<
     this.filterByNonDeleted();
 
     if (this.where.agency) {
-      this.filterByLeadCreatedBy(this.where.agency.connect.uuid);
+      this.filterByLeadCreatedBy(this.where.agency.connect);
     } else {
-      this.filterByLeadCreatedBy(user.entity.uuid);
+      this.filterByLeadCreatedBy(user.entity);
     }
   }
 
@@ -89,14 +91,14 @@ export class LeadInterestQuery extends BaseQuery<
     return this;
   }
 
-  filterByLeadCreatedBy(uuid: string): this {
-    this.addNestedCondition('entity', 'createdBy', { uuid });
+  filterByLeadCreatedBy(where: EntityWhereUniqueInput): this {
+    this.addNestedCondition('entity', 'createdBy', { uuid: where.uuid });
 
     return this;
   }
 
-  filterByCity(cityId: number): this {
-    this.addNestedCondition('cities', 'some', { city: { id: cityId } });
+  filterByCity(where: CityWhereUniqueInput): this {
+    this.addNestedCondition('cities', 'some', { city: { uuid: where.uuid } });
 
     return this;
   }

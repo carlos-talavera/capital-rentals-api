@@ -48,7 +48,7 @@ export class PropertyAccessService {
       },
       user,
     );
-    query.filterByAgent(user.entity.uuid);
+    query.filterByAgent(user.entity);
 
     const directAccess = await prisma.propertyAccess.findFirst(query.build());
 
@@ -71,7 +71,7 @@ export class PropertyAccessService {
       user,
     );
 
-    query.filterByAgent(agency.uuid);
+    query.filterByAgent({ uuid: agency.uuid });
 
     const accessThroughAgency = await prisma.propertyAccess.findFirst(
       query.build(),

@@ -2,6 +2,7 @@ import { ConnectionType, InviteStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import { EntityWhereUniqueInput } from '../entities/dto';
 import { Entity } from '../entities/models';
 import {
   EntityConnectionOrderByInput,
@@ -30,9 +31,9 @@ export class EntityConnectionQuery extends BaseQuery<
     super(select, where, user, options);
 
     if (this.where.agency) {
-      this.filterByEntityOrEntityOf(this.where.agency.connect.uuid);
+      this.filterByEntityOrEntityOf(this.where.agency.connect);
     } else {
-      this.filterByEntityOrEntityOf(user.entity.uuid);
+      this.filterByEntityOrEntityOf(user.entity);
     }
 
     this.filterByNonDeleted();
@@ -68,20 +69,20 @@ export class EntityConnectionQuery extends BaseQuery<
     return this;
   }
 
-  private filterByEntity(uuid: string): this {
-    this.addCondition({ entity: { uuid } });
+  private filterByEntity(where: EntityWhereUniqueInput): this {
+    this.addCondition({ entity: { uuid: where.uuid } });
 
     return this;
   }
 
-  private filterByEntityOf(uuid: string): this {
-    this.addCondition({ entityOf: { uuid } });
+  private filterByEntityOf(where: EntityWhereUniqueInput): this {
+    this.addCondition({ entityOf: { uuid: where.uuid } });
 
     return this;
   }
 
-  private filterByEntityOrEntityOf(uuid: string): this {
-    this.or([(q) => q.filterByEntity(uuid), (q) => q.filterByEntityOf(uuid)]);
+  private filterByEntityOrEntityOf(where: EntityWhereUniqueInput): this {
+    this.or([(q) => q.filterByEntity(where), (q) => q.filterByEntityOf(where)]);
 
     return this;
   }

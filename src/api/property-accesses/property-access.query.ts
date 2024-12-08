@@ -1,5 +1,6 @@
 import { InviteStatus, Prisma } from '@prisma/client';
 import { BaseQuery } from 'src/shared/queries/base';
+import { AgentWhereUniqueInput } from '../agents/dto';
 
 export class PropertyAccessQuery extends BaseQuery<
   Prisma.PropertyAccessSelect,
@@ -13,8 +14,8 @@ export class PropertyAccessQuery extends BaseQuery<
     return this;
   }
 
-  filterByAgent(uuid: string): this {
-    this.addCondition({ agent: { uuid } });
+  filterByAgent(where: AgentWhereUniqueInput): this {
+    this.addCondition({ agent: { uuid: where.uuid } });
 
     return this;
   }

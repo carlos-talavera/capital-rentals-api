@@ -3,6 +3,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
 import { City } from '../cities/models';
+import { EntityWhereUniqueInput } from '../entities/dto';
 import { OfferWhereUniqueInput } from '../offers/dto';
 import { Offer } from '../offers/models';
 import { PropertyDetail } from '../property-details/models';
@@ -31,7 +32,7 @@ export class TransactionQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
-    this.filterByParticipantAccess(user.entity.uuid);
+    this.filterByParticipantAccess(user.entity);
 
     if (this.select.participants) {
       this.filterByNonDeletedParticipants();
@@ -71,9 +72,9 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
-  private filterByParticipantAccess(uuid: string): this {
+  private filterByParticipantAccess(where: EntityWhereUniqueInput): this {
     this.addNestedCondition('participants', 'some', {
-      entity: { uuid },
+      entity: { uuid: where.uuid },
       transaction: { uuid: this.where.uuid },
     });
 

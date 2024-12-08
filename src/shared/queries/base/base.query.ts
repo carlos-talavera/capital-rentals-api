@@ -60,12 +60,6 @@ export abstract class BaseQuery<
     };
   }
 
-  filterByUuid(uuid: string): this {
-    this.addCondition({ uuid } as any);
-
-    return this;
-  }
-
   sortByLatest(): this {
     this.addOrderBy('createdAt' as any, OrderByArg.DESC);
 

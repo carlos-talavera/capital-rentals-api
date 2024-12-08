@@ -4,6 +4,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { convertSelectToFields } from 'src/shared/utils';
+import { EntityWhereUniqueInput } from '../entities/dto';
 import { Entity } from '../entities/models';
 import { EntityConnectionWhereInput } from '../entity-connections/dto';
 import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
@@ -29,7 +30,7 @@ interface SharedContext {
 
 interface PropertyDetails {
   transactionType: TransactionType;
-  cityId: number;
+  cityUuid: string;
   price: number;
   currency: Currency;
 }
@@ -94,7 +95,7 @@ export class LeadMatchService {
       user,
     );
 
-    query.filterByActive().selectPropertyCity(['id']);
+    query.filterByActive().selectPropertyCity(['uuid']);
 
     const transaction = await prisma.transaction.findFirst(query.build());
 
@@ -117,7 +118,7 @@ export class LeadMatchService {
 
     return {
       transactionType: transaction.type,
-      cityId: transaction.property.city.id,
+      cityUuid: transaction.property.city.uuid,
       price: latestOffer.amount,
       currency: latestOffer.currency,
     };
@@ -216,7 +217,9 @@ export class LeadMatchService {
     context: CalculationContext,
     partnership: Entity,
   ): Promise<LeadMatchInfo[]> {
-    const interests = await this.findLeadInterests(context, partnership.uuid);
+    const interests = await this.findLeadInterests(context, {
+      uuid: partnership.uuid,
+    });
     return this.extractLeadsFromInterests(interests);
   }
 
@@ -236,7 +239,9 @@ export class LeadMatchService {
     context: CalculationContext,
   ): Promise<LeadMatchInfo[]> {
     const createdByUuid = context.agencyUuid || context.user.entity.uuid;
-    const interests = await this.findLeadInterests(context, createdByUuid);
+    const interests = await this.findLeadInterests(context, {
+      uuid: createdByUuid,
+    });
     return this.extractLeadsFromInterests(interests);
   }
 
@@ -254,7 +259,7 @@ export class LeadMatchService {
 
   private async findLeadInterests(
     context: CalculationContext,
-    createdByUuid: string,
+    whereCreatedBy: EntityWhereUniqueInput,
   ): Promise<LeadInterest[]> {
     const { prisma, user, propertyDetails } = context;
 
@@ -268,7 +273,7 @@ export class LeadMatchService {
     );
 
     query.filterByActive();
-    this.buildBaseLeadMatchesQuery(query, createdByUuid, propertyDetails);
+    this.buildBaseLeadMatchesQuery(query, whereCreatedBy, propertyDetails);
 
     return prisma.entityInterest.findMany(query.build());
   }
@@ -284,14 +289,14 @@ export class LeadMatchService {
 
   private buildBaseLeadMatchesQuery(
     query: LeadInterestQuery,
-    createdByUuid: string,
+    whereCreatedBy: EntityWhereUniqueInput,
     propertyDetails: PropertyDetails,
   ): void {
     query
       .selectLead(['firstName', 'lastName'])
       .selectLeadProfession(['name'])
-      .filterByLeadCreatedBy(createdByUuid)
-      .filterByCity(propertyDetails.cityId)
+      .filterByLeadCreatedBy(whereCreatedBy)
+      .filterByCity({ uuid: propertyDetails.cityUuid })
       .filterByMinBudgetLessThanOrEqualTo(propertyDetails.price)
       .filterByMaxBudgetGreaterThanOrEqualTo(propertyDetails.price)
       .filterByBudgetCurrency(propertyDetails.currency)
