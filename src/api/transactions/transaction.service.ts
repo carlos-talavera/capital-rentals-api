@@ -94,7 +94,7 @@ export class TransactionService {
     });
   }
 
-  async authorizeTransactionAccess(
+  async ensureTransactionIsUpdatable(
     prisma: PrismaTransactionClient,
     where: TransactionWhereUniqueInput,
     user: AuthUser,
