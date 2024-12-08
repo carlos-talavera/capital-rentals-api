@@ -52,7 +52,7 @@ export class ParticipantService {
 
     await this.transactionService.authorizeTransactionAccess(
       prisma,
-      data.transaction.connect.uuid,
+      data.transaction.connect,
       user,
     );
   }

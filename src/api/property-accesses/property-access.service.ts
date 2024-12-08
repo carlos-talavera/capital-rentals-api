@@ -4,6 +4,7 @@ import { AuthUser } from 'src/shared/auth/models';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { AgentService } from '../agents/agent.service';
 import { Entity } from '../entities/models';
+import { PropertyWhereUniqueInput } from '../properties/dto';
 import { PropertyAccessQuery } from '../property-accesses/property-access.query';
 
 @Injectable()
@@ -12,12 +13,12 @@ export class PropertyAccessService {
 
   async authorizePropertyAccess(
     prisma: PrismaTransactionClient,
-    propertyUuid: string,
+    where: PropertyWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
     const hasDirectAccess = await this.hasDirectPropertyAccess(
       prisma,
-      propertyUuid,
+      where,
       user,
     );
 
@@ -25,7 +26,7 @@ export class PropertyAccessService {
 
     const hasAccessThroughAgency = await this.hasPropertyAccessThroughAgency(
       prisma,
-      propertyUuid,
+      where,
       user,
     );
 
@@ -36,13 +37,13 @@ export class PropertyAccessService {
 
   private async hasDirectPropertyAccess(
     prisma: PrismaTransactionClient,
-    propertyUuid: string,
+    where: PropertyWhereUniqueInput,
     user: AuthUser,
   ): Promise<boolean> {
     const query = new PropertyAccessQuery(
       ['uuid'],
       {
-        uuid: propertyUuid,
+        uuid: where.uuid,
         status: InviteStatus.ACCEPTED,
       },
       user,
@@ -56,7 +57,7 @@ export class PropertyAccessService {
 
   private async hasPropertyAccessThroughAgency(
     prisma: PrismaTransactionClient,
-    propertyUuid: string,
+    where: PropertyWhereUniqueInput,
     user: AuthUser,
   ): Promise<boolean> {
     const agency = await this.getUserAgency(prisma, user);
@@ -64,7 +65,7 @@ export class PropertyAccessService {
     const query = new PropertyAccessQuery(
       ['uuid'],
       {
-        uuid: propertyUuid,
+        uuid: where.uuid,
         status: InviteStatus.ACCEPTED,
       },
       user,

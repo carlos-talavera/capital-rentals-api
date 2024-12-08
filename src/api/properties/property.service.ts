@@ -47,7 +47,7 @@ export class PropertyService {
       if (where.agency)
         await this.agentService.validateIsPartOfAgency(
           prisma,
-          where.agency.connect.uuid,
+          where.agency.connect,
           user,
         );
 
@@ -109,7 +109,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsUpdatable(prisma, where.uuid, user);
+      await this.ensurePropertyIsUpdatable(prisma, where, user);
       const { mediaToAdd, ...rest } = data;
 
       // TODO: use property updated ID to generate the key prefix
@@ -142,7 +142,7 @@ export class PropertyService {
 
     await this.propertyOwnerService.ensurePropertyOwnerIsUpdatable(
       prisma,
-      data.owner.connect.uuid,
+      data.owner.connect,
       user,
     );
 
@@ -154,14 +154,14 @@ export class PropertyService {
 
   private async ensurePropertyIsUpdatable(
     prisma: PrismaTransactionClient,
-    propertyUuid: string,
+    where: PropertyWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'property', propertyUuid);
+    await checkRecordExistence(prisma, 'property', where.uuid);
 
     await this.propertyAccessService.authorizePropertyAccess(
       prisma,
-      propertyUuid,
+      where,
       user,
     );
   }

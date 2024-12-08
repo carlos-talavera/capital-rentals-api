@@ -73,7 +73,7 @@ export class OfferService {
   ): Promise<void> {
     await this.transactionService.authorizeTransactionAccess(
       prisma,
-      transaction.uuid,
+      transaction,
       user,
     );
 
@@ -92,7 +92,7 @@ export class OfferService {
   ): Promise<void> {
     await this.transactionService.authorizeTransactionAccess(
       prisma,
-      whereTransaction.uuid,
+      whereTransaction,
       user,
     );
 

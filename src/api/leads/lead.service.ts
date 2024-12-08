@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
-import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { EntityService } from 'src/api/entities/entity.service';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
@@ -11,7 +10,13 @@ import {
   formatCitiesForConnection,
 } from 'src/shared/utils';
 import { EntityQuery } from '../entities/entity.query';
-import { LeadArgs, LeadCreateInput, LeadsArgs, LeadUpdateInput } from './dto';
+import {
+  LeadArgs,
+  LeadCreateInput,
+  LeadsArgs,
+  LeadUpdateInput,
+  LeadWhereUniqueInput,
+} from './dto';
 import { Lead, LeadSelect } from './models';
 
 @Injectable()
@@ -62,12 +67,12 @@ export class LeadService {
 
   async update(
     data: LeadUpdateInput,
-    where: EntityWhereUniqueInput,
+    where: LeadWhereUniqueInput,
     { select }: EntitySelect,
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadIsUpdatable(prisma, where.uuid, user);
+      await this.ensureLeadIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -83,15 +88,15 @@ export class LeadService {
 
   async ensureLeadIsUpdatable(
     prisma: PrismaTransactionClient,
-    leadUuid: string,
+    where: LeadWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', leadUuid);
+    await checkRecordExistence(prisma, 'entity', where.uuid);
 
     const query = new EntityQuery(
       ['uuid'],
       {
-        uuid: leadUuid,
+        uuid: where.uuid,
         type: EntityType.LEAD,
       },
       user,

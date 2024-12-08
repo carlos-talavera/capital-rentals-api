@@ -8,7 +8,12 @@ import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
-import { UserArgs, UserCreateInput, UsersArgs } from './dto';
+import {
+  UserArgs,
+  UserCreateInput,
+  UsersArgs,
+  UserWhereUniqueInput,
+} from './dto';
 import { User, UserSelect } from './models';
 import { UserQuery } from './user.query';
 
@@ -63,12 +68,12 @@ export class UserService {
 
   async ensureUserIsUpdatable(
     prisma: PrismaTransactionClient,
-    userUuid: string,
+    where: UserWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'user', userUuid);
+    await checkRecordExistence(prisma, 'user', where.uuid);
 
-    if (user.entity.uuid !== userUuid) {
+    if (user.entity.uuid !== where.uuid) {
       throw new ForbiddenException('You cannot update this user');
     }
   }

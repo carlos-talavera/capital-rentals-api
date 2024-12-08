@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
-import { EntityWhereUniqueInput } from 'src/api/entities/dto';
 import { EntityService } from 'src/api/entities/entity.service';
 import { Entity, EntitySelect } from 'src/api/entities/models';
 import { AuthUser } from 'src/shared/auth/models';
@@ -14,6 +13,7 @@ import {
   PropertyOwnerCreateInput,
   PropertyOwnersArgs,
   PropertyOwnerUpdateInput,
+  PropertyOwnerWhereUniqueInput,
 } from './dto';
 import { PropertyOwner, PropertyOwnerSelect } from './models';
 
@@ -66,12 +66,12 @@ export class PropertyOwnerService {
 
   async update(
     data: PropertyOwnerUpdateInput,
-    where: EntityWhereUniqueInput,
+    where: PropertyOwnerWhereUniqueInput,
     { select }: EntitySelect,
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyOwnerIsUpdatable(prisma, where.uuid, user);
+      await this.ensurePropertyOwnerIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -87,15 +87,15 @@ export class PropertyOwnerService {
 
   async ensurePropertyOwnerIsUpdatable(
     prisma: PrismaTransactionClient,
-    ownerUuid: string,
+    where: PropertyOwnerWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', ownerUuid);
+    await checkRecordExistence(prisma, 'entity', where.uuid);
 
     const query = new EntityQuery(
       ['uuid'],
       {
-        uuid: ownerUuid,
+        uuid: where.uuid,
         type: EntityType.OWNER,
       },
       user,

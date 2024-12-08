@@ -13,17 +13,16 @@ import {
   checkRecordExistence,
   getRealtorProfessionUuid,
 } from 'src/shared/utils';
+import { AgentWhereUniqueInput } from '../agents/dto';
 import { Agent, AgentSelect } from '../agents/models';
-import {
-  EntityArgs,
-  EntityCreateInput,
-  EntityWhereUniqueInput,
-} from '../entities/dto';
-import { Entity } from '../entities/models';
+import { EntityArgs, EntityCreateInput } from '../entities/dto';
 import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
-import { EntityConnection } from '../entity-connections/models';
 import { UserService } from '../users/user.service';
-import { AgencyCreateInput, AgencyUpdateInput } from './dto';
+import {
+  AgencyCreateInput,
+  AgencyUpdateInput,
+  AgencyWhereUniqueInput,
+} from './dto';
 import { Agency, AgencySelect } from './models';
 
 @Injectable()
@@ -46,11 +45,7 @@ export class AgencyService {
         data.agencyEntity,
       );
 
-      await this.createEmploymentConnection(
-        prisma,
-        ownerAgent.entity.uuid,
-        agencyEntity.uuid,
-      );
+      await this.createEmploymentConnection(prisma, ownerAgent, agencyEntity);
 
       return prisma.entity.findUnique({
         where: { uuid: agencyEntity.uuid },
@@ -61,12 +56,12 @@ export class AgencyService {
 
   async update(
     data: AgencyUpdateInput,
-    where: EntityWhereUniqueInput,
+    where: AgencyWhereUniqueInput,
     { select }: AgencySelect,
     user: AuthUser,
   ): Promise<Agency> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureAgencyIsUpdatable(prisma, where.uuid, user);
+      await this.ensureAgencyIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -105,7 +100,7 @@ export class AgencyService {
   private async createOwnerAgent(
     prisma: PrismaTransactionClient,
     data: AgencyCreateInput,
-  ): Promise<Agent> {
+  ): Promise<AgentWhereUniqueInput> {
     await this.userService.ensureUserIsCreatable(prisma, data);
 
     const createData = await this.prepareOwnerAgentCreatePayload(prisma, data);
@@ -114,7 +109,9 @@ export class AgencyService {
       data: createData,
     });
 
-    return ownerAgent;
+    return {
+      uuid: ownerAgent.uuid,
+    };
   }
 
   private async prepareOwnerAgentCreatePayload(
@@ -158,7 +155,7 @@ export class AgencyService {
   private async createAgencyEntity(
     prisma: PrismaTransactionClient,
     data: EntityCreateInput,
-  ): Promise<Entity> {
+  ): Promise<AgencyWhereUniqueInput> {
     const agencyEntityData = await this.prepareAgencyCreatePayload(
       prisma,
       data,
@@ -168,7 +165,9 @@ export class AgencyService {
       data: agencyEntityData,
     });
 
-    return agencyEntity;
+    return {
+      uuid: agencyEntity.uuid,
+    };
   }
 
   private async prepareAgencyCreatePayload(
@@ -190,32 +189,30 @@ export class AgencyService {
 
   private async createEmploymentConnection(
     prisma: PrismaTransactionClient,
-    ownerAgentUuid: string,
-    agencyEntityUuid: string,
-  ): Promise<EntityConnection> {
+    whereOwnerAgent: AgentWhereUniqueInput,
+    whereAgency: AgencyWhereUniqueInput,
+  ): Promise<void> {
     const connectionData: Prisma.EntityConnectionCreateInput = {
-      entity: { connect: { uuid: ownerAgentUuid } },
-      entityOf: { connect: { uuid: agencyEntityUuid } },
+      entity: { connect: { uuid: whereOwnerAgent.uuid } },
+      entityOf: { connect: { uuid: whereAgency.uuid } },
       type: ConnectionType.EMPLOYMENT,
       status: InviteStatus.ACCEPTED,
     };
 
-    const connection = await prisma.entityConnection.create({
+    await prisma.entityConnection.create({
       data: connectionData,
     });
-
-    return connection;
   }
 
   private async ensureAgencyIsUpdatable(
     prisma: PrismaTransactionClient,
-    agencyUuid: string,
+    where: AgencyWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', agencyUuid);
+    await checkRecordExistence(prisma, 'entity', where.uuid);
 
     const ownerAgent = await this.getOwnerAgent(
-      { where: { uuid: agencyUuid } },
+      { where: { uuid: where.uuid } },
       {},
       user,
       prisma,

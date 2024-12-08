@@ -5,10 +5,12 @@ import { PropertyQuery } from 'src/api/properties/property.query';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
+import { PropertyWhereUniqueInput } from '../properties/dto';
 import {
   TransactionArgs,
   TransactionCreateInput,
   TransactionsArgs,
+  TransactionWhereUniqueInput,
 } from './dto';
 import { Transaction, TransactionSelect } from './models';
 import { TransactionQuery } from './transaction.query';
@@ -45,7 +47,7 @@ export class TransactionService {
     return this.prismaService.$transaction(async (prisma) => {
       const property = await this.findAccessibleProperty(
         prisma,
-        data.property.connect.uuid,
+        data.property.connect,
         user,
       );
 
@@ -94,13 +96,13 @@ export class TransactionService {
 
   async authorizeTransactionAccess(
     prisma: PrismaTransactionClient,
-    transactionUuid: string,
+    where: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
     const query = new TransactionQuery(
       ['uuid'],
       {
-        uuid: transactionUuid,
+        uuid: where.uuid,
       },
       user,
     );
@@ -117,10 +119,10 @@ export class TransactionService {
 
   private async findAccessibleProperty(
     prisma: PrismaTransactionClient,
-    propertyUuid: string,
+    whereProperty: PropertyWhereUniqueInput,
     user: AuthUser,
   ): Promise<Property> {
-    const query = new PropertyQuery([], { uuid: propertyUuid }, user);
+    const query = new PropertyQuery([], { uuid: whereProperty.uuid }, user);
 
     query.selectOwner(['uuid']);
 

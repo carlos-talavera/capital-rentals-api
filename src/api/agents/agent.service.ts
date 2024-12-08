@@ -7,14 +7,18 @@ import {
 } from '@prisma/client';
 import { EntityService } from 'src/api/entities/entity.service';
 import { EntityConnectionQuery } from 'src/api/entity-connections/entity-connection.query';
-import { UserWhereUniqueInput } from 'src/api/users/dto';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { getRealtorProfessionUuid } from 'src/shared/utils';
-import { Entity } from '../entities/models';
+import { AgencyWhereUniqueInput } from '../agencies/dto';
+import { Agency } from '../agencies/models';
 import { UserService } from '../users/user.service';
-import { AgentCreateInput, AgentUpdateInput } from './dto';
+import {
+  AgentCreateInput,
+  AgentUpdateInput,
+  AgentWhereUniqueInput,
+} from './dto';
 import { Agent, AgentSelect } from './models';
 
 @Injectable()
@@ -45,12 +49,12 @@ export class AgentService {
 
   async update(
     data: AgentUpdateInput,
-    where: UserWhereUniqueInput,
+    where: AgentWhereUniqueInput,
     { select }: AgentSelect,
     user: AuthUser,
   ): Promise<Agent> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.userService.ensureUserIsUpdatable(prisma, where.uuid, user);
+      await this.userService.ensureUserIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -67,7 +71,7 @@ export class AgentService {
   async getAgency(
     prisma: PrismaTransactionClient,
     user: AuthUser,
-  ): Promise<Entity> {
+  ): Promise<Agency> {
     const query = new EntityConnectionQuery(
       [],
       {
@@ -85,12 +89,12 @@ export class AgentService {
 
   async validateIsPartOfAgency(
     prisma: PrismaTransactionClient,
-    agencyUuid: string,
+    whereAgency: AgencyWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
     const agency = await this.getAgency(prisma, user);
 
-    if (!agency || agency.uuid !== agencyUuid) {
+    if (!agency || agency.uuid !== whereAgency.uuid) {
       throw new ForbiddenException('You are not part of the agency');
     }
   }
