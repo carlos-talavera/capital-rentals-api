@@ -1,16 +1,19 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
 import { checkRecordExistence } from 'src/shared/utils';
-import { TransactionQuery } from '../transactions/transaction.query';
+import { TransactionService } from '../transactions/transaction.service';
 import { ParticipantCreateInput, ParticipantsArgs } from './dto';
 import { Participant, ParticipantSelect } from './models';
 import { ParticipantQuery } from './participant.query';
 
 @Injectable()
 export class ParticipantService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(
+    private prismaService: PrismaService,
+    private transactionService: TransactionService,
+  ) {}
 
   async findAll(
     { where, ...args }: ParticipantsArgs,
@@ -22,6 +25,7 @@ export class ParticipantService {
     return this.prismaService.participant.findMany(query.build());
   }
 
+  // TODO: check fee percentages
   async create(
     data: ParticipantCreateInput,
     { select }: ParticipantSelect,
@@ -46,21 +50,10 @@ export class ParticipantService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
 
-    const query = new TransactionQuery(
-      ['uuid'],
-      {
-        uuid: data.transaction.connect.uuid,
-      },
+    await this.transactionService.authorizeTransactionAccess(
+      prisma,
+      data.transaction.connect.uuid,
       user,
     );
-    query.filterByActive();
-
-    const participantAccess = await prisma.transaction.findFirst(query.build());
-
-    if (!participantAccess) {
-      throw new ForbiddenException(
-        'You do not have access to this transaction.',
-      );
-    }
   }
 }
