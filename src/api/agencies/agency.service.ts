@@ -14,7 +14,11 @@ import {
   getRealtorProfessionUuid,
 } from 'src/shared/utils';
 import { Agent, AgentSelect } from '../agents/models';
-import { EntityCreateInput, EntityWhereUniqueInput } from '../entities/dto';
+import {
+  EntityArgs,
+  EntityCreateInput,
+  EntityWhereUniqueInput,
+} from '../entities/dto';
 import { Entity } from '../entities/models';
 import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
 import { EntityConnection } from '../entity-connections/models';
@@ -77,7 +81,7 @@ export class AgencyService {
   }
 
   async getOwnerAgent(
-    where: EntityWhereUniqueInput,
+    { where }: EntityArgs,
     { select }: AgentSelect,
     user: AuthUser,
     prisma?: PrismaTransactionClient,
@@ -211,7 +215,7 @@ export class AgencyService {
     await checkRecordExistence(prisma, 'entity', agencyUuid);
 
     const ownerAgent = await this.getOwnerAgent(
-      { uuid: agencyUuid },
+      { where: { uuid: agencyUuid } },
       {},
       user,
       prisma,

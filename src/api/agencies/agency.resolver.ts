@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthUser } from 'src/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
-import { EntityWhereUniqueInput } from '../entities/dto';
+import { EntityArgs, EntityWhereUniqueInput } from '../entities/dto';
 import { AgencyService } from './agency.service';
 import { AgencyCreateInput, AgencyUpdateInput } from './dto';
 import { Agency, AgencySelect } from './models';
@@ -12,11 +12,11 @@ export class AgencyResolver {
 
   @Query(() => Agency)
   public async getAgencyOwner(
-    @Args('where') where: EntityWhereUniqueInput,
+    @Args() args: EntityArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<AgencySelect>,
   ): Promise<Agency> {
-    return this.agencyService.getOwnerAgent(where, fields, user);
+    return this.agencyService.getOwnerAgent(args, fields, user);
   }
 
   @Mutation(() => Agency)
