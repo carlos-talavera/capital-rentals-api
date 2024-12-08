@@ -1,6 +1,7 @@
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import { TransactionWhereUniqueInput } from '../transactions/dto';
 import {
   ParticipantOrderByInput,
   ParticipantWhereInput,
@@ -26,5 +27,12 @@ export class ParticipantQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
+    this.filterByTransaction(where.transaction);
+  }
+
+  private filterByTransaction(where: TransactionWhereUniqueInput): this {
+    this.addCondition({ transaction: where });
+
+    return this;
   }
 }
