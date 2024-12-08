@@ -31,7 +31,7 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<PropertyOwner> {
     const query = new EntityQuery(select, where, user);
-    query.filterByType(EntityType.OWNER);
+    query.filterByPropertyOwnerType();
 
     return this.prismaService.entity.findFirst(query.build());
   }
@@ -42,7 +42,7 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<PropertyOwner[]> {
     const query = new EntityQuery(select, where, user, args);
-    query.filterByType(EntityType.OWNER);
+    query.filterByPropertyOwnerType();
 
     return this.prismaService.entity.findMany(query.build());
   }

@@ -55,8 +55,14 @@ export class EntityQuery extends BaseQuery<
     }
   }
 
-  filterByType(type: EntityType): this {
-    this.addCondition({ type });
+  filterByLeadType(): this {
+    this.addCondition({ type: EntityType.LEAD });
+
+    return this;
+  }
+
+  filterByPropertyOwnerType(): this {
+    this.addCondition({ type: EntityType.OWNER });
 
     return this;
   }

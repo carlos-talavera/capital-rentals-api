@@ -32,7 +32,7 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Lead> {
     const query = new EntityQuery(select, where, user);
-    query.filterByType(EntityType.LEAD);
+    query.filterByLeadType();
 
     return this.prismaService.entity.findFirst(query.build());
   }
@@ -43,7 +43,7 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Lead[]> {
     const query = new EntityQuery(select, where, user, args);
-    query.filterByType(EntityType.LEAD);
+    query.filterByLeadType();
 
     return this.prismaService.entity.findMany(query.build());
   }
