@@ -53,6 +53,7 @@ export class ParticipantService {
       },
       user,
     );
+    query.filterByActive();
 
     const participantAccess = await prisma.transaction.findFirst(query.build());
 
