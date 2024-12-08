@@ -14,6 +14,7 @@ import {
   LeadInterestModule,
   LeadMatchModule,
   LeadModule,
+  OfferModule,
   ParticipantModule,
   ProfessionModule,
   PropertyModule,
@@ -44,6 +45,7 @@ import { registerGraphQLEnums } from './setup/register-graphql-enums';
     ParticipantModule,
     EntityConnectionModule,
     LeadMatchModule,
+    OfferModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({
