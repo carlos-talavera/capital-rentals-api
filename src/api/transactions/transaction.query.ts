@@ -62,13 +62,19 @@ export class TransactionQuery extends BaseQuery<
   }
 
   private filterByParticipantAccess(uuid: string): this {
-    this.addNestedCondition('participants', 'some', { entity: { uuid } });
+    this.addNestedCondition('participants', 'some', {
+      entity: { uuid },
+      transaction: { uuid: this.where.uuid },
+    });
 
     return this;
   }
 
   private filterByNonDeletedParticipants(): this {
-    this.addNestedCondition('participants', 'every', { deletedAt: null });
+    this.addNestedCondition('participants', 'every', {
+      deletedAt: null,
+      transaction: { uuid: this.where.uuid },
+    });
 
     return this;
   }
