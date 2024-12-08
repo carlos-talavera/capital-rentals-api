@@ -5,5 +5,6 @@ import { TransactionService } from './transaction.service';
 @Module({
   imports: [],
   providers: [TransactionService, TransactionResolver],
+  exports: [TransactionService],
 })
 export class TransactionModule {}

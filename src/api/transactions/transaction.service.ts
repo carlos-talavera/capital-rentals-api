@@ -92,6 +92,29 @@ export class TransactionService {
     });
   }
 
+  async authorizeTransactionAccess(
+    prisma: PrismaTransactionClient,
+    transactionUuid: string,
+    user: AuthUser,
+  ): Promise<void> {
+    const query = new TransactionQuery(
+      ['uuid'],
+      {
+        uuid: transactionUuid,
+      },
+      user,
+    );
+    query.filterByActive();
+
+    const transaction = await prisma.transaction.findFirst(query.build());
+
+    if (!transaction) {
+      throw new ForbiddenException(
+        'You do not have access to this transaction.',
+      );
+    }
+  }
+
   private async findAccessibleProperty(
     prisma: PrismaTransactionClient,
     propertyUuid: string,
