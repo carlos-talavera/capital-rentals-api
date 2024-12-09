@@ -381,11 +381,11 @@ model AuditLog {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   userId Int @map("user_id")
-  modelId Int @map("model_id")
+  modelIds Json @db.JsonB @map("model_ids")
   modelType ModelType @map("model_type")
   action Action
-  originalData Json @db.Json @map("original_data")
-  modifiedData Json @db.Json @map("modified_data")
+  originalData Json @db.JsonB @map("original_data")
+  modifiedData Json @db.JsonB @map("modified_data")
   timestamp DateTime @default(now())
   user User @relation(fields: [userId], references: [id])
 
