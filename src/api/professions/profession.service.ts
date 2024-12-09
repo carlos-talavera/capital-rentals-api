@@ -9,7 +9,7 @@ import { ProfessionQuery } from './profession.query';
 export class ProfessionService {
   constructor(private prismaService: PrismaService) {}
 
-  async findAll(
+  public async findAll(
     { where, ...args }: ProfessionsArgs,
     { select }: ProfessionSelect,
     user: AuthUser,

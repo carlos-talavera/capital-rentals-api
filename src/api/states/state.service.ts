@@ -9,7 +9,7 @@ import { StateQuery } from './state.query';
 export class StateService {
   constructor(private prismaService: PrismaService) {}
 
-  async findAll(
+  public async findAll(
     { where, ...args }: StatesArgs,
     { select }: StateSelect,
     user: AuthUser,

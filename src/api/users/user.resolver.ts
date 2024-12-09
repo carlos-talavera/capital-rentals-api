@@ -15,7 +15,7 @@ export class UserResolver {
   constructor(private userService: UserService) {}
 
   @Query(() => User)
-  async user(
+  public async user(
     @Args() args: UserArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,
@@ -30,7 +30,7 @@ export class UserResolver {
   }
 
   @Query(() => [User])
-  async users(
+  public async users(
     @GraphQLWhere() @Args() args: UsersArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<UserSelect>,

@@ -21,7 +21,7 @@ import { UserQuery } from './user.query';
 export class UserService {
   constructor(private prismaService: PrismaService) {}
 
-  async findOne(
+  public async findOne(
     { where }: UserArgs,
     { select }: UserSelect,
     user: AuthUser,
@@ -31,7 +31,7 @@ export class UserService {
     return this.prismaService.user.findFirst(query.build());
   }
 
-  async findAll(
+  public async findAll(
     { where, ...args }: UsersArgs,
     { select }: UserSelect,
     user: AuthUser,
@@ -41,7 +41,7 @@ export class UserService {
     return this.prismaService.user.findMany(query.build());
   }
 
-  async ensureUserIsCreatable(
+  public async ensureUserIsCreatable(
     prisma: PrismaTransactionClient,
     data: UserCreateInput,
   ): Promise<void> {
@@ -66,7 +66,7 @@ export class UserService {
     }
   }
 
-  async ensureUserIsUpdatable(
+  public async ensureUserIsUpdatable(
     prisma: PrismaTransactionClient,
     where: UserWhereUniqueInput,
     user: AuthUser,

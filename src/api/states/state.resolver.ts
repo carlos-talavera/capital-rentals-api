@@ -14,7 +14,7 @@ export class StateResolver {
   constructor(private stateService: StateService) {}
 
   @Query(() => [State])
-  async states(
+  public async states(
     @GraphQLWhere() @Args() args: StatesArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<StateSelect>,

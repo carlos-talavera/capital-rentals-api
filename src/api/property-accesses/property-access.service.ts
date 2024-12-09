@@ -11,7 +11,7 @@ import { PropertyAccessQuery } from '../property-accesses/property-access.query'
 export class PropertyAccessService {
   constructor(private agentService: AgentService) {}
 
-  async authorizePropertyAccess(
+  public async authorizePropertyAccess(
     prisma: PrismaTransactionClient,
     where: PropertyWhereUniqueInput,
     user: AuthUser,

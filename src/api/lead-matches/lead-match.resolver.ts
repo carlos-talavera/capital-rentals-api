@@ -10,7 +10,7 @@ export class LeadMatchResolver {
   constructor(private leadMatchService: LeadMatchService) {}
 
   @Query(() => [LeadMatch])
-  async generateLeadMatches(
+  public async generateLeadMatches(
     @Args() args: LeadMatchesArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadMatchSelect>,

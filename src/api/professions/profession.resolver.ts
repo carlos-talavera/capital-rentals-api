@@ -14,7 +14,7 @@ export class ProfessionResolver {
   constructor(private professionService: ProfessionService) {}
 
   @Query(() => [Profession])
-  async professions(
+  public async professions(
     @GraphQLWhere() @Args() args: ProfessionsArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<ProfessionSelect>,

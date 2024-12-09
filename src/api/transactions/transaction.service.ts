@@ -27,7 +27,7 @@ import { TransactionQuery } from './transaction.query';
 export class TransactionService {
   constructor(private prismaService: PrismaService) {}
 
-  async findOne(
+  public async findOne(
     { where }: TransactionArgs,
     { select }: TransactionSelect,
     user: AuthUser,
@@ -37,7 +37,7 @@ export class TransactionService {
     return this.prismaService.transaction.findFirst(query.build());
   }
 
-  async findAll(
+  public async findAll(
     { where, ...args }: TransactionsArgs,
     { select }: TransactionSelect,
     user: AuthUser,
@@ -47,7 +47,7 @@ export class TransactionService {
     return this.prismaService.transaction.findMany(query.build());
   }
 
-  async create(
+  public async create(
     data: TransactionCreateInput,
     { select }: TransactionSelect,
     user: AuthUser,
@@ -102,7 +102,7 @@ export class TransactionService {
     });
   }
 
-  async update(
+  public async update(
     data: TransactionUpdateInput,
     where: TransactionWhereUniqueInput,
     { select }: TransactionSelect,
@@ -128,7 +128,7 @@ export class TransactionService {
     });
   }
 
-  async ensureTransactionIsUpdatable(
+  public async ensureTransactionIsUpdatable(
     prisma: PrismaTransactionClient,
     where: TransactionWhereUniqueInput,
     user: AuthUser,

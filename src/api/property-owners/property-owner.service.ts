@@ -25,7 +25,7 @@ export class PropertyOwnerService {
     private entityService: EntityService,
   ) {}
 
-  async findOne(
+  public async findOne(
     { where }: PropertyOwnerArgs,
     { select }: PropertyOwnerSelect,
     user: AuthUser,
@@ -36,7 +36,7 @@ export class PropertyOwnerService {
     return this.prismaService.entity.findFirst(query.build());
   }
 
-  async findAll(
+  public async findAll(
     { where, ...args }: PropertyOwnersArgs,
     { select }: PropertyOwnerSelect,
     user: AuthUser,
@@ -47,7 +47,7 @@ export class PropertyOwnerService {
     return this.prismaService.entity.findMany(query.build());
   }
 
-  async create(
+  public async create(
     data: PropertyOwnerCreateInput,
     { select }: EntitySelect,
     user: AuthUser,
@@ -64,7 +64,7 @@ export class PropertyOwnerService {
     });
   }
 
-  async update(
+  public async update(
     data: PropertyOwnerUpdateInput,
     where: PropertyOwnerWhereUniqueInput,
     { select }: EntitySelect,
@@ -85,7 +85,7 @@ export class PropertyOwnerService {
     });
   }
 
-  async ensurePropertyOwnerIsUpdatable(
+  public async ensurePropertyOwnerIsUpdatable(
     prisma: PrismaTransactionClient,
     where: PropertyOwnerWhereUniqueInput,
     user: AuthUser,

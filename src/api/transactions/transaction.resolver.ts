@@ -21,7 +21,7 @@ export class TransactionResolver {
   constructor(private transactionService: TransactionService) {}
 
   @Query(() => Transaction)
-  async transaction(
+  public async transaction(
     @Args() args: TransactionArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
@@ -36,7 +36,7 @@ export class TransactionResolver {
   }
 
   @Query(() => [Transaction])
-  async transactions(
+  public async transactions(
     @GraphQLWhere() @Args() args: TransactionsArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,

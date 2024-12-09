@@ -25,7 +25,7 @@ import { EntityConnection, EntityConnectionSelect } from './models';
 export class EntityConnectionService {
   constructor(private prismaService: PrismaService) {}
 
-  async findOne(
+  public async findOne(
     { where }: EntityConnectionArgs,
     { select }: EntityConnectionSelect,
     user: AuthUser,
@@ -35,7 +35,7 @@ export class EntityConnectionService {
     return this.prismaService.entityConnection.findFirst(query.build());
   }
 
-  async findAll(
+  public async findAll(
     { where, ...args }: EntityConnectionsArgs,
     { select }: EntityConnectionSelect,
     user: AuthUser,
@@ -45,7 +45,7 @@ export class EntityConnectionService {
     return this.prismaService.entityConnection.findMany(query.build());
   }
 
-  async createEmployment(
+  public async createEmployment(
     data: EntityConnectionCreateForEmploymentInput,
     { select }: EntityConnectionSelect,
     user: AuthUser,
@@ -90,7 +90,7 @@ export class EntityConnectionService {
     });
   }
 
-  async createPartnership(
+  public async createPartnership(
     data: EntityConnectionCreateForPartnershipInput,
     { select }: EntityConnectionSelect,
     user: AuthUser,
@@ -119,7 +119,7 @@ export class EntityConnectionService {
     });
   }
 
-  async ensureEmploymentConnectionIsCreatable(
+  public async ensureEmploymentConnectionIsCreatable(
     data: EntityConnectionCreateForEmploymentInput,
     user: AuthUser,
   ): Promise<void> {
@@ -132,7 +132,7 @@ export class EntityConnectionService {
     }
   }
 
-  async ensurePartnershipConnectionIsCreatable(
+  public async ensurePartnershipConnectionIsCreatable(
     prisma: PrismaTransactionClient,
     data: EntityConnectionCreateForPartnershipInput,
     user: AuthUser,

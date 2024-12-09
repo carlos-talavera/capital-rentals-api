@@ -13,7 +13,7 @@ export class EntityService {
     private fileService: FileService,
   ) {}
 
-  async findOne(
+  public async findOne(
     { where }: EntityArgs,
     { select }: EntitySelect,
     user: AuthUser,
@@ -23,7 +23,7 @@ export class EntityService {
     return this.prismaService.entity.findFirst(query.build());
   }
 
-  async findAll(
+  public async findAll(
     { where, ...args }: EntitiesArgs,
     { select }: EntitySelect,
     user: AuthUser,
@@ -33,7 +33,7 @@ export class EntityService {
     return this.prismaService.entity.findMany(query.build());
   }
 
-  async uploadAvatar(
+  public async uploadAvatar(
     avatar: GraphQLUpload,
     entityId: number,
   ): Promise<string | null> {

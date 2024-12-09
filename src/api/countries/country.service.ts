@@ -9,7 +9,7 @@ import { Country, CountrySelect } from './models';
 export class CountryService {
   constructor(private prismaService: PrismaService) {}
 
-  async findAll(
+  public async findAll(
     { where, ...args }: CountriesArgs,
     { select }: CountrySelect,
     user: AuthUser,

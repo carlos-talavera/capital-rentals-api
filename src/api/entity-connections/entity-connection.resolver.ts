@@ -20,7 +20,7 @@ export class EntityConnectionResolver {
   constructor(private entityConnectionService: EntityConnectionService) {}
 
   @Query(() => EntityConnection)
-  async entityConnection(
+  public async entityConnection(
     @Args() args: EntityConnectionArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
@@ -39,7 +39,7 @@ export class EntityConnectionResolver {
   }
 
   @Query(() => [EntityConnection])
-  async entityConnections(
+  public async entityConnections(
     @GraphQLWhere() @Args() args: EntityConnectionsArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
@@ -48,7 +48,7 @@ export class EntityConnectionResolver {
   }
 
   @Mutation(() => EntityConnection)
-  async createEmploymentConnection(
+  public async createEmploymentConnection(
     @Args('data') data: EntityConnectionCreateForEmploymentInput,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
@@ -57,7 +57,7 @@ export class EntityConnectionResolver {
   }
 
   @Mutation(() => EntityConnection)
-  async createPartnershipConnection(
+  public async createPartnershipConnection(
     @Args('data') data: EntityConnectionCreateForPartnershipInput,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,

@@ -24,7 +24,7 @@ export class AgentService {
     private entityService: EntityService,
   ) {}
 
-  async create(
+  public async create(
     data: AgentCreateInput,
     { select }: AgentSelect,
   ): Promise<Agent> {
@@ -42,7 +42,7 @@ export class AgentService {
     });
   }
 
-  async update(
+  public async update(
     data: AgentUpdateInput,
     where: AgentWhereUniqueInput,
     { select }: AgentSelect,
@@ -63,7 +63,7 @@ export class AgentService {
     });
   }
 
-  async getAgency(
+  public async getAgency(
     prisma: PrismaTransactionClient,
     user: AuthUser,
   ): Promise<Agency> {
@@ -75,7 +75,7 @@ export class AgentService {
     return connection.entityOf;
   }
 
-  async validateIsPartOfAgency(
+  public async validateIsPartOfAgency(
     prisma: PrismaTransactionClient,
     agencyWhere: AgencyWhereUniqueInput,
     user: AuthUser,

@@ -21,7 +21,7 @@ export class LeadResolver {
   constructor(private leadService: LeadService) {}
 
   @Query(() => Lead)
-  async lead(
+  public async lead(
     @Args() args: LeadArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadSelect>,
@@ -36,7 +36,7 @@ export class LeadResolver {
   }
 
   @Query(() => [Lead])
-  async leads(
+  public async leads(
     @GraphQLWhere() @Args() args: LeadsArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadSelect>,

@@ -11,11 +11,14 @@ const FAKE_IMAGE_URLS = [
 
 @Injectable()
 export class FileService {
-  async uploadOne(file: GraphQLUpload, keyPrefix: string): Promise<string> {
+  public async uploadOne(
+    file: GraphQLUpload,
+    keyPrefix: string,
+  ): Promise<string> {
     return new Promise((resolve) => resolve(FAKE_IMAGE_URLS[0]));
   }
 
-  async uploadMany(
+  public async uploadMany(
     files: GraphQLUpload[],
     keyPrefix: string,
   ): Promise<string[]> {

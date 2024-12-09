@@ -19,7 +19,7 @@ export class LeadInterestResolver {
   constructor(private leadInterestService: LeadInterestService) {}
 
   @Query(() => [LeadInterest])
-  async leadInterests(
+  public async leadInterests(
     @GraphQLWhere() @Args() args: LeadInterestsArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,

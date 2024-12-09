@@ -14,7 +14,7 @@ export class CountryResolver {
   constructor(private countryService: CountryService) {}
 
   @Query(() => [Country])
-  async countries(
+  public async countries(
     @GraphQLWhere() @Args() args: CountriesArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<CountrySelect>,

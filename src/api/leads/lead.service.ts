@@ -26,7 +26,7 @@ export class LeadService {
     private entityService: EntityService,
   ) {}
 
-  async findOne(
+  public async findOne(
     { where }: LeadArgs,
     { select }: LeadSelect,
     user: AuthUser,
@@ -37,7 +37,7 @@ export class LeadService {
     return this.prismaService.entity.findFirst(query.build());
   }
 
-  async findAll(
+  public async findAll(
     { where, ...args }: LeadsArgs,
     { select }: LeadSelect,
     user: AuthUser,
@@ -48,7 +48,7 @@ export class LeadService {
     return this.prismaService.entity.findMany(query.build());
   }
 
-  async create(
+  public async create(
     data: LeadCreateInput,
     { select }: EntitySelect,
     user: AuthUser,
@@ -65,7 +65,7 @@ export class LeadService {
     });
   }
 
-  async update(
+  public async update(
     data: LeadUpdateInput,
     where: LeadWhereUniqueInput,
     { select }: EntitySelect,
@@ -86,7 +86,7 @@ export class LeadService {
     });
   }
 
-  async ensureLeadIsUpdatable(
+  public async ensureLeadIsUpdatable(
     prisma: PrismaTransactionClient,
     where: LeadWhereUniqueInput,
     user: AuthUser,

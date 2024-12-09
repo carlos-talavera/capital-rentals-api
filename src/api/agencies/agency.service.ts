@@ -33,7 +33,7 @@ export class AgencyService {
     private entityService: EntityService,
   ) {}
 
-  async create(
+  public async create(
     data: AgencyCreateInput,
     { select }: AgencySelect,
   ): Promise<Agency> {
@@ -54,7 +54,7 @@ export class AgencyService {
     });
   }
 
-  async update(
+  public async update(
     data: AgencyUpdateInput,
     where: AgencyWhereUniqueInput,
     { select }: AgencySelect,
@@ -75,7 +75,7 @@ export class AgencyService {
     });
   }
 
-  async getOwnerAgent(
+  public async getOwnerAgent(
     { where }: EntityArgs,
     { select }: AgentSelect,
     user: AuthUser,

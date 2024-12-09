@@ -14,7 +14,7 @@ export class CityResolver {
   constructor(private cityService: CityService) {}
 
   @Query(() => [City])
-  async cities(
+  public async cities(
     @GraphQLWhere() @Args() args: CitiesArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<CitySelect>,

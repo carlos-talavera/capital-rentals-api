@@ -15,7 +15,7 @@ export class ParticipantService {
     private transactionService: TransactionService,
   ) {}
 
-  async findAll(
+  public async findAll(
     { where, ...args }: ParticipantsArgs,
     { select }: ParticipantSelect,
     user: AuthUser,
@@ -26,7 +26,7 @@ export class ParticipantService {
   }
 
   // TODO: check fee percentages
-  async create(
+  public async create(
     data: ParticipantCreateInput,
     { select }: ParticipantSelect,
     user: AuthUser,

@@ -15,7 +15,7 @@ export class EntityResolver {
   constructor(private entityService: EntityService) {}
 
   @Query(() => Entity)
-  async entity(
+  public async entity(
     @Args() args: EntityArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,
@@ -30,7 +30,7 @@ export class EntityResolver {
   }
 
   @Query(() => [Entity])
-  async entities(
+  public async entities(
     @GraphQLWhere() @Args() args: EntitiesArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntitySelect>,

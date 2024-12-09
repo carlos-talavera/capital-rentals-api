@@ -28,7 +28,7 @@ export class PropertyService {
     private propertyAccessService: PropertyAccessService,
   ) {}
 
-  async findOne(
+  public async findOne(
     { where }: PropertyArgs,
     { select }: PropertySelect,
     user: AuthUser,
@@ -38,7 +38,7 @@ export class PropertyService {
     return this.prismaService.property.findFirst(query.build());
   }
 
-  async findAll(
+  public async findAll(
     { where, ...args }: PropertiesArgs,
     { select }: PropertySelect,
     user: AuthUser,
@@ -57,7 +57,7 @@ export class PropertyService {
     });
   }
 
-  async create(
+  public async create(
     data: PropertyCreateInput,
     { select }: PropertySelect,
     user: AuthUser,
@@ -102,7 +102,7 @@ export class PropertyService {
     });
   }
 
-  async update(
+  public async update(
     data: PropertyUpdateInput,
     where: PropertyWhereUniqueInput,
     { select }: PropertySelect,

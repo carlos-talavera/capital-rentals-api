@@ -21,7 +21,7 @@ export class PropertyOwnerResolver {
   constructor(private propertyOwnerService: PropertyOwnerService) {}
 
   @Query(() => PropertyOwner)
-  async propertyOwner(
+  public async propertyOwner(
     @Args() args: PropertyOwnerArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertyOwnerSelect>,
@@ -40,7 +40,7 @@ export class PropertyOwnerResolver {
   }
 
   @Query(() => [PropertyOwner])
-  async propertyOwners(
+  public async propertyOwners(
     @GraphQLWhere() @Args() args: PropertyOwnersArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertyOwnerSelect>,

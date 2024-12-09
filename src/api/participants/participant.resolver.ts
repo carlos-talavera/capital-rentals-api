@@ -14,7 +14,7 @@ export class ParticipantResolver {
   constructor(private participantService: ParticipantService) {}
 
   @Query(() => [Participant])
-  async participants(
+  public async participants(
     @GraphQLWhere() @Args() args: ParticipantsArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<ParticipantSelect>,

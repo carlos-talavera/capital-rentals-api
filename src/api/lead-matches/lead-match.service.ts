@@ -35,7 +35,7 @@ interface PropertyDetails {
 export class LeadMatchService {
   constructor(private prismaService: PrismaService) {}
 
-  async generateLeadMatches(
+  public async generateLeadMatches(
     { where }: LeadMatchesArgs,
     { select }: LeadMatchSelect,
     user: AuthUser,

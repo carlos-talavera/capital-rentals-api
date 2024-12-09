@@ -7,7 +7,7 @@ import { FileService } from 'src/shared/modules';
 export class PropertyMediaService {
   constructor(private fileService: FileService) {}
 
-  async upload(
+  public async upload(
     mediaToAdd: GraphQLUpload[],
     propertyId: number,
   ): Promise<string[]> {

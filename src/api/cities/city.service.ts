@@ -9,7 +9,7 @@ import { City, CitySelect } from './models';
 export class CityService {
   constructor(private prismaService: PrismaService) {}
 
-  async findAll(
+  public async findAll(
     { where, ...args }: CitiesArgs,
     { select }: CitySelect,
     user: AuthUser,

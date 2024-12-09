@@ -23,7 +23,7 @@ export class LeadInterestService {
     private leadService: LeadService,
   ) {}
 
-  async findAll(
+  public async findAll(
     { where, ...args }: LeadInterestsArgs,
     { select }: LeadInterestSelect,
     user: AuthUser,
@@ -33,7 +33,7 @@ export class LeadInterestService {
     return this.prismaService.entityInterest.findMany(query.build());
   }
 
-  async create(
+  public async create(
     data: LeadInterestCreateInput,
     { select }: LeadInterestSelect,
     user: AuthUser,
@@ -63,7 +63,7 @@ export class LeadInterestService {
     });
   }
 
-  async update(
+  public async update(
     data: LeadInterestUpdateInput,
     where: LeadInterestWhereUniqueInput,
     { select }: LeadInterestSelect,

@@ -20,7 +20,7 @@ export class OfferService {
     private transactionService: TransactionService,
   ) {}
 
-  async create(
+  public async create(
     data: OfferCreateInput,
     { select }: OfferSelect,
     user: AuthUser,
@@ -42,7 +42,7 @@ export class OfferService {
     });
   }
 
-  async update(
+  public async update(
     data: OfferUpdateInput,
     where: OfferWhereUniqueInput,
     { select }: OfferSelect,

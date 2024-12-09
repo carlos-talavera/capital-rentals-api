@@ -21,7 +21,7 @@ export class PropertyResolver {
   constructor(private propertyService: PropertyService) {}
 
   @Query(() => Property)
-  async property(
+  public async property(
     @Args() args: PropertyArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
@@ -36,7 +36,7 @@ export class PropertyResolver {
   }
 
   @Query(() => [Property])
-  async properties(
+  public async properties(
     @GraphQLWhere() @Args() args: PropertiesArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
@@ -45,7 +45,7 @@ export class PropertyResolver {
   }
 
   @Mutation(() => Property)
-  async createProperty(
+  public async createProperty(
     @Args('data') args: PropertyCreateInput,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
@@ -54,7 +54,7 @@ export class PropertyResolver {
   }
 
   @Mutation(() => Property)
-  async updateProperty(
+  public async updateProperty(
     @Args('data') args: PropertyUpdateInput,
     @Args('where') where: PropertyWhereUniqueInput,
     @Args('user') user: AuthUser,
