@@ -1,3 +1,4 @@
+export * from './user-create-one-without-audit-logs.input';
 export * from './user-create-one-without-invites.input';
 export * from './user-create.input';
 export * from './user-order-by.input';
