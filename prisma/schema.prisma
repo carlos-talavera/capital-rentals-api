@@ -18,6 +18,7 @@ model User {
   entity Entity @relation(fields: [entityId], references: [id])
   invitedBy User? @relation("invites", fields: [invitedById], references: [id])
   invites User[] @relation("invites")
+  auditLogs AuditLog[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -376,35 +377,43 @@ enum ParticipantAccessLevel {
   FULL
 }
 
-// * Alternative to adding deletedBy field to all models to not clutter the User model
-// TODO: Do it when life is easier
-// model AuditLog {
-//   id Int @id @default(autoincrement())
-//   userId Int @map("user_id")
-//   modelId Int @map("model_id")
-//   modelType ModelType @map("model_type")
-//   deletedAt DateTime @default(now()) @map("deleted_at")
-//   user User @relation(fields: [userId], references: [id])
+model AuditLog {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  userId Int @map("user_id")
+  modelId Int @map("model_id")
+  modelType ModelType @map("model_type")
+  action Action
+  originalData Json @db.Json @map("original_data")
+  modifiedData Json @db.Json @map("modified_data")
+  timestamp DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
 
-//   @@map("audit_logs")
-//   @@index([userId, modelType])
-// }
+  @@map("audit_logs")
+  @@index([userId, modelType, timestamp])
+}
 
-// enum ModelType {
-//   USER
-//   ENTITY
-//   ENTITY_CONNECTION
-//   PROFESSION
-//   ENTITY_INTEREST
-//   ENTITY_INTEREST_CITY
-//   PROPERTY
-//   PROPERTY_MEDIA
-//   PROPERTY_ACCESS
-//   PROPERTY_DETAIL
-//   CITY
-//   STATE
-//   COUNTRY
-//   TRANSACTION
-//   OFFER
-//   PARTICIPANT
-// }
+enum ModelType {
+  USER
+  ENTITY
+  ENTITY_CONNECTION
+  PROFESSION
+  ENTITY_INTEREST
+  ENTITY_INTEREST_CITY
+  PROPERTY
+  PROPERTY_MEDIA
+  PROPERTY_ACCESS
+  PROPERTY_DETAIL
+  CITY
+  STATE
+  COUNTRY
+  TRANSACTION
+  OFFER
+  PARTICIPANT
+}
+
+enum Action {
+  CREATE
+  UPDATE
+  DELETE
+}
