@@ -2,7 +2,6 @@ import { EntitySelect } from 'src/api/entities/models';
 import { EntityConnectionSelect } from 'src/api/entity-connections/models';
 import { ProfessionSelect } from 'src/api/professions/models';
 import { PropertySelect } from 'src/api/properties/models';
-import { UserSelect } from 'src/api/users/models';
 
 interface PropertyOwnerPrismaSelect {
   id?: boolean;
@@ -15,7 +14,6 @@ interface PropertyOwnerPrismaSelect {
   avatar?: boolean;
   createdBy?: EntitySelect;
   profession?: ProfessionSelect;
-  user?: UserSelect;
   properties?: PropertySelect;
   connections?: EntityConnectionSelect;
   connectionOf?: EntityConnectionSelect;

@@ -4,7 +4,6 @@ import { Entity } from 'src/api/entities/models';
 import { EntityConnection } from 'src/api/entity-connections/models';
 import { LeadInterest } from 'src/api/lead-interests/models';
 import { Profession } from 'src/api/professions/models';
-import { User } from 'src/api/users/models';
 
 @ObjectType()
 export class Lead {
@@ -37,9 +36,6 @@ export class Lead {
 
   @Field(() => Profession)
   profession?: Profession;
-
-  @Field(() => User)
-  user?: User;
 
   @Field(() => [LeadInterest])
   interests?: LeadInterest[];

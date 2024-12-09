@@ -2,7 +2,6 @@ import { EntitySelect } from 'src/api/entities/models';
 import { EntityConnectionSelect } from 'src/api/entity-connections/models';
 import { LeadInterestSelect } from 'src/api/lead-interests/models';
 import { ProfessionSelect } from 'src/api/professions/models';
-import { UserSelect } from 'src/api/users/models';
 
 interface LeadPrismaSelect {
   id?: boolean;
@@ -15,7 +14,6 @@ interface LeadPrismaSelect {
   avatar?: boolean;
   createdBy?: EntitySelect;
   profession?: ProfessionSelect;
-  user?: UserSelect;
   interests?: LeadInterestSelect;
   connections?: EntityConnectionSelect;
   connectionOf?: EntityConnectionSelect;

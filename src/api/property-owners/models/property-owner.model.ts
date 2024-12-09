@@ -4,7 +4,6 @@ import { Entity } from 'src/api/entities/models';
 import { EntityConnection } from 'src/api/entity-connections/models';
 import { Profession } from 'src/api/professions/models';
 import { Property } from 'src/api/properties/models';
-import { User } from 'src/api/users/models';
 
 @ObjectType()
 export class PropertyOwner {
@@ -37,9 +36,6 @@ export class PropertyOwner {
 
   @Field(() => Profession)
   profession?: Profession;
-
-  @Field(() => User)
-  user?: User;
 
   @Field(() => [Property])
   properties?: Property[];
