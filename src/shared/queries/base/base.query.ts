@@ -10,7 +10,7 @@ import {
 } from 'src/shared/types';
 import {
   convertFieldsToSelect,
-  mergeWithDeepChecking,
+  deepMerge,
   OrderByArg,
   updateNestedConditions,
 } from 'src/shared/utils';
@@ -137,7 +137,7 @@ export abstract class BaseQuery<
       nestedSelect = { [key]: { select: nestedSelect } };
     }
 
-    this.select = mergeWithDeepChecking(this.select, nestedSelect);
+    this.select = deepMerge(this.select, nestedSelect);
   }
 
   private initializeSelect(fields: TSelect | (keyof TSelect)[]): void {
@@ -206,7 +206,7 @@ export abstract class BaseQuery<
   ): void {
     queries.forEach((query) => {
       query(this);
-      this.where = mergeWithDeepChecking(this.where, {
+      this.where = deepMerge(this.where, {
         [key]: [this.conditionalGroup],
       } as TWhereInput);
       this.conditionalGroup = {} as TWhereInput;
