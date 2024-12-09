@@ -16,8 +16,8 @@ import { OfferQuery } from './offer.query';
 @Injectable()
 export class OfferService {
   constructor(
-    private prismaService: PrismaService,
-    private transactionService: TransactionService,
+    private readonly prismaService: PrismaService,
+    private readonly transactionService: TransactionService,
   ) {}
 
   public async create(

@@ -33,7 +33,7 @@ interface PropertyDetails {
 
 @Injectable()
 export class LeadMatchService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async generateLeadMatches(
     { where }: LeadMatchesArgs,

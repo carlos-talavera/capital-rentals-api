@@ -7,7 +7,7 @@ import { Country, CountrySelect } from './models';
 
 @Injectable()
 export class CountryService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async findAll(
     { where, ...args }: CountriesArgs,

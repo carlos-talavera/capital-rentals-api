@@ -12,7 +12,7 @@ import { Entity, EntitySelect } from './models';
 
 @Resolver(() => Entity)
 export class EntityResolver {
-  constructor(private entityService: EntityService) {}
+  constructor(private readonly entityService: EntityService) {}
 
   @Query(() => Entity)
   public async entity(

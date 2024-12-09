@@ -18,7 +18,7 @@ import { TransactionService } from './transaction.service';
 
 @Resolver(() => Transaction)
 export class TransactionResolver {
-  constructor(private transactionService: TransactionService) {}
+  constructor(private readonly transactionService: TransactionService) {}
 
   @Query(() => Transaction)
   public async transaction(

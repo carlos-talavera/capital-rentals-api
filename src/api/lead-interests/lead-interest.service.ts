@@ -19,8 +19,8 @@ import { LeadInterest, LeadInterestSelect } from './models';
 @Injectable()
 export class LeadInterestService {
   constructor(
-    private prismaService: PrismaService,
-    private leadService: LeadService,
+    private readonly prismaService: PrismaService,
+    private readonly leadService: LeadService,
   ) {}
 
   public async findAll(

@@ -21,11 +21,11 @@ import { PropertyQuery } from './property.query';
 @Injectable()
 export class PropertyService {
   constructor(
-    private prismaService: PrismaService,
-    private agentService: AgentService,
-    private propertyMediaService: PropertyMediaService,
-    private propertyOwnerService: PropertyOwnerService,
-    private propertyAccessService: PropertyAccessService,
+    private readonly prismaService: PrismaService,
+    private readonly agentService: AgentService,
+    private readonly propertyMediaService: PropertyMediaService,
+    private readonly propertyOwnerService: PropertyOwnerService,
+    private readonly propertyAccessService: PropertyAccessService,
   ) {}
 
   public async findOne(

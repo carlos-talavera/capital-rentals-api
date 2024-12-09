@@ -19,7 +19,7 @@ import { UserQuery } from './user.query';
 
 @Injectable()
 export class UserService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async findOne(
     { where }: UserArgs,

@@ -11,7 +11,7 @@ import { Country, CountrySelect } from './models';
 
 @Resolver(() => Country)
 export class CountryResolver {
-  constructor(private countryService: CountryService) {}
+  constructor(private readonly countryService: CountryService) {}
 
   @Query(() => [Country])
   public async countries(

@@ -18,7 +18,7 @@ import { PropertyService } from './property.service';
 
 @Resolver(() => Property)
 export class PropertyResolver {
-  constructor(private propertyService: PropertyService) {}
+  constructor(private readonly propertyService: PropertyService) {}
 
   @Query(() => Property)
   public async property(

@@ -20,9 +20,9 @@ import { PropertyOwner, PropertyOwnerSelect } from './models';
 @Injectable()
 export class PropertyOwnerService {
   constructor(
-    private prismaService: PrismaService,
-    private fileService: FileService,
-    private entityService: EntityService,
+    private readonly prismaService: PrismaService,
+    private readonly fileService: FileService,
+    private readonly entityService: EntityService,
   ) {}
 
   public async findOne(

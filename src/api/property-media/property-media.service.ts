@@ -5,7 +5,7 @@ import { FileService } from 'src/shared/modules';
 
 @Injectable()
 export class PropertyMediaService {
-  constructor(private fileService: FileService) {}
+  constructor(private readonly fileService: FileService) {}
 
   public async upload(
     mediaToAdd: GraphQLUpload[],

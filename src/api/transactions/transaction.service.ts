@@ -25,7 +25,7 @@ import { TransactionQuery } from './transaction.query';
 
 @Injectable()
 export class TransactionService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async findOne(
     { where }: TransactionArgs,

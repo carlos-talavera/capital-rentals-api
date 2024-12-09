@@ -7,7 +7,7 @@ import { City, CitySelect } from './models';
 
 @Injectable()
 export class CityService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async findAll(
     { where, ...args }: CitiesArgs,

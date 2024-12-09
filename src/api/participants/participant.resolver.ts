@@ -11,7 +11,7 @@ import { ParticipantService } from './participant.service';
 
 @Resolver(() => Participant)
 export class ParticipantResolver {
-  constructor(private participantService: ParticipantService) {}
+  constructor(private readonly participantService: ParticipantService) {}
 
   @Query(() => [Participant])
   public async participants(

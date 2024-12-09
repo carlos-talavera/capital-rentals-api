@@ -11,8 +11,8 @@ import { ParticipantQuery } from './participant.query';
 @Injectable()
 export class ParticipantService {
   constructor(
-    private prismaService: PrismaService,
-    private transactionService: TransactionService,
+    private readonly prismaService: PrismaService,
+    private readonly transactionService: TransactionService,
   ) {}
 
   public async findAll(

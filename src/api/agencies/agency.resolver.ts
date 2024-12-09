@@ -12,7 +12,7 @@ import { Agency, AgencySelect } from './models';
 
 @Resolver(() => Agency)
 export class AgencyResolver {
-  constructor(private agencyService: AgencyService) {}
+  constructor(private readonly agencyService: AgencyService) {}
 
   @Query(() => Agency)
   public async getAgencyOwner(

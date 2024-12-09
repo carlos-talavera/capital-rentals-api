@@ -7,7 +7,7 @@ import { StateQuery } from './state.query';
 
 @Injectable()
 export class StateService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async findAll(
     { where, ...args }: StatesArgs,

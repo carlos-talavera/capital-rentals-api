@@ -9,8 +9,8 @@ import { Entity, EntitySelect } from './models';
 @Injectable()
 export class EntityService {
   constructor(
-    private prismaService: PrismaService,
-    private fileService: FileService,
+    private readonly prismaService: PrismaService,
+    private readonly fileService: FileService,
   ) {}
 
   public async findOne(

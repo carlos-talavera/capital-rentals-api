@@ -11,7 +11,7 @@ import { City, CitySelect } from './models';
 
 @Resolver(() => City)
 export class CityResolver {
-  constructor(private cityService: CityService) {}
+  constructor(private readonly cityService: CityService) {}
 
   @Query(() => [City])
   public async cities(

@@ -22,8 +22,8 @@ import { Lead, LeadSelect } from './models';
 @Injectable()
 export class LeadService {
   constructor(
-    private prismaService: PrismaService,
-    private entityService: EntityService,
+    private readonly prismaService: PrismaService,
+    private readonly entityService: EntityService,
   ) {}
 
   public async findOne(

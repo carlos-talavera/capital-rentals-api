@@ -7,7 +7,7 @@ import { ProfessionQuery } from './profession.query';
 
 @Injectable()
 export class ProfessionService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async findAll(
     { where, ...args }: ProfessionsArgs,

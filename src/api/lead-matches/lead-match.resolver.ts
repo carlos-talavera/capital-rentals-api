@@ -7,7 +7,7 @@ import { LeadMatch, LeadMatchSelect } from './models';
 
 @Resolver(() => LeadMatch)
 export class LeadMatchResolver {
-  constructor(private leadMatchService: LeadMatchService) {}
+  constructor(private readonly leadMatchService: LeadMatchService) {}
 
   @Query(() => [LeadMatch])
   public async generateLeadMatches(

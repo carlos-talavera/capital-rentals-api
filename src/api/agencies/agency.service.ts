@@ -28,9 +28,9 @@ import { Agency, AgencySelect } from './models';
 @Injectable()
 export class AgencyService {
   constructor(
-    private prismaService: PrismaService,
-    private userService: UserService,
-    private entityService: EntityService,
+    private readonly prismaService: PrismaService,
+    private readonly userService: UserService,
+    private readonly entityService: EntityService,
   ) {}
 
   public async create(

@@ -18,7 +18,7 @@ import { Lead, LeadSelect } from './models';
 
 @Resolver(() => Lead)
 export class LeadResolver {
-  constructor(private leadService: LeadService) {}
+  constructor(private readonly leadService: LeadService) {}
 
   @Query(() => Lead)
   public async lead(

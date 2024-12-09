@@ -11,7 +11,7 @@ import { Agent, AgentSelect } from './models';
 
 @Resolver(() => Agent)
 export class AgentResolver {
-  constructor(private agentService: AgentService) {}
+  constructor(private readonly agentService: AgentService) {}
 
   @Mutation(() => Agent)
   public async createAgent(

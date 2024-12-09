@@ -9,7 +9,7 @@ import { PropertyAccessQuery } from '../property-accesses/property-access.query'
 
 @Injectable()
 export class PropertyAccessService {
-  constructor(private agentService: AgentService) {}
+  constructor(private readonly agentService: AgentService) {}
 
   public async authorizePropertyAccess(
     prisma: PrismaTransactionClient,

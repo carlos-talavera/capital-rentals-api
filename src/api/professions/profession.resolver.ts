@@ -11,7 +11,7 @@ import { ProfessionService } from './profession.service';
 
 @Resolver(() => Profession)
 export class ProfessionResolver {
-  constructor(private professionService: ProfessionService) {}
+  constructor(private readonly professionService: ProfessionService) {}
 
   @Query(() => [Profession])
   public async professions(

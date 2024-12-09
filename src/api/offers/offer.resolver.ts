@@ -11,7 +11,7 @@ import { OfferService } from './offer.service';
 
 @Resolver(() => Offer)
 export class OfferResolver {
-  constructor(private offerService: OfferService) {}
+  constructor(private readonly offerService: OfferService) {}
 
   @Mutation(() => Offer)
   public async createOffer(

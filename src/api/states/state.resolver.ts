@@ -11,7 +11,7 @@ import { StateService } from './state.service';
 
 @Resolver(() => State)
 export class StateResolver {
-  constructor(private stateService: StateService) {}
+  constructor(private readonly stateService: StateService) {}
 
   @Query(() => [State])
   public async states(

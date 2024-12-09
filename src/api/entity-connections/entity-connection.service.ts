@@ -23,7 +23,7 @@ import { EntityConnection, EntityConnectionSelect } from './models';
 
 @Injectable()
 export class EntityConnectionService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   public async findOne(
     { where }: EntityConnectionArgs,

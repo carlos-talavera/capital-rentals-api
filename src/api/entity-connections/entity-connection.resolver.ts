@@ -17,7 +17,9 @@ import { EntityConnection, EntityConnectionSelect } from './models';
 
 @Resolver(() => EntityConnection)
 export class EntityConnectionResolver {
-  constructor(private entityConnectionService: EntityConnectionService) {}
+  constructor(
+    private readonly entityConnectionService: EntityConnectionService,
+  ) {}
 
   @Query(() => EntityConnection)
   public async entityConnection(
