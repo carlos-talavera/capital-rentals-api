@@ -97,10 +97,10 @@ export class LeadService {
       ['uuid'],
       {
         uuid: where.uuid,
-        type: EntityType.LEAD,
       },
       user,
     );
+    query.filterByLeadType();
 
     const lead = await prisma.entity.findFirst(query.build());
 

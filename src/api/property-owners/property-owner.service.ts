@@ -96,10 +96,10 @@ export class PropertyOwnerService {
       ['uuid'],
       {
         uuid: where.uuid,
-        type: EntityType.OWNER,
       },
       user,
     );
+    query.filterByPropertyOwnerType();
 
     const owner = await prisma.entity.findFirst(query.build());
 
