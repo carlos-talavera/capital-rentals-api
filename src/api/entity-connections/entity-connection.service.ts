@@ -51,7 +51,7 @@ export class EntityConnectionService {
     user: AuthUser,
   ): Promise<EntityConnection> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureEmploymentConnectionIsCreatable(prisma, data, user);
+      await this.ensureEmploymentConnectionIsCreatable(data, user);
 
       const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
 
@@ -120,7 +120,6 @@ export class EntityConnectionService {
   }
 
   async ensureEmploymentConnectionIsCreatable(
-    prisma: PrismaTransactionClient,
     data: EntityConnectionCreateForEmploymentInput,
     user: AuthUser,
   ): Promise<void> {
