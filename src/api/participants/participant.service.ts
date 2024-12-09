@@ -43,7 +43,7 @@ export class ParticipantService {
     });
   }
 
-  async ensureParticipantIsCreatable(
+  private async ensureParticipantIsCreatable(
     prisma: PrismaTransactionClient,
     data: ParticipantCreateInput,
     user: AuthUser,
