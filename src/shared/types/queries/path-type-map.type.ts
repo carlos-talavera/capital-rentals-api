@@ -13,4 +13,5 @@ export type PathTypeMap = {
   'property.city': City;
   'entity.profession': Profession;
   'property.details': PropertyDetail;
+  'entity.createdBy': Entity;
 };
