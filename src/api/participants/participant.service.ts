@@ -50,7 +50,7 @@ export class ParticipantService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
 
-    await this.transactionService.ensureTransactionIsUpdatable(
+    await this.transactionService.authorizeTransactionAccess(
       prisma,
       data.transaction.connect,
       user,

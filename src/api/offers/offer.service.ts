@@ -71,7 +71,7 @@ export class OfferService {
     transaction: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await this.transactionService.ensureTransactionIsUpdatable(
+    await this.transactionService.authorizeTransactionAccess(
       prisma,
       transaction,
       user,
@@ -90,7 +90,7 @@ export class OfferService {
     transactionWhere: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await this.transactionService.ensureTransactionIsUpdatable(
+    await this.transactionService.authorizeTransactionAccess(
       prisma,
       transactionWhere,
       user,

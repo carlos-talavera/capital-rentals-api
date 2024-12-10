@@ -109,7 +109,7 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureTransactionIsUpdatable(prisma, where, user);
+      await this.ensureTransactionIsUpdatable(prisma, data, where, user);
 
       const updateData = await this.prepareUpdatePayload(
         prisma,
@@ -128,7 +128,7 @@ export class TransactionService {
     });
   }
 
-  public async ensureTransactionIsUpdatable(
+  public async authorizeTransactionAccess(
     prisma: PrismaTransactionClient,
     where: TransactionWhereUniqueInput,
     user: AuthUser,
@@ -161,6 +161,19 @@ export class TransactionService {
     query.selectOwner(['uuid']);
 
     return prisma.property.findFirst(query.build());
+  }
+
+  private async ensureTransactionIsUpdatable(
+    prisma: PrismaTransactionClient,
+    data: TransactionUpdateInput,
+    where: TransactionWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<void> {
+    await this.authorizeTransactionAccess(prisma, where, user);
+
+    if (data.status === TransactionStatus.RESERVED) {
+      throw new ForbiddenException('Cannot reserve a transaction directly');
+    }
   }
 
   private async prepareUpdatePayload(
