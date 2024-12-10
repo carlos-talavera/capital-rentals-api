@@ -140,7 +140,7 @@ export class TransactionService {
       },
       user,
     );
-    query.filterByActive();
+    query.or([(q) => q.filterByActive(), (q) => q.filterByReserved()]);
 
     const transaction = await prisma.transaction.findFirst(query.build());
 
@@ -170,10 +170,6 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<void> {
     await this.authorizeTransactionAccess(prisma, where, user);
-
-    if (data.status === TransactionStatus.RESERVED) {
-      throw new ForbiddenException('Cannot reserve a transaction directly');
-    }
   }
 
   private async prepareUpdatePayload(
