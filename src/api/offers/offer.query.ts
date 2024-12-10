@@ -2,6 +2,7 @@ import { EntityType, OfferStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { BaseQuery } from 'src/shared/queries/base';
 import { QueryOptions } from 'src/shared/types';
+import { EntityWhereUniqueInput } from '../entities/dto';
 import { TransactionWhereUniqueInput } from '../transactions/dto';
 import {
   OfferOrderByInput,
@@ -36,6 +37,12 @@ export class OfferQuery extends BaseQuery<
 
   filterByPropertyOwnerType(): this {
     this.addCondition({ ...this.where, entity: { type: EntityType.OWNER } });
+
+    return this;
+  }
+
+  filterByEntity(where: EntityWhereUniqueInput): this {
+    this.addCondition({ ...this.where, entity: { uuid: where.uuid } });
 
     return this;
   }
