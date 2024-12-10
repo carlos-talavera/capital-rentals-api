@@ -286,6 +286,7 @@ model Country {
   @@index([deletedAt])
 }
 
+// TODO: add receipt in Transaction as a file
 model Transaction {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
@@ -314,6 +315,7 @@ enum TransactionType {
 enum TransactionStatus {
   IN_PROGRESS
   EXPIRED
+  RESERVED
   CANCELED
   CLOSED
 }
