@@ -63,6 +63,12 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
+  filterByReserved(): this {
+    this.addCondition({ status: TransactionStatus.RESERVED });
+
+    return this;
+  }
+
   filterByOffer(where: OfferWhereUniqueInput): this {
     this.addNestedCondition('offers', 'some', {
       uuid: where.uuid,
