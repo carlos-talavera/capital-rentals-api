@@ -1,5 +1,9 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
-import { OfferStatus } from '@prisma/client';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { OfferStatus, Prisma, TransactionStatus } from '@prisma/client';
 import { AuthUser } from 'src/shared/auth/models';
 import { PrismaService } from 'src/shared/modules';
 import { PrismaTransactionClient } from 'src/shared/types';
@@ -27,14 +31,15 @@ export class OfferService {
   ): Promise<Offer> {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensureOfferIsCreatable(prisma, data.transaction.connect, user);
-      await this.markLatestActiveOfferAsRejected(
-        prisma,
-        data.transaction.connect,
-        user,
-      );
+
+      const { override, ...createData } = data;
+
+      if (override) {
+        await this.cancelPreviousOffers(prisma, data, user);
+      }
 
       const response = await prisma.offer.create({
-        data,
+        data: createData,
         select,
       });
 
@@ -56,9 +61,11 @@ export class OfferService {
         user,
       );
 
+      const updateData = this.prepareUpdatePayload(data);
+
       const response = await prisma.offer.update({
         where,
-        data,
+        data: updateData,
         select,
       });
 
@@ -96,41 +103,49 @@ export class OfferService {
       user,
     );
 
-    const latestOffer = await this.getLatestOffer(
-      prisma,
-      transactionWhere,
+    const query = new OfferQuery(
+      ['status'],
+      { uuid: offerWhere.uuid, transaction: { uuid: transactionWhere.uuid } },
       user,
     );
+    query.selectEntityCreatedBy(['uuid']);
 
-    if (latestOffer.uuid !== offerWhere.uuid) {
-      throw new ForbiddenException(
-        'Cannot update an offer that is not the latest',
-      );
+    const offer = (await prisma.offer.findFirst(query.build())) as Offer;
+
+    if (!offer || offer.entity.createdBy.uuid !== user.entity.uuid) {
+      throw new NotFoundException('Offer not found');
     }
 
-    if (latestOffer.status !== OfferStatus.IN_PROGRESS) {
+    if (offer.status !== OfferStatus.IN_PROGRESS) {
       throw new ForbiddenException('Cannot update an offer that is not active');
     }
   }
 
-  private async markLatestActiveOfferAsRejected(
+  private async cancelPreviousOffers(
     prisma: PrismaTransactionClient,
-    transactionWhere: TransactionWhereUniqueInput,
+    data: OfferCreateInput,
     user: AuthUser,
   ): Promise<void> {
     const query = new OfferQuery(
       ['uuid'],
-      { transaction: { uuid: transactionWhere.uuid } },
+      { transaction: { uuid: data.transaction.connect.uuid } },
       user,
     );
-    query.filterByActive().sortByLatest();
+    query.filterByEntity(data.entity.connect);
 
-    const latestActiveOffer = await prisma.offer.findFirst(query.build());
+    const previousOffers = await prisma.offer.findMany(query.build());
 
-    if (latestActiveOffer) {
-      await prisma.offer.update({
-        where: { uuid: latestActiveOffer.uuid },
-        data: { status: OfferStatus.REJECTED },
+    if (previousOffers) {
+      const uuids = previousOffers.map((previousOffer) => previousOffer.uuid);
+      await prisma.offer.updateMany({
+        where: {
+          uuid: {
+            in: uuids,
+          },
+        },
+        data: {
+          status: OfferStatus.CANCELED,
+        },
       });
     }
   }
@@ -148,5 +163,21 @@ export class OfferService {
     query.sortByLatest();
 
     return prisma.offer.findFirst(query.build());
+  }
+
+  private prepareUpdatePayload(
+    data: OfferUpdateInput,
+  ): Prisma.OfferUpdateInput {
+    const updateData: Prisma.OfferUpdateInput = data;
+
+    if (updateData.status === OfferStatus.ACCEPTED) {
+      updateData.transaction = {
+        update: {
+          status: TransactionStatus.RESERVED,
+        },
+      };
+    }
+
+    return updateData;
   }
 }
