@@ -15,6 +15,7 @@ model User {
   username String @unique @db.VarChar(50)
   email String @unique @db.VarChar(255)
   isVerified Boolean @default(false) @map("is_verified")
+  language Language @default(SPANISH)
   entity Entity @relation(fields: [entityId], references: [id])
   invitedBy User? @relation("invites", fields: [invitedById], references: [id])
   invites User[] @relation("invites")
@@ -25,6 +26,10 @@ model User {
 
   @@map("users")
   @@index([deletedAt])
+}
+
+enum Language {
+  SPANISH
 }
 
 model Entity {
