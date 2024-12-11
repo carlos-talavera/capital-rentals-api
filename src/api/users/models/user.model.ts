@@ -1,4 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { Language } from '@prisma/client';
 import { Entity } from 'src/api/entities/models';
 
 @ObjectType()
@@ -17,6 +18,9 @@ export class User {
 
   @Field(() => Boolean)
   isVerified?: boolean;
+
+  @Field(() => Language)
+  language?: Language;
 
   @Field(() => Entity)
   entity?: Entity;

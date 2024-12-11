@@ -7,6 +7,7 @@ interface AgentPrismaSelect {
   username?: boolean;
   email?: boolean;
   isVerified?: boolean;
+  language?: boolean;
   entity?: AgentEntitySelect;
   invitedBy?: UserSelect;
   invites?: UserSelect;

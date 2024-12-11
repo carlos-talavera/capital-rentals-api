@@ -1,4 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { Language } from '@prisma/client';
 import { IsOptional } from 'class-validator';
 import { EntityWhereInput } from 'src/api/entities/dto';
 import {
@@ -29,6 +30,10 @@ export class UserWhereInput {
   @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
   isVerified?: BooleanFilter | boolean;
+
+  @IsOptional()
+  @Field(() => Language, { nullable: true })
+  language?: Language;
 
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })

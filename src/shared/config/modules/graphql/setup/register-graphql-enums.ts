@@ -6,6 +6,7 @@ import {
   EntityInterestStatus,
   EntityType,
   InviteStatus,
+  Language,
   ModelType,
   OfferStatus,
   ParticipantAccessLevel,
@@ -72,6 +73,10 @@ function registerGraphQLEnums() {
 
   registerEnumType(Action, {
     name: 'Action',
+  });
+
+  registerEnumType(Language, {
+    name: 'Language',
   });
 
   registerEnumType(OrderByArg, {

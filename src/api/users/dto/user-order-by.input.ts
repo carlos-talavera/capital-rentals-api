@@ -26,6 +26,10 @@ export class UserOrderByInput {
   isVerified?: OrderByArg;
 
   @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  language?: OrderByArg;
+
+  @IsOptional()
   @Field(() => EntityOrderByInput, { nullable: true })
   entity?: EntityOrderByInput;
 
