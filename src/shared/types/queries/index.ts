@@ -1,3 +1,3 @@
-export * from './base-query.types';
+export * from './base-query.type';
 export * from './model-select.type';
-export * from './paths.types';
+export * from './paths.type';
