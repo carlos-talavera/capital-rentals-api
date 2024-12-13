@@ -12,6 +12,7 @@
     "outDir": "./dist",
     "baseUrl": "./",
     "paths": {
+      "@/*": ["src/*"],
       "prisma/*": ["prisma/*"]
     },
     "incremental": true,
