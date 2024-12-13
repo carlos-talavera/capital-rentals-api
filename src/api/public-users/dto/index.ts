@@ -1,2 +1,2 @@
+export * from './public-user-where-unique.input';
 export * from './public-user.args';
-export * from './public-where-unique.input';
