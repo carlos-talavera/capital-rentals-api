@@ -1,5 +1,5 @@
+import { UserWhereUniqueInput } from '@/api/users/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
-import { UserWhereUniqueInput } from './';
 
 @ArgsType()
 export class UserArgs {

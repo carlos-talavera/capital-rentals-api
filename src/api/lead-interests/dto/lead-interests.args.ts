@@ -1,6 +1,9 @@
+import {
+  LeadInterestOrderByInput,
+  LeadInterestWhereInput,
+} from '@/api/lead-interests/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { IsOptional, Max, Min } from 'class-validator';
-import { LeadInterestOrderByInput, LeadInterestWhereInput } from './';
 
 @ArgsType()
 export class LeadInterestsArgs {

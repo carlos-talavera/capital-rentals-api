@@ -1,6 +1,6 @@
+import { EntityConnectionWhereInput } from '@/api/entity-connections/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { EntityConnectionWhereInput } from './';
 
 @InputType()
 export class EntityConnectionListRelationFilter {

@@ -1,9 +1,9 @@
-import { EntityConnectionSelect } from 'src/api/entity-connections/models';
-import { LeadInterestSelect } from 'src/api/lead-interests/models';
-import { ProfessionSelect } from 'src/api/professions/models';
-import { PropertySelect } from 'src/api/properties/models';
-import { PropertyAccessSelect } from 'src/api/property-accesses/models';
-import { UserSelect } from 'src/api/users/models';
+import { EntityConnectionSelect } from '@/api/entity-connections/models';
+import { LeadInterestSelect } from '@/api/lead-interests/models';
+import { ProfessionSelect } from '@/api/professions/models';
+import { PropertySelect } from '@/api/properties/models';
+import { PropertyAccessSelect } from '@/api/property-accesses/models';
+import { UserSelect } from '@/api/users/models';
 
 interface EntityPrismaSelect {
   id?: boolean;

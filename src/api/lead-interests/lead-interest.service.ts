@@ -1,20 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { LeadService } from 'src/api/leads/lead.service';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import {
-  checkRecordExistence,
-  formatCitiesForConnection,
-} from 'src/shared/utils';
 import {
   LeadInterestCreateInput,
   LeadInterestsArgs,
   LeadInterestUpdateInput,
   LeadInterestWhereUniqueInput,
-} from './dto';
-import { LeadInterestQuery } from './lead-interest.query';
-import { LeadInterest, LeadInterestSelect } from './models';
+} from '@/api/lead-interests/dto';
+import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
+import { LeadInterest, LeadInterestSelect } from '@/api/lead-interests/models';
+import { LeadService } from '@/api/leads/lead.service';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import {
+  checkRecordExistence,
+  formatCitiesForConnection,
+} from '@/shared/utils';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class LeadInterestService {

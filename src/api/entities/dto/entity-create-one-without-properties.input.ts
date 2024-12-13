@@ -1,6 +1,5 @@
+import { EntityWhereUniqueInput } from '@/api/entities/dto';
 import { Field, InputType } from '@nestjs/graphql';
-
-import { EntityWhereUniqueInput } from '.';
 
 @InputType()
 export class EntityCreateOneWithoutPropertiesInput {

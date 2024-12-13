@@ -1,21 +1,21 @@
 import {
+  OfferCreateInput,
+  OfferUpdateInput,
+  OfferWhereUniqueInput,
+} from '@/api/offers/dto';
+import { Offer, OfferSelect } from '@/api/offers/models';
+import { OfferQuery } from '@/api/offers/offer.query';
+import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
+import { TransactionService } from '@/api/transactions/transaction.service';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import {
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { OfferStatus, Prisma, TransactionStatus } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { TransactionWhereUniqueInput } from '../transactions/dto';
-import { TransactionService } from '../transactions/transaction.service';
-import {
-  OfferCreateInput,
-  OfferUpdateInput,
-  OfferWhereUniqueInput,
-} from './dto';
-import { Offer, OfferSelect } from './models';
-import { OfferQuery } from './offer.query';
 
 @Injectable()
 export class OfferService {

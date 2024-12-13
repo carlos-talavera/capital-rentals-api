@@ -1,12 +1,15 @@
+import {
+  ParticipantCreateInput,
+  ParticipantsArgs,
+} from '@/api/participants/dto';
+import { Participant, ParticipantSelect } from '@/api/participants/models';
+import { ParticipantQuery } from '@/api/participants/participant.query';
+import { TransactionService } from '@/api/transactions/transaction.service';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import { checkRecordExistence } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { checkRecordExistence } from 'src/shared/utils';
-import { TransactionService } from '../transactions/transaction.service';
-import { ParticipantCreateInput, ParticipantsArgs } from './dto';
-import { Participant, ParticipantSelect } from './models';
-import { ParticipantQuery } from './participant.query';
 
 @Injectable()
 export class ParticipantService {

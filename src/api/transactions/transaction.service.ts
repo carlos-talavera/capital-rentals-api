@@ -1,3 +1,19 @@
+import { OfferQuery } from '@/api/offers/offer.query';
+import { PropertyWhereUniqueInput } from '@/api/properties/dto';
+import { Property } from '@/api/properties/models';
+import { PropertyQuery } from '@/api/properties/property.query';
+import {
+  TransactionArgs,
+  TransactionCreateInput,
+  TransactionsArgs,
+  TransactionUpdateInput,
+  TransactionWhereUniqueInput,
+} from '@/api/transactions/dto';
+import { Transaction, TransactionSelect } from '@/api/transactions/models';
+import { TransactionQuery } from '@/api/transactions/transaction.query';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   OfferStatus,
@@ -6,22 +22,6 @@ import {
   Prisma,
   TransactionStatus,
 } from '@prisma/client';
-import { Property } from 'src/api/properties/models';
-import { PropertyQuery } from 'src/api/properties/property.query';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { OfferQuery } from '../offers/offer.query';
-import { PropertyWhereUniqueInput } from '../properties/dto';
-import {
-  TransactionArgs,
-  TransactionCreateInput,
-  TransactionsArgs,
-  TransactionUpdateInput,
-  TransactionWhereUniqueInput,
-} from './dto';
-import { Transaction, TransactionSelect } from './models';
-import { TransactionQuery } from './transaction.query';
 
 @Injectable()
 export class TransactionService {

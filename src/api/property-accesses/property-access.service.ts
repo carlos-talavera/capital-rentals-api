@@ -1,11 +1,11 @@
+import { AgentService } from '@/api/agents/agent.service';
+import { Entity } from '@/api/entities/models';
+import { PropertyWhereUniqueInput } from '@/api/properties/dto';
+import { PropertyAccessQuery } from '@/api/property-accesses/property-access.query';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { AgentService } from '../agents/agent.service';
-import { Entity } from '../entities/models';
-import { PropertyWhereUniqueInput } from '../properties/dto';
-import { PropertyAccessQuery } from '../property-accesses/property-access.query';
 
 @Injectable()
 export class PropertyAccessService {

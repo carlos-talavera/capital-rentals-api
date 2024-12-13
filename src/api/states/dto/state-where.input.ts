@@ -1,10 +1,6 @@
+import { CountryWhereInput } from '@/api/countries/dto';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
-import { CountryWhereInput } from 'src/api/countries/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-} from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class StateWhereInput {

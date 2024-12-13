@@ -1,8 +1,8 @@
+import { User } from '@/api/users/models';
+import { ModelIds } from '@/shared/modules/audit-logs/types';
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { Action, ModelType } from '@prisma/client';
 import { JsonValue } from '@prisma/client/runtime/library';
-import { User } from 'src/api/users/models';
-import { ModelIds } from '../types';
 
 @ObjectType()
 export class AuditLog {

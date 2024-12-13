@@ -1,5 +1,5 @@
+import { LeadMatchWhereInput } from '@/api/lead-matches/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
-import { LeadMatchWhereInput } from '.';
 
 @ArgsType()
 export class LeadMatchesArgs {

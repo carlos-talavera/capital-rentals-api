@@ -1,13 +1,16 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
+import {
+  ParticipantCreateInput,
+  ParticipantsArgs,
+} from '@/api/participants/dto';
+import { Participant, ParticipantSelect } from '@/api/participants/models';
+import { ParticipantService } from '@/api/participants/participant.service';
+import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
-} from 'src/shared/decorators';
-import { ParticipantCreateInput, ParticipantsArgs } from './dto';
-import { Participant, ParticipantSelect } from './models';
-import { ParticipantService } from './participant.service';
+} from '@/shared/decorators';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Participant)
 export class ParticipantResolver {

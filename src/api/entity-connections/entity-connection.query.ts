@@ -1,15 +1,15 @@
-import { ConnectionType, InviteStatus } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { BaseQuery } from 'src/shared/queries/base';
-import { QueryOptions } from 'src/shared/types';
-import { EntityWhereUniqueInput } from '../entities/dto';
-import { Entity } from '../entities/models';
+import { EntityWhereUniqueInput } from '@/api/entities/dto';
+import { Entity } from '@/api/entities/models';
 import {
   EntityConnectionOrderByInput,
   EntityConnectionWhereInput,
   EntityConnectionWhereUniqueInput,
-} from './dto';
-import { EntityConnectionSelect } from './models';
+} from '@/api/entity-connections/dto';
+import { EntityConnectionSelect } from '@/api/entity-connections/models';
+import { AuthUser } from '@/shared/auth/models';
+import { BaseQuery } from '@/shared/queries/base';
+import { QueryOptions } from '@/shared/types';
+import { ConnectionType, InviteStatus } from '@prisma/client';
 
 export class EntityConnectionQuery extends BaseQuery<
   EntityConnectionSelect['select'],

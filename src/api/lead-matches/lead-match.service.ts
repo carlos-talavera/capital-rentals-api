@@ -1,29 +1,30 @@
-import { Injectable } from '@nestjs/common';
-import { Currency, TransactionType } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { convertSelectToFields } from 'src/shared/utils';
-import { CityWhereUniqueInput } from '../cities/dto';
-import { EntityWhereUniqueInput } from '../entities/dto';
-import { Entity } from '../entities/models';
-import { EntityConnectionWhereInput } from '../entity-connections/dto';
-import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
-import { EntityConnection } from '../entity-connections/models';
-import { LeadInterestQuery } from '../lead-interests/lead-interest.query';
-import { LeadInterest } from '../lead-interests/models';
-import { OfferQuery } from '../offers/offer.query';
-import { TransactionWhereUniqueInput } from '../transactions/dto';
-import { Transaction } from '../transactions/models';
-import { TransactionQuery } from '../transactions/transaction.query';
-import { LeadMatchesArgs, LeadMatchWhereInput } from './dto';
+import { CityWhereUniqueInput } from '@/api/cities/dto';
+import { EntityWhereUniqueInput } from '@/api/entities/dto';
+import { Entity } from '@/api/entities/models';
+import { EntityConnectionWhereInput } from '@/api/entity-connections/dto';
+import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
+import { EntityConnection } from '@/api/entity-connections/models';
+import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
+import { LeadInterest } from '@/api/lead-interests/models';
+import { LeadMatchesArgs, LeadMatchWhereInput } from '@/api/lead-matches/dto';
 import {
   LeadMatch,
   LeadMatchEntity,
   LeadMatchEntitySelect,
   LeadMatchInfo,
   LeadMatchSelect,
-} from './models';
+} from '@/api/lead-matches/models';
+import { OfferQuery } from '@/api/offers/offer.query';
+import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
+import { Transaction } from '@/api/transactions/models';
+import { TransactionQuery } from '@/api/transactions/transaction.query';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import { convertSelectToFields } from '@/shared/utils';
+import { Injectable } from '@nestjs/common';
+import { Currency, TransactionType } from '@prisma/client';
+
 interface PropertyDetails {
   transactionType: TransactionType;
   city: CityWhereUniqueInput;

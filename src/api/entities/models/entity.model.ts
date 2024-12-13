@@ -1,11 +1,11 @@
+import { EntityConnection } from '@/api/entity-connections/models';
+import { LeadInterest } from '@/api/lead-interests/models';
+import { Profession } from '@/api/professions/models';
+import { Property } from '@/api/properties/models';
+import { PropertyAccess } from '@/api/property-accesses/models';
+import { User } from '@/api/users/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
-import { EntityConnection } from 'src/api/entity-connections/models';
-import { LeadInterest } from 'src/api/lead-interests/models';
-import { Profession } from 'src/api/professions/models';
-import { Property } from 'src/api/properties/models';
-import { PropertyAccess } from 'src/api/property-accesses/models';
-import { User } from 'src/api/users/models';
 
 @ObjectType()
 export class Entity {

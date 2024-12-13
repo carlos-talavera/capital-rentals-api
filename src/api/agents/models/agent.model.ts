@@ -1,7 +1,7 @@
+import { AgentEntity } from '@/api/agents/models';
+import { User } from '@/api/users/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { Language } from '@prisma/client';
-import { User } from 'src/api/users/models';
-import { AgentEntity } from './';
 
 @ObjectType()
 export class Agent {

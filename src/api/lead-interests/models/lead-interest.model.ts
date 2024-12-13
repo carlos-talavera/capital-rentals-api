@@ -1,12 +1,12 @@
+import { Entity } from '@/api/entities/models';
+import { LeadInterestCity } from '@/api/lead-interest-cities/models';
+import { PropertyDetail } from '@/api/property-details/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import {
   Currency,
   EntityInterestStatus,
   TransactionType,
 } from '@prisma/client';
-import { Entity } from 'src/api/entities/models';
-import { LeadInterestCity } from 'src/api/lead-interest-cities/models';
-import { PropertyDetail } from 'src/api/property-details/models';
 
 @ObjectType()
 export class LeadInterest {

@@ -1,20 +1,23 @@
-import { NotFoundException } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import {
-  GraphQLFields,
-  GraphQLWhere,
-  IGraphQLFields,
-} from 'src/shared/decorators';
 import {
   PropertyOwnerArgs,
   PropertyOwnerCreateInput,
   PropertyOwnersArgs,
   PropertyOwnerUpdateInput,
   PropertyOwnerWhereUniqueInput,
-} from './dto';
-import { PropertyOwner, PropertyOwnerSelect } from './models';
-import { PropertyOwnerService } from './property-owner.service';
+} from '@/api/property-owners/dto';
+import {
+  PropertyOwner,
+  PropertyOwnerSelect,
+} from '@/api/property-owners/models';
+import { PropertyOwnerService } from '@/api/property-owners/property-owner.service';
+import { AuthUser } from '@/shared/auth/models';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from '@/shared/decorators';
+import { NotFoundException } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => PropertyOwner)
 export class PropertyOwnerResolver {

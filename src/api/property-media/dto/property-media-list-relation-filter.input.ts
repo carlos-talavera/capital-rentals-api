@@ -1,6 +1,6 @@
+import { PropertyMediaWhereInput } from '@/api/property-media/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { PropertyMediaWhereInput } from './';
 
 @InputType()
 export class PropertyMediaListRelationFilter {

@@ -1,10 +1,10 @@
+import ENV_VARIABLES_SCHEMA, {
+  EnvVariables,
+} from '@/shared/config/models/env-variables.model';
 import { InternalServerErrorException } from '@nestjs/common';
 import { GqlModuleOptions } from '@nestjs/graphql';
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
-import ENV_VARIABLES_SCHEMA, {
-  EnvVariables,
-} from '../models/env-variables.model';
 
 export class ConfigService {
   private readonly envVariables: EnvVariables;

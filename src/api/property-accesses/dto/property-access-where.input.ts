@@ -1,9 +1,9 @@
+import { EntityWhereInput } from '@/api/entities/dto';
+import { PropertyWhereInput } from '@/api/properties/dto';
+import { NumberFilter } from '@/shared/modules';
 import { Field, GraphQLISODateTime, InputType } from '@nestjs/graphql';
 import { InviteStatus } from '@prisma/client';
 import { IsOptional } from 'class-validator';
-import { EntityWhereInput } from 'src/api/entities/dto';
-import { PropertyWhereInput } from 'src/api/properties/dto';
-import { NumberFilter } from 'src/shared/modules';
 
 @InputType()
 export class PropertyAccessWhereInput {

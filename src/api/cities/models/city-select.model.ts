@@ -1,4 +1,4 @@
-import { StateSelect } from 'src/api/states/models';
+import { StateSelect } from '@/api/states/models';
 
 interface CityPrismaSelect {
   id?: boolean;

@@ -1,9 +1,6 @@
 import { Logger, Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 
-import { ConfigService, PrismaModule } from 'src/shared/modules';
-
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import {
   AgencyModule,
   AgentModule,
@@ -23,9 +20,11 @@ import {
   StateModule,
   TransactionModule,
   UserModule,
-} from 'src/api';
-import { GraphQLError } from './models/context.interface';
-import { registerGraphQLEnums } from './setup/register-graphql-enums';
+} from '@/api';
+import { GraphQLError } from '@/shared/config/modules/graphql/models/context.interface';
+import { registerGraphQLEnums } from '@/shared/config/modules/graphql/setup/register-graphql-enums';
+import { ConfigService, PrismaModule } from '@/shared/modules';
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 
 @Module({
   imports: [

@@ -1,7 +1,7 @@
+import { Entity } from '@/api/entities/models';
+import { Property } from '@/api/properties/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { InviteStatus } from '@prisma/client';
-import { Entity } from 'src/api/entities/models';
-import { Property } from 'src/api/properties/models';
 
 @ObjectType()
 export class PropertyAccess {

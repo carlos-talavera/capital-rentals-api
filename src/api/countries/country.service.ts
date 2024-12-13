@@ -1,9 +1,9 @@
+import { CountryQuery } from '@/api/countries/country.query';
+import { CountriesArgs } from '@/api/countries/dto';
+import { Country, CountrySelect } from '@/api/countries/models';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { CountryQuery } from './country.query';
-import { CountriesArgs } from './dto';
-import { Country, CountrySelect } from './models';
 
 @Injectable()
 export class CountryService {

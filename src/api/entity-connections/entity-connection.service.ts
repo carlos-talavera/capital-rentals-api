@@ -1,25 +1,25 @@
+import { EntityQuery } from '@/api/entities/entity.query';
+import {
+  EntityConnectionArgs,
+  EntityConnectionCreateForEmploymentInput,
+  EntityConnectionCreateForPartnershipInput,
+  EntityConnectionsArgs,
+} from '@/api/entity-connections/dto';
+import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
+import {
+  EntityConnection,
+  EntityConnectionSelect,
+} from '@/api/entity-connections/models';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import { checkRecordExistence, getRealtorProfessionUuid } from '@/shared/utils';
 import {
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { ConnectionType, EntityType } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import {
-  checkRecordExistence,
-  getRealtorProfessionUuid,
-} from 'src/shared/utils';
-import { EntityQuery } from '../entities/entity.query';
-import {
-  EntityConnectionArgs,
-  EntityConnectionCreateForEmploymentInput,
-  EntityConnectionCreateForPartnershipInput,
-  EntityConnectionsArgs,
-} from './dto';
-import { EntityConnectionQuery } from './entity-connection.query';
-import { EntityConnection, EntityConnectionSelect } from './models';
 
 @Injectable()
 export class EntityConnectionService {

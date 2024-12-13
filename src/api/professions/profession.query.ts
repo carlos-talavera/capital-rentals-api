@@ -1,13 +1,13 @@
-import { AuthUser } from 'src/shared/auth/models';
-import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
-import { BaseQuery } from 'src/shared/queries/base';
-import { QueryOptions } from 'src/shared/types';
 import {
   ProfessionOrderByInput,
   ProfessionWhereInput,
   ProfessionWhereUniqueInput,
-} from './dto';
-import { ProfessionSelect } from './models';
+} from '@/api/professions/dto';
+import { ProfessionSelect } from '@/api/professions/models';
+import { AuthUser } from '@/shared/auth/models';
+import { REALTOR_PROFESSION_NAME } from '@/shared/constants';
+import { BaseQuery } from '@/shared/queries/base';
+import { QueryOptions } from '@/shared/types';
 
 export class ProfessionQuery extends BaseQuery<
   ProfessionSelect['select'],

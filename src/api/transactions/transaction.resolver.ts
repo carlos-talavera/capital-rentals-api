@@ -1,20 +1,20 @@
-import { NotFoundException } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import {
-  GraphQLFields,
-  GraphQLWhere,
-  IGraphQLFields,
-} from 'src/shared/decorators';
 import {
   TransactionArgs,
   TransactionCreateInput,
   TransactionsArgs,
   TransactionUpdateInput,
   TransactionWhereUniqueInput,
-} from './dto';
-import { Transaction, TransactionSelect } from './models';
-import { TransactionService } from './transaction.service';
+} from '@/api/transactions/dto';
+import { Transaction, TransactionSelect } from '@/api/transactions/models';
+import { TransactionService } from '@/api/transactions/transaction.service';
+import { AuthUser } from '@/shared/auth/models';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from '@/shared/decorators';
+import { NotFoundException } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Transaction)
 export class TransactionResolver {

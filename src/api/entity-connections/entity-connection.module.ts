@@ -1,6 +1,6 @@
+import { EntityConnectionResolver } from '@/api/entity-connections/entity-connection.resolver';
+import { EntityConnectionService } from '@/api/entity-connections/entity-connection.service';
 import { Module } from '@nestjs/common';
-import { EntityConnectionResolver } from './entity-connection.resolver';
-import { EntityConnectionService } from './entity-connection.service';
 
 @Module({
   imports: [],

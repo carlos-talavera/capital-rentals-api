@@ -1,5 +1,5 @@
+import { EntityConnectionWhereUniqueInput } from '@/api/entity-connections/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
-import { EntityConnectionWhereUniqueInput } from './';
 
 @ArgsType()
 export class EntityConnectionArgs {

@@ -1,7 +1,7 @@
+import { TransactionUpdateOneWithoutOffersInput } from '@/api/transactions/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { OfferStatus } from '@prisma/client';
 import { IsEnum, IsInt, IsOptional, Min } from 'class-validator';
-import { TransactionUpdateOneWithoutOffersInput } from 'src/api/transactions/dto';
 
 @InputType()
 export class OfferUpdateInput {

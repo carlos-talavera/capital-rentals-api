@@ -1,7 +1,7 @@
+import { LeadInterestResolver } from '@/api/lead-interests/lead-interest.resolver';
+import { LeadInterestService } from '@/api/lead-interests/lead-interest.service';
+import { LeadModule } from '@/api/leads/lead.module';
 import { Module } from '@nestjs/common';
-import { LeadModule } from '../leads/lead.module';
-import { LeadInterestResolver } from './lead-interest.resolver';
-import { LeadInterestService } from './lead-interest.service';
 
 @Module({
   imports: [LeadModule],

@@ -1,8 +1,8 @@
-import { City } from 'src/api/cities/models';
-import { Entity } from 'src/api/entities/models';
-import { Offer } from 'src/api/offers/models';
-import { Profession } from 'src/api/professions/models';
-import { PropertyDetail } from 'src/api/property-details/models';
+import { City } from '@/api/cities/models';
+import { Entity } from '@/api/entities/models';
+import { Offer } from '@/api/offers/models';
+import { Profession } from '@/api/professions/models';
+import { PropertyDetail } from '@/api/property-details/models';
 
 export type PathTypeMap = {
   createdBy: Entity;

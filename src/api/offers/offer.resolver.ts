@@ -1,13 +1,13 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
 import {
   OfferCreateInput,
   OfferUpdateInput,
   OfferWhereUniqueInput,
-} from './dto';
-import { Offer, OfferSelect } from './models';
-import { OfferService } from './offer.service';
+} from '@/api/offers/dto';
+import { Offer, OfferSelect } from '@/api/offers/models';
+import { OfferService } from '@/api/offers/offer.service';
+import { AuthUser } from '@/shared/auth/models';
+import { GraphQLFields, IGraphQLFields } from '@/shared/decorators';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Offer)
 export class OfferResolver {

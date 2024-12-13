@@ -1,6 +1,6 @@
-import { EntitySelect } from 'src/api/entities/models';
-import { LeadInterestCitySelect } from 'src/api/lead-interest-cities/models';
-import { PropertyDetailSelect } from 'src/api/property-details/models';
+import { EntitySelect } from '@/api/entities/models';
+import { LeadInterestCitySelect } from '@/api/lead-interest-cities/models';
+import { PropertyDetailSelect } from '@/api/property-details/models';
 
 interface LeadInterestPrismaSelect {
   id?: boolean;

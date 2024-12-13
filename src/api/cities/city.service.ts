@@ -1,9 +1,9 @@
+import { CityQuery } from '@/api/cities/city.query';
+import { CitiesArgs } from '@/api/cities/dto';
+import { City, CitySelect } from '@/api/cities/models';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { CityQuery } from './city.query';
-import { CitiesArgs } from './dto';
-import { City, CitySelect } from './models';
 
 @Injectable()
 export class CityService {

@@ -1,6 +1,5 @@
+import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
 import { Field, InputType } from '@nestjs/graphql';
-
-import { TransactionWhereUniqueInput } from '.';
 
 @InputType()
 export class TransactionCreateOneWithoutParticipantsInput {

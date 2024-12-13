@@ -1,7 +1,7 @@
+import { PropertyDetailCreateForLeadInput } from '@/api/property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { Currency, TransactionType } from '@prisma/client';
 import { IsDateString, IsEnum, IsUUID, Min } from 'class-validator';
-import { PropertyDetailCreateForLeadInput } from 'src/api/property-details/dto';
 
 @InputType()
 export class LeadInterestCreateWithoutLeadInput {

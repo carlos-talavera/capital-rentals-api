@@ -1,6 +1,6 @@
+import { AgencyCreateOneForEmploymentInput } from '@/api/agencies/dto';
+import { EntityCreateOneForEmploymentInput } from '@/api/entities/dto';
 import { Field, InputType } from '@nestjs/graphql';
-import { AgencyCreateOneForEmploymentInput } from 'src/api/agencies/dto';
-import { EntityCreateOneForEmploymentInput } from 'src/api/entities/dto';
 
 @InputType()
 export class EntityConnectionCreateForEmploymentInput {

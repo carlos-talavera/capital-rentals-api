@@ -1,20 +1,20 @@
-import { NotFoundException } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import {
-  GraphQLFields,
-  GraphQLWhere,
-  IGraphQLFields,
-} from 'src/shared/decorators';
 import {
   LeadArgs,
   LeadCreateInput,
   LeadsArgs,
   LeadUpdateInput,
   LeadWhereUniqueInput,
-} from './dto';
-import { LeadService } from './lead.service';
-import { Lead, LeadSelect } from './models';
+} from '@/api/leads/dto';
+import { LeadService } from '@/api/leads/lead.service';
+import { Lead, LeadSelect } from '@/api/leads/models';
+import { AuthUser } from '@/shared/auth/models';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from '@/shared/decorators';
+import { NotFoundException } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Lead)
 export class LeadResolver {

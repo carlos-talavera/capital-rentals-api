@@ -1,6 +1,6 @@
+import { EntityConnection } from '@/api/entity-connections/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
-import { EntityConnection } from 'src/api/entity-connections/models';
 
 @ObjectType()
 export class Agency {

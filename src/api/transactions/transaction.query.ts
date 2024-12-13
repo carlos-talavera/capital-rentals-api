@@ -1,18 +1,18 @@
-import { TransactionStatus } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { BaseQuery } from 'src/shared/queries/base';
-import { QueryOptions } from 'src/shared/types';
-import { City } from '../cities/models';
-import { EntityWhereUniqueInput } from '../entities/dto';
-import { OfferWhereUniqueInput } from '../offers/dto';
-import { Offer } from '../offers/models';
-import { PropertyDetail } from '../property-details/models';
+import { City } from '@/api/cities/models';
+import { EntityWhereUniqueInput } from '@/api/entities/dto';
+import { OfferWhereUniqueInput } from '@/api/offers/dto';
+import { Offer } from '@/api/offers/models';
+import { PropertyDetail } from '@/api/property-details/models';
 import {
   TransactionOrderByInput,
   TransactionWhereInput,
   TransactionWhereUniqueInput,
-} from './dto';
-import { TransactionSelect } from './models';
+} from '@/api/transactions/dto';
+import { TransactionSelect } from '@/api/transactions/models';
+import { AuthUser } from '@/shared/auth/models';
+import { BaseQuery } from '@/shared/queries/base';
+import { QueryOptions } from '@/shared/types';
+import { TransactionStatus } from '@prisma/client';
 
 export class TransactionQuery extends BaseQuery<
   TransactionSelect['select'],

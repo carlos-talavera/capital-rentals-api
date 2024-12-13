@@ -1,6 +1,6 @@
+import { LeadMatchResolver } from '@/api/lead-matches/lead-match.resolver';
+import { LeadMatchService } from '@/api/lead-matches/lead-match.service';
 import { Module } from '@nestjs/common';
-import { LeadMatchResolver } from './lead-match.resolver';
-import { LeadMatchService } from './lead-match.service';
 
 @Module({
   imports: [],

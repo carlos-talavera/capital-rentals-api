@@ -1,8 +1,8 @@
+import { LeadInterestCityOrderByInput } from '@/api/lead-interest-cities/dto';
+import { PropertyDetailOrderByInput } from '@/api/property-details/dto';
+import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { LeadInterestCityOrderByInput } from 'src/api/lead-interest-cities/dto';
-import { PropertyDetailOrderByInput } from 'src/api/property-details/dto';
-import { OrderByArg } from 'src/shared/utils';
 
 @InputType()
 export class LeadInterestOrderByInput {

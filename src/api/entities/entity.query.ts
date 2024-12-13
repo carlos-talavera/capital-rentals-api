@@ -1,17 +1,17 @@
-import { EntityType } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { BaseQuery } from 'src/shared/queries/base';
-import { QueryOptions } from 'src/shared/types';
-import {
-  TransactionOrderByInput,
-  TransactionWhereUniqueInput,
-} from '../transactions/dto';
 import {
   EntityOrderByInput,
   EntityWhereInput,
   EntityWhereUniqueInput,
-} from './dto';
-import { EntitySelect } from './models';
+} from '@/api/entities/dto';
+import { EntitySelect } from '@/api/entities/models';
+import {
+  TransactionOrderByInput,
+  TransactionWhereUniqueInput,
+} from '@/api/transactions/dto';
+import { AuthUser } from '@/shared/auth/models';
+import { BaseQuery } from '@/shared/queries/base';
+import { QueryOptions } from '@/shared/types';
+import { EntityType } from '@prisma/client';
 
 export class EntityQuery extends BaseQuery<
   EntitySelect['select'],

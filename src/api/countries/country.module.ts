@@ -1,6 +1,6 @@
+import { CountryResolver } from '@/api/countries/country.resolver';
+import { CountryService } from '@/api/countries/country.service';
 import { Module } from '@nestjs/common';
-import { CountryResolver } from './country.resolver';
-import { CountryService } from './country.service';
 
 @Module({
   imports: [],

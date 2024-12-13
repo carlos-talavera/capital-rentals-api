@@ -1,7 +1,7 @@
+import { EntityModule } from '@/api/entities/entity.module';
+import { PropertyOwnerResolver } from '@/api/property-owners/property-owner.resolver';
+import { PropertyOwnerService } from '@/api/property-owners/property-owner.service';
 import { Module } from '@nestjs/common';
-import { EntityModule } from '../entities/entity.module';
-import { PropertyOwnerResolver } from './property-owner.resolver';
-import { PropertyOwnerService } from './property-owner.service';
 
 @Module({
   imports: [EntityModule],

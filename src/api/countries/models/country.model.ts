@@ -1,5 +1,5 @@
+import { State } from '@/api/states/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { State } from 'src/api/states/models';
 
 @ObjectType()
 export class Country {

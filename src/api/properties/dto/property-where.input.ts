@@ -1,16 +1,12 @@
+import { AgencyFindOneWithoutPropertiesInput } from '@/api/agencies/dto';
+import { CityWhereInput } from '@/api/cities/dto';
+import { EntityWhereInput } from '@/api/entities/dto';
+import { PropertyAccessListRelationFilter } from '@/api/property-accesses/dto';
+import { PropertyDetailWhereInput } from '@/api/property-details/dto';
+import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { AgencyFindOneWithoutPropertiesInput } from 'src/api/agencies/dto';
-import { CityWhereInput } from 'src/api/cities/dto';
-import { EntityWhereInput } from 'src/api/entities/dto';
-import { PropertyAccessListRelationFilter } from 'src/api/property-accesses/dto';
-import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
-import { PropertyMediaListRelationFilter } from 'src/api/property-media/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-} from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class PropertyWhereInput {

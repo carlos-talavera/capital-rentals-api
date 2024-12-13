@@ -1,7 +1,7 @@
-import { EntitySelect } from 'src/api/entities/models';
-import { EntityConnectionSelect } from 'src/api/entity-connections/models';
-import { LeadInterestSelect } from 'src/api/lead-interests/models';
-import { ProfessionSelect } from 'src/api/professions/models';
+import { EntitySelect } from '@/api/entities/models';
+import { EntityConnectionSelect } from '@/api/entity-connections/models';
+import { LeadInterestSelect } from '@/api/lead-interests/models';
+import { ProfessionSelect } from '@/api/professions/models';
 
 interface LeadPrismaSelect {
   id?: boolean;

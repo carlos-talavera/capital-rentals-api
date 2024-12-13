@@ -1,9 +1,9 @@
+import { Entity } from '@/api/entities/models';
+import { EntityConnection } from '@/api/entity-connections/models';
+import { Profession } from '@/api/professions/models';
+import { Property } from '@/api/properties/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
-import { Entity } from 'src/api/entities/models';
-import { EntityConnection } from 'src/api/entity-connections/models';
-import { Profession } from 'src/api/professions/models';
-import { Property } from 'src/api/properties/models';
 
 @ObjectType()
 export class PropertyOwner {

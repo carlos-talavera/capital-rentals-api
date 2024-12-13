@@ -1,9 +1,9 @@
+import { StatesArgs } from '@/api/states/dto';
+import { State, StateSelect } from '@/api/states/models';
+import { StateQuery } from '@/api/states/state.query';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { StatesArgs } from './dto';
-import { State, StateSelect } from './models';
-import { StateQuery } from './state.query';
 
 @Injectable()
 export class StateService {

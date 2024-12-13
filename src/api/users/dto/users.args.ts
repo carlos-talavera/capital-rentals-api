@@ -1,6 +1,10 @@
+import {
+  UserOrderByInput,
+  UserWhereInput,
+  UserWhereUniqueInput,
+} from '@/api/users/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { IsOptional, Max, Min } from 'class-validator';
-import { UserOrderByInput, UserWhereInput, UserWhereUniqueInput } from './';
 
 @ArgsType()
 export class UsersArgs {

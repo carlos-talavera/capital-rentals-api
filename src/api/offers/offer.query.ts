@@ -1,16 +1,16 @@
-import { EntityType, OfferStatus } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { BaseQuery } from 'src/shared/queries/base';
-import { QueryOptions } from 'src/shared/types';
-import { EntityWhereUniqueInput } from '../entities/dto';
-import { Entity } from '../entities/models';
-import { TransactionWhereUniqueInput } from '../transactions/dto';
+import { EntityWhereUniqueInput } from '@/api/entities/dto';
+import { Entity } from '@/api/entities/models';
 import {
   OfferOrderByInput,
   OfferWhereInput,
   OfferWhereUniqueInput,
-} from './dto';
-import { OfferSelect } from './models';
+} from '@/api/offers/dto';
+import { OfferSelect } from '@/api/offers/models';
+import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
+import { AuthUser } from '@/shared/auth/models';
+import { BaseQuery } from '@/shared/queries/base';
+import { QueryOptions } from '@/shared/types';
+import { EntityType, OfferStatus } from '@prisma/client';
 
 export class OfferQuery extends BaseQuery<
   OfferSelect['select'],

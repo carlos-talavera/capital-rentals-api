@@ -1,5 +1,5 @@
+import { CityCreateOneWithoutLeadInterestCitiesInput } from '@/api/cities/dto';
 import { Field, InputType } from '@nestjs/graphql';
-import { CityCreateOneWithoutLeadInterestCitiesInput } from 'src/api/cities/dto';
 
 @InputType()
 export class LeadInterestCityCreateWithoutLeadInterestInput {

@@ -1,6 +1,6 @@
+import { ParticipantWhereInput } from '@/api/participants/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { ParticipantWhereInput } from './';
 
 @InputType()
 export class ParticipantListRelationFilter {

@@ -1,6 +1,6 @@
+import { AgentModule } from '@/api/agents/agent.module';
+import { PropertyAccessService } from '@/api/property-accesses/property-access.service';
 import { Module } from '@nestjs/common';
-import { AgentModule } from '../agents/agent.module';
-import { PropertyAccessService } from './property-access.service';
 
 @Module({
   imports: [AgentModule],

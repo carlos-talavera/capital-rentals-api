@@ -1,6 +1,6 @@
+import { EntityWhereInput } from '@/api/entities/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { EntityWhereInput } from './';
 
 @InputType()
 export class EntityListRelationFilter {

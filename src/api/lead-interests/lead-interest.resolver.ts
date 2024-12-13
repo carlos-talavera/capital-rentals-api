@@ -1,18 +1,18 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import {
-  GraphQLFields,
-  GraphQLWhere,
-  IGraphQLFields,
-} from 'src/shared/decorators';
 import {
   LeadInterestCreateInput,
   LeadInterestsArgs,
   LeadInterestUpdateInput,
   LeadInterestWhereUniqueInput,
-} from './dto';
-import { LeadInterestService } from './lead-interest.service';
-import { LeadInterest, LeadInterestSelect } from './models';
+} from '@/api/lead-interests/dto';
+import { LeadInterestService } from '@/api/lead-interests/lead-interest.service';
+import { LeadInterest, LeadInterestSelect } from '@/api/lead-interests/models';
+import { AuthUser } from '@/shared/auth/models';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from '@/shared/decorators';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => LeadInterest)
 export class LeadInterestResolver {

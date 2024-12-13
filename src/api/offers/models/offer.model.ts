@@ -1,7 +1,7 @@
+import { Entity } from '@/api/entities/models';
+import { Transaction } from '@/api/transactions/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { Currency, OfferStatus } from '@prisma/client';
-import { Entity } from 'src/api/entities/models';
-import { Transaction } from 'src/api/transactions/models';
 
 @ObjectType()
 export class Offer {

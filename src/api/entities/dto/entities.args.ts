@@ -1,10 +1,10 @@
-import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
 import {
   EntityOrderByInput,
   EntityWhereInput,
   EntityWhereUniqueInput,
-} from './';
+} from '@/api/entities/dto';
+import { ArgsType, Field, Int } from '@nestjs/graphql';
+import { IsOptional, Max, Min } from 'class-validator';
 
 @ArgsType()
 export class EntitiesArgs {

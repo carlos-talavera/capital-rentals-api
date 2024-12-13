@@ -1,8 +1,8 @@
+import { AgentResolver } from '@/api/agents/agent.resolver';
+import { AgentService } from '@/api/agents/agent.service';
+import { EntityModule } from '@/api/entities/entity.module';
+import { UserModule } from '@/api/users/user.module';
 import { Module } from '@nestjs/common';
-import { EntityModule } from '../entities/entity.module';
-import { UserModule } from '../users/user.module';
-import { AgentResolver } from './agent.resolver';
-import { AgentService } from './agent.service';
 
 @Module({
   imports: [UserModule, EntityModule],

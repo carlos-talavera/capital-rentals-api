@@ -1,10 +1,10 @@
-import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
 import {
   ParticipantOrderByInput,
   ParticipantWhereInput,
   ParticipantWhereUniqueInput,
-} from './';
+} from '@/api/participants/dto';
+import { ArgsType, Field, Int } from '@nestjs/graphql';
+import { IsOptional, Max, Min } from 'class-validator';
 
 @ArgsType()
 export class ParticipantsArgs {

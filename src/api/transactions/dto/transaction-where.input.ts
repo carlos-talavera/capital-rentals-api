@@ -1,9 +1,9 @@
+import { OfferListRelationFilter } from '@/api/offers/dto';
+import { ParticipantListRelationFilter } from '@/api/participants/dto';
+import { DateTimeFilter, NumberFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { TransactionStatus, TransactionType } from '@prisma/client';
 import { IsOptional } from 'class-validator';
-import { OfferListRelationFilter } from 'src/api/offers/dto';
-import { ParticipantListRelationFilter } from 'src/api/participants/dto';
-import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class TransactionWhereInput {

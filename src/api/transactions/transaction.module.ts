@@ -1,6 +1,6 @@
+import { TransactionResolver } from '@/api/transactions/transaction.resolver';
+import { TransactionService } from '@/api/transactions/transaction.service';
 import { Module } from '@nestjs/common';
-import { TransactionResolver } from './transaction.resolver';
-import { TransactionService } from './transaction.service';
 
 @Module({
   imports: [],

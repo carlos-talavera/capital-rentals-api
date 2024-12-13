@@ -1,9 +1,9 @@
-import { CitySelect } from 'src/api/cities/models';
-import { EntitySelect } from 'src/api/entities/models';
-import { PropertyAccessSelect } from 'src/api/property-accesses/models';
-import { PropertyDetailSelect } from 'src/api/property-details/models';
-import { PropertyMediaSelect } from 'src/api/property-media/models';
-import { TransactionSelect } from 'src/api/transactions/models';
+import { CitySelect } from '@/api/cities/models';
+import { EntitySelect } from '@/api/entities/models';
+import { PropertyAccessSelect } from '@/api/property-accesses/models';
+import { PropertyDetailSelect } from '@/api/property-details/models';
+import { PropertyMediaSelect } from '@/api/property-media/models';
+import { TransactionSelect } from '@/api/transactions/models';
 
 interface PropertyPrismaSelect {
   id?: boolean;

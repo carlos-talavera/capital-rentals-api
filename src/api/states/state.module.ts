@@ -1,6 +1,6 @@
+import { StateResolver } from '@/api/states/state.resolver';
+import { StateService } from '@/api/states/state.service';
 import { Module } from '@nestjs/common';
-import { StateResolver } from './state.resolver';
-import { StateService } from './state.service';
 
 @Module({
   imports: [],

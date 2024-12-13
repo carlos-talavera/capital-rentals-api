@@ -1,5 +1,5 @@
+import { PropertyOwnerWhereUniqueInput } from '@/api/property-owners/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
-import { PropertyOwnerWhereUniqueInput } from './';
 
 @ArgsType()
 export class PropertyOwnerArgs {

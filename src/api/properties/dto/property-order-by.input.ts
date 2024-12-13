@@ -1,10 +1,10 @@
+import { CityOrderByInput } from '@/api/cities/dto';
+import { EntityOrderByInput } from '@/api/entities/dto';
+import { PropertyDetailOrderByInput } from '@/api/property-details/dto';
+import { PropertyMediaOrderByInput } from '@/api/property-media/dto';
+import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { CityOrderByInput } from 'src/api/cities/dto';
-import { EntityOrderByInput } from 'src/api/entities/dto';
-import { PropertyDetailOrderByInput } from 'src/api/property-details/dto';
-import { PropertyMediaOrderByInput } from 'src/api/property-media/dto';
-import { OrderByArg } from 'src/shared/utils';
 
 @InputType()
 export class PropertyOrderByInput {

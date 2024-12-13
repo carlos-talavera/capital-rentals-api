@@ -1,6 +1,6 @@
-import { OfferSelect } from 'src/api/offers/models';
-import { ParticipantSelect } from 'src/api/participants/models';
-import { PropertySelect } from 'src/api/properties/models';
+import { OfferSelect } from '@/api/offers/models';
+import { ParticipantSelect } from '@/api/participants/models';
+import { PropertySelect } from '@/api/properties/models';
 
 interface TransactionPrismaSelect {
   id?: boolean;

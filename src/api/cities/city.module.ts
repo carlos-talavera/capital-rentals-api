@@ -1,6 +1,6 @@
+import { CityResolver } from '@/api/cities/city.resolver';
+import { CityService } from '@/api/cities/city.service';
 import { Module } from '@nestjs/common';
-import { CityResolver } from './city.resolver';
-import { CityService } from './city.service';
 
 @Module({
   imports: [],

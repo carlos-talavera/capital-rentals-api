@@ -1,5 +1,5 @@
-import { EntitySelect } from 'src/api/entities/models';
-import { PropertySelect } from 'src/api/properties/models';
+import { EntitySelect } from '@/api/entities/models';
+import { PropertySelect } from '@/api/properties/models';
 
 interface PropertyAccessPrismaSelect {
   id?: boolean;

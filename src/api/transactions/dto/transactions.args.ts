@@ -1,10 +1,10 @@
-import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
 import {
   TransactionOrderByInput,
   TransactionWhereInput,
   TransactionWhereUniqueInput,
-} from './';
+} from '@/api/transactions/dto';
+import { ArgsType, Field, Int } from '@nestjs/graphql';
+import { IsOptional, Max, Min } from 'class-validator';
 
 @ArgsType()
 export class TransactionsArgs {

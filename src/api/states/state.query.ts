@@ -1,12 +1,12 @@
-import { AuthUser } from 'src/shared/auth/models';
-import { BaseQuery } from 'src/shared/queries/base';
-import { QueryOptions } from 'src/shared/types';
 import {
   StateOrderByInput,
   StateWhereInput,
   StateWhereUniqueInput,
-} from './dto';
-import { StateSelect } from './models';
+} from '@/api/states/dto';
+import { StateSelect } from '@/api/states/models';
+import { AuthUser } from '@/shared/auth/models';
+import { BaseQuery } from '@/shared/queries/base';
+import { QueryOptions } from '@/shared/types';
 
 export class StateQuery extends BaseQuery<
   StateSelect['select'],

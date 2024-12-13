@@ -1,13 +1,13 @@
-import { Args, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
+import { CityService } from '@/api/cities/city.service';
+import { CitiesArgs } from '@/api/cities/dto';
+import { City, CitySelect } from '@/api/cities/models';
+import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
-} from 'src/shared/decorators';
-import { CityService } from './city.service';
-import { CitiesArgs } from './dto';
-import { City, CitySelect } from './models';
+} from '@/shared/decorators';
+import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => City)
 export class CityResolver {

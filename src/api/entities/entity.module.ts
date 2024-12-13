@@ -1,6 +1,6 @@
+import { EntityResolver } from '@/api/entities/entity.resolver';
+import { EntityService } from '@/api/entities/entity.service';
 import { Module } from '@nestjs/common';
-import { EntityResolver } from './entity.resolver';
-import { EntityService } from './entity.service';
 
 @Module({
   imports: [],

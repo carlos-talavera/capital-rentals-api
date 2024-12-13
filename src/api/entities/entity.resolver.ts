@@ -1,14 +1,14 @@
-import { NotFoundException } from '@nestjs/common';
-import { Args, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
+import { EntitiesArgs, EntityArgs } from '@/api/entities/dto';
+import { EntityService } from '@/api/entities/entity.service';
+import { Entity, EntitySelect } from '@/api/entities/models';
+import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
-} from 'src/shared/decorators';
-import { EntitiesArgs, EntityArgs } from './dto';
-import { EntityService } from './entity.service';
-import { Entity, EntitySelect } from './models';
+} from '@/shared/decorators';
+import { NotFoundException } from '@nestjs/common';
+import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Entity)
 export class EntityResolver {

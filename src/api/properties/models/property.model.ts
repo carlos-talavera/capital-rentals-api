@@ -1,10 +1,10 @@
+import { City } from '@/api/cities/models';
+import { Entity } from '@/api/entities/models';
+import { PropertyAccess } from '@/api/property-accesses/models';
+import { PropertyDetail } from '@/api/property-details/models';
+import { PropertyMedia } from '@/api/property-media/models';
+import { Transaction } from '@/api/transactions/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { City } from 'src/api/cities/models';
-import { Entity } from 'src/api/entities/models';
-import { PropertyAccess } from 'src/api/property-accesses/models';
-import { PropertyDetail } from 'src/api/property-details/models';
-import { PropertyMedia } from 'src/api/property-media/models';
-import { Transaction } from 'src/api/transactions/models';
 
 @ObjectType()
 export class Property {

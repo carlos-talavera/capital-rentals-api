@@ -1,4 +1,4 @@
-import { AuthUser } from 'src/shared/auth/models';
+import { AuthUser } from '@/shared/auth/models';
 import {
   BaseWhereInput,
   FieldKeys,
@@ -7,13 +7,13 @@ import {
   QueryData,
   QueryOptions,
   UniqueQueryData,
-} from 'src/shared/types';
+} from '@/shared/types';
 import {
   convertFieldsToSelect,
   deepMerge,
   OrderByArg,
   updateNestedConditions,
-} from 'src/shared/utils';
+} from '@/shared/utils';
 
 export abstract class BaseQuery<
   TSelect,

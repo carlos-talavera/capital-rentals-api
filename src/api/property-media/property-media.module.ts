@@ -1,5 +1,5 @@
+import { PropertyMediaService } from '@/api/property-media/property-media.service';
 import { Module } from '@nestjs/common';
-import { PropertyMediaService } from './property-media.service';
 
 @Module({
   imports: [],

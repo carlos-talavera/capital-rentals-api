@@ -1,5 +1,5 @@
+import { LeadWhereUniqueInput } from '@/api/leads/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
-import { LeadWhereUniqueInput } from './';
 
 @ArgsType()
 export class LeadArgs {

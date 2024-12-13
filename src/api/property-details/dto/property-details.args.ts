@@ -1,6 +1,9 @@
+import {
+  PropertyDetailOrderByInput,
+  PropertyDetailWhereInput,
+} from '@/api/property-details/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { IsOptional, Max, Min } from 'class-validator';
-import { PropertyDetailOrderByInput, PropertyDetailWhereInput } from './';
 
 @ArgsType()
 export class PropertyDetailsArgs {

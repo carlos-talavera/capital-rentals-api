@@ -1,12 +1,12 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { PropertyFurnishing, PropertyType } from '@prisma/client';
-import { IsOptional } from 'class-validator';
 import {
   BooleanFilter,
   DateTimeFilter,
   NumberFilter,
   StringFilter,
-} from 'src/shared/modules/filters/dto';
+} from '@/shared/modules';
+import { Field, InputType } from '@nestjs/graphql';
+import { PropertyFurnishing, PropertyType } from '@prisma/client';
+import { IsOptional } from 'class-validator';
 
 @InputType()
 export class PropertyDetailWhereInput {

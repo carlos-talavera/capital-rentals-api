@@ -1,8 +1,8 @@
+import { EntityOrderByInput } from '@/api/entities/dto';
+import { TransactionOrderByInput } from '@/api/transactions/dto';
+import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { EntityOrderByInput } from 'src/api/entities/dto';
-import { TransactionOrderByInput } from 'src/api/transactions/dto';
-import { OrderByArg } from 'src/shared/utils';
 
 @InputType()
 export class OfferOrderByInput {

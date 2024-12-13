@@ -1,5 +1,5 @@
+import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
-import { TransactionWhereUniqueInput } from './';
 
 @ArgsType()
 export class TransactionArgs {

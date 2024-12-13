@@ -1,6 +1,6 @@
+import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { OrderByArg } from 'src/shared/utils';
 
 @InputType()
 export class TransactionOrderByInput {

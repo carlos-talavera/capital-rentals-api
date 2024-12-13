@@ -1,7 +1,7 @@
+import { EntityOrderByInput } from '@/api/entities/dto';
+import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { EntityOrderByInput } from 'src/api/entities/dto';
-import { OrderByArg } from 'src/shared/utils';
 
 @InputType()
 export class ParticipantOrderByInput {

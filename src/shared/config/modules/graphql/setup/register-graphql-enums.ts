@@ -1,3 +1,4 @@
+import { OrderByArg } from '@/shared/utils';
 import { registerEnumType } from '@nestjs/graphql';
 import {
   Action,
@@ -16,7 +17,6 @@ import {
   TransactionStatus,
   TransactionType,
 } from '@prisma/client';
-import { OrderByArg } from 'src/shared/utils';
 
 function registerGraphQLEnums() {
   registerEnumType(PropertyFurnishing, {

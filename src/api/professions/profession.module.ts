@@ -1,6 +1,6 @@
+import { ProfessionResolver } from '@/api/professions/profession.resolver';
+import { ProfessionService } from '@/api/professions/profession.service';
 import { Module } from '@nestjs/common';
-import { ProfessionResolver } from './profession.resolver';
-import { ProfessionService } from './profession.service';
 
 @Module({
   imports: [],

@@ -1,6 +1,6 @@
+import { EntityModule } from '@/api/entities/entity.module';
+import { UserModule } from '@/api/users/user.module';
 import { Module } from '@nestjs/common';
-import { EntityModule } from '../entities/entity.module';
-import { UserModule } from '../users/user.module';
 import { AgencyResolver } from './agency.resolver';
 import { AgencyService } from './agency.service';
 

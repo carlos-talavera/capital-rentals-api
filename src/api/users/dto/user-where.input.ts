@@ -1,13 +1,13 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { Language } from '@prisma/client';
-import { IsOptional } from 'class-validator';
-import { EntityWhereInput } from 'src/api/entities/dto';
+import { EntityWhereInput } from '@/api/entities/dto';
 import {
   BooleanFilter,
   DateTimeFilter,
   NumberFilter,
   StringFilter,
-} from 'src/shared/modules/filters/dto';
+} from '@/shared/modules';
+import { Field, InputType } from '@nestjs/graphql';
+import { Language } from '@prisma/client';
+import { IsOptional } from 'class-validator';
 
 @InputType()
 export class UserWhereInput {

@@ -1,7 +1,6 @@
+import { DEVELOPMENT } from '@/shared/config/models/environment.enum';
+import { ConfigService } from '@/shared/config/modules/config.service';
 import { Global, Module } from '@nestjs/common';
-
-import { DEVELOPMENT } from '../models/environment.enum';
-import { ConfigService } from './config.service';
 
 @Global()
 @Module({

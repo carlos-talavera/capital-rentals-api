@@ -1,8 +1,8 @@
+import { EntityWhereUniqueEmailInput } from '@/api/entities/dto';
+import { UserCreateInput } from '@/api/users/dto';
 import { Field, InputType } from '@nestjs/graphql';
 
 import { ValidateIf } from 'class-validator';
-import { UserCreateInput } from 'src/api/users/dto';
-import { EntityWhereUniqueEmailInput } from '.';
 
 @InputType()
 export class EntityCreateOneForEmploymentInput {

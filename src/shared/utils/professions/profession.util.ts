@@ -1,5 +1,5 @@
-import { ProfessionQuery } from 'src/api/professions/profession.query';
-import { PrismaTransactionClient } from 'src/shared/types';
+import { ProfessionQuery } from '@/api/professions/profession.query';
+import { PrismaTransactionClient } from '@/shared/types';
 
 export async function getRealtorProfessionUuid(
   prisma: PrismaTransactionClient,

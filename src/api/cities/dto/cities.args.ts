@@ -1,6 +1,6 @@
+import { CityOrderByInput, CityWhereInput } from '@/api/cities/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { CityOrderByInput, CityWhereInput } from './';
 
 @ArgsType()
 export class CitiesArgs {

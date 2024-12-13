@@ -1,3 +1,5 @@
+import { EntityCreateInput } from '@/api/entities/dto';
+import { UserCreateOneWithoutInvitesInput } from '@/api/users/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import {
   IsEmail,
@@ -7,8 +9,6 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { EntityCreateInput } from 'src/api/entities/dto';
-import { UserCreateOneWithoutInvitesInput } from './';
 
 @InputType()
 export class UserCreateInput {

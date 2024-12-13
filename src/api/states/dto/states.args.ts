@@ -1,6 +1,6 @@
+import { StateOrderByInput, StateWhereInput } from '@/api/states/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { StateOrderByInput, StateWhereInput } from './';
 
 @ArgsType()
 export class StatesArgs {

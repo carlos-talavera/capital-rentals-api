@@ -1,3 +1,19 @@
+import {
+  AgencyCreateInput,
+  AgencyUpdateInput,
+  AgencyWhereUniqueInput,
+} from '@/api/agencies/dto';
+import { Agency, AgencySelect } from '@/api/agencies/models';
+import { AgentWhereUniqueInput } from '@/api/agents/dto';
+import { Agent, AgentSelect } from '@/api/agents/models';
+import { EntityArgs, EntityCreateInput } from '@/api/entities/dto';
+import { EntityService } from '@/api/entities/entity.service';
+import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
+import { UserService } from '@/api/users/user.service';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import { checkRecordExistence, getRealtorProfessionUuid } from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   ConnectionType,
@@ -5,25 +21,6 @@ import {
   InviteStatus,
   Prisma,
 } from '@prisma/client';
-import { EntityService } from 'src/api/entities/entity.service';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import {
-  checkRecordExistence,
-  getRealtorProfessionUuid,
-} from 'src/shared/utils';
-import { AgentWhereUniqueInput } from '../agents/dto';
-import { Agent, AgentSelect } from '../agents/models';
-import { EntityArgs, EntityCreateInput } from '../entities/dto';
-import { EntityConnectionQuery } from '../entity-connections/entity-connection.query';
-import { UserService } from '../users/user.service';
-import {
-  AgencyCreateInput,
-  AgencyUpdateInput,
-  AgencyWhereUniqueInput,
-} from './dto';
-import { Agency, AgencySelect } from './models';
 
 @Injectable()
 export class AgencyService {

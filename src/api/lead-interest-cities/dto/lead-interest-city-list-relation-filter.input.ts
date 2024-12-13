@@ -1,6 +1,6 @@
+import { LeadInterestCityWhereInput } from '@/api/lead-interest-cities/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { LeadInterestCityWhereInput } from './';
 
 @InputType()
 export class LeadInterestCityListRelationFilter {

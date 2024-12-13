@@ -1,5 +1,5 @@
+import { PrismaTransactionClient } from '@/shared/types';
 import { NotFoundException } from '@nestjs/common';
-import { PrismaTransactionClient } from 'src/shared/types';
 
 type PrismaModel = keyof PrismaTransactionClient;
 

@@ -1,21 +1,21 @@
+import { CityWhereUniqueInput } from '@/api/cities/dto';
+import { EntityWhereUniqueInput } from '@/api/entities/dto';
+import { Entity } from '@/api/entities/models';
+import {
+  LeadInterestOrderByInput,
+  LeadInterestWhereInput,
+  LeadInterestWhereUniqueInput,
+} from '@/api/lead-interests/dto';
+import { LeadInterestSelect } from '@/api/lead-interests/models';
+import { Profession } from '@/api/professions/models';
+import { AuthUser } from '@/shared/auth/models';
+import { BaseQuery } from '@/shared/queries/base';
+import { QueryOptions } from '@/shared/types';
 import {
   Currency,
   EntityInterestStatus,
   TransactionType,
 } from '@prisma/client';
-import { AuthUser } from 'src/shared/auth/models';
-import { BaseQuery } from 'src/shared/queries/base';
-import { QueryOptions } from 'src/shared/types';
-import { CityWhereUniqueInput } from '../cities/dto';
-import { EntityWhereUniqueInput } from '../entities/dto';
-import { Entity } from '../entities/models';
-import { Profession } from '../professions/models';
-import {
-  LeadInterestOrderByInput,
-  LeadInterestWhereInput,
-  LeadInterestWhereUniqueInput,
-} from './dto';
-import { LeadInterestSelect } from './models';
 
 export class LeadInterestQuery extends BaseQuery<
   LeadInterestSelect['select'],

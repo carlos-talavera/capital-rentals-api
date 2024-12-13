@@ -1,7 +1,7 @@
+import { PROPERTY_MEDIA_KEY_PREFIX } from '@/shared/constants';
+import { FileService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
-import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
-import { FileService } from 'src/shared/modules';
 
 @Injectable()
 export class PropertyMediaService {

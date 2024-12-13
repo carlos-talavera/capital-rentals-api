@@ -1,6 +1,6 @@
+import { Entity } from '@/api/entities/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
-import { Entity } from 'src/api/entities/models';
 
 @ObjectType()
 export class Participant {

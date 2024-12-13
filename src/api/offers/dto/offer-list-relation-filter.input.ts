@@ -1,6 +1,6 @@
+import { OfferWhereInput } from '@/api/offers/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { OfferWhereInput } from './';
 
 @InputType()
 export class OfferListRelationFilter {

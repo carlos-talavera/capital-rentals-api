@@ -1,6 +1,6 @@
+import { AgencyFindOneWithoutLeadMatchesInput } from '@/api/agencies/dto';
+import { TransactionFindOneWithoutLeadMatchesInput } from '@/api/transactions/dto';
 import { Field, InputType } from '@nestjs/graphql';
-import { AgencyFindOneWithoutLeadMatchesInput } from 'src/api/agencies/dto';
-import { TransactionFindOneWithoutLeadMatchesInput } from 'src/api/transactions/dto';
 
 @InputType()
 export class LeadMatchWhereInput {

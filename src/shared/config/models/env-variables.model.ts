@@ -1,10 +1,10 @@
-import * as Joi from '@hapi/joi';
 import Environment, {
   DEVELOPMENT,
   LOCAL,
   PRODUCTION,
   STAGING,
-} from './environment.enum';
+} from '@/shared/config/models/environment.enum';
+import * as Joi from '@hapi/joi';
 
 interface EnvVariables {
   NODE_ENV: Environment;

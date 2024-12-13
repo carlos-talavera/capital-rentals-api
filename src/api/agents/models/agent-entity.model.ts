@@ -1,9 +1,9 @@
+import { Entity } from '@/api/entities/models';
+import { EntityConnection } from '@/api/entity-connections/models';
+import { Profession } from '@/api/professions/models';
+import { PropertyAccess } from '@/api/property-accesses/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
-import { Entity } from 'src/api/entities/models';
-import { EntityConnection } from 'src/api/entity-connections/models';
-import { Profession } from 'src/api/professions/models';
-import { PropertyAccess } from 'src/api/property-accesses/models';
 
 @ObjectType()
 export class AgentEntity {

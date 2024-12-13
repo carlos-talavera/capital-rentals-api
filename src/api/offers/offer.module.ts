@@ -1,7 +1,7 @@
+import { OfferResolver } from '@/api/offers/offer.resolver';
+import { OfferService } from '@/api/offers/offer.service';
+import { TransactionModule } from '@/api/transactions/transaction.module';
 import { Module } from '@nestjs/common';
-import { TransactionModule } from '../transactions/transaction.module';
-import { OfferResolver } from './offer.resolver';
-import { OfferService } from './offer.service';
 
 @Module({
   imports: [TransactionModule],

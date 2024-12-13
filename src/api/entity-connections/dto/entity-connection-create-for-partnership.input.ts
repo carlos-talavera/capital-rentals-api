@@ -1,7 +1,7 @@
+import { AgencyCreateOneForPartnershipInput } from '@/api/agencies/dto';
+import { EntityCreateOneForPartnershipInput } from '@/api/entities/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { AgencyCreateOneForPartnershipInput } from 'src/api/agencies/dto';
-import { EntityCreateOneForPartnershipInput } from 'src/api/entities/dto';
 
 @InputType()
 export class EntityConnectionCreateForPartnershipInput {

@@ -1,8 +1,8 @@
+import { OfferCreateWithoutTransactionInput } from '@/api/offers/dto';
+import { PropertyCreateOneWithoutTransactionsInput } from '@/api/properties/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { TransactionType } from '@prisma/client';
 import { IsDateString, IsEnum, IsInt, IsOptional, Min } from 'class-validator';
-import { OfferCreateWithoutTransactionInput } from 'src/api/offers/dto';
-import { PropertyCreateOneWithoutTransactionsInput } from 'src/api/properties/dto';
 
 @InputType()
 export class TransactionCreateInput {

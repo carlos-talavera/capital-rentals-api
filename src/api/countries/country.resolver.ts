@@ -1,13 +1,13 @@
-import { Args, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
+import { CountryService } from '@/api/countries/country.service';
+import { CountriesArgs } from '@/api/countries/dto';
+import { Country, CountrySelect } from '@/api/countries/models';
+import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
-} from 'src/shared/decorators';
-import { CountryService } from './country.service';
-import { CountriesArgs } from './dto';
-import { Country, CountrySelect } from './models';
+} from '@/shared/decorators';
+import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Country)
 export class CountryResolver {

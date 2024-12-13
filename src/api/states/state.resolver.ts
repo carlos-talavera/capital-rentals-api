@@ -1,13 +1,13 @@
-import { Args, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
+import { StatesArgs } from '@/api/states/dto';
+import { State, StateSelect } from '@/api/states/models';
+import { StateService } from '@/api/states/state.service';
+import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
-} from 'src/shared/decorators';
-import { StatesArgs } from './dto';
-import { State, StateSelect } from './models';
-import { StateService } from './state.service';
+} from '@/shared/decorators';
+import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => State)
 export class StateResolver {

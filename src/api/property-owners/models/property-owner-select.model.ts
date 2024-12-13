@@ -1,7 +1,7 @@
-import { EntitySelect } from 'src/api/entities/models';
-import { EntityConnectionSelect } from 'src/api/entity-connections/models';
-import { ProfessionSelect } from 'src/api/professions/models';
-import { PropertySelect } from 'src/api/properties/models';
+import { EntitySelect } from '@/api/entities/models';
+import { EntityConnectionSelect } from '@/api/entity-connections/models';
+import { ProfessionSelect } from '@/api/professions/models';
+import { PropertySelect } from '@/api/properties/models';
 
 interface PropertyOwnerPrismaSelect {
   id?: boolean;

@@ -1,9 +1,9 @@
+import { UserCreateOneWithoutAuditLogsInput } from '@/api/users/dto';
+import { ModelIds } from '@/shared/modules/audit-logs/types';
 import { Field, InputType } from '@nestjs/graphql';
 import { Action, ModelType } from '@prisma/client';
 import { InputJsonValue } from '@prisma/client/runtime/library';
 import { IsEnum, IsObject } from 'class-validator';
-import { UserCreateOneWithoutAuditLogsInput } from 'src/api/users/dto';
-import { ModelIds } from '../types';
 
 @InputType()
 export class AuditLogCreateInput {

@@ -1,6 +1,5 @@
+import { CityWhereUniqueInput } from '@/api/cities/dto';
 import { Field, InputType } from '@nestjs/graphql';
-
-import { CityWhereUniqueInput } from '.';
 
 @InputType()
 export class CityCreateOneWithoutLeadInterestCitiesInput {

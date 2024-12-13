@@ -1,4 +1,4 @@
-import { CitySelect } from 'src/api/cities/models';
+import { CitySelect } from '@/api/cities/models';
 
 interface LeadInterestCityPrismaSelect {
   city?: CitySelect;

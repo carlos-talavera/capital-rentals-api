@@ -1,23 +1,23 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { EntityType, Prisma } from '@prisma/client';
-import { EntityService } from 'src/api/entities/entity.service';
-import { Entity, EntitySelect } from 'src/api/entities/models';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import {
-  checkRecordExistence,
-  formatCitiesForConnection,
-} from 'src/shared/utils';
-import { EntityQuery } from '../entities/entity.query';
+import { EntityQuery } from '@/api/entities/entity.query';
+import { EntityService } from '@/api/entities/entity.service';
+import { Entity, EntitySelect } from '@/api/entities/models';
 import {
   LeadArgs,
   LeadCreateInput,
   LeadsArgs,
   LeadUpdateInput,
   LeadWhereUniqueInput,
-} from './dto';
-import { Lead, LeadSelect } from './models';
+} from '@/api/leads/dto';
+import { Lead, LeadSelect } from '@/api/leads/models';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import {
+  checkRecordExistence,
+  formatCitiesForConnection,
+} from '@/shared/utils';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EntityType, Prisma } from '@prisma/client';
 
 @Injectable()
 export class LeadService {

@@ -1,9 +1,10 @@
+import { ProfessionsArgs } from '@/api/professions/dto';
+import { ProfessionSelect } from '@/api/professions/models';
+import { ProfessionQuery } from '@/api/professions/profession.query';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { ProfessionsArgs } from './dto';
-import { Profession, ProfessionSelect } from './models';
-import { ProfessionQuery } from './profession.query';
+import { Profession } from '@prisma/client';
 
 @Injectable()
 export class ProfessionService {

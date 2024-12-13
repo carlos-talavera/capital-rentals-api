@@ -1,7 +1,6 @@
+import { CountryOrderByInput, CountryWhereInput } from '@/api/countries/dto';
 import { ArgsType, Field } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { CountryOrderByInput } from './country-order-by.input';
-import { CountryWhereInput } from './country-where.input';
 
 @ArgsType()
 export class CountriesArgs {

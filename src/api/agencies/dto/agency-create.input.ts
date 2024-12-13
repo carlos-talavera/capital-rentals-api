@@ -1,6 +1,6 @@
+import { EntityCreateInput } from '@/api/entities/dto';
+import { UserCreateInput } from '@/api/users/dto';
 import { Field, InputType } from '@nestjs/graphql';
-import { EntityCreateInput } from 'src/api/entities/dto';
-import { UserCreateInput } from 'src/api/users/dto';
 
 @InputType()
 export class AgencyCreateInput extends UserCreateInput {

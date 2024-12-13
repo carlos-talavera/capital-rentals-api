@@ -1,10 +1,10 @@
+import { AgentModule } from '@/api/agents/agent.module';
+import { PropertyResolver } from '@/api/properties/property.resolver';
+import { PropertyService } from '@/api/properties/property.service';
+import { PropertyAccessModule } from '@/api/property-accesses/property-access.module';
+import { PropertyMediaModule } from '@/api/property-media/property-media.module';
+import { PropertyOwnerModule } from '@/api/property-owners/property-owner.module';
 import { Module } from '@nestjs/common';
-import { AgentModule } from '../agents/agent.module';
-import { PropertyAccessModule } from '../property-accesses/property-access.module';
-import { PropertyMediaModule } from '../property-media/property-media.module';
-import { PropertyOwnerModule } from '../property-owners/property-owner.module';
-import { PropertyResolver } from './property.resolver';
-import { PropertyService } from './property.service';
 
 @Module({
   imports: [

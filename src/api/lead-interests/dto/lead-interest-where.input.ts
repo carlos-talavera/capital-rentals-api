@@ -1,3 +1,8 @@
+import { AgencyFindOneWithoutLeadInterestsInput } from '@/api/agencies/dto';
+import { EntityWhereInput } from '@/api/entities/dto';
+import { LeadInterestCityListRelationFilter } from '@/api/lead-interest-cities/dto';
+import { PropertyDetailWhereInput } from '@/api/property-details/dto';
+import { DateTimeFilter, NumberFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import {
   Currency,
@@ -5,11 +10,6 @@ import {
   TransactionType,
 } from '@prisma/client';
 import { IsOptional } from 'class-validator';
-import { AgencyFindOneWithoutLeadInterestsInput } from 'src/api/agencies/dto';
-import { EntityWhereInput } from 'src/api/entities/dto';
-import { LeadInterestCityListRelationFilter } from 'src/api/lead-interest-cities/dto';
-import { PropertyDetailWhereInput } from 'src/api/property-details/dto';
-import { DateTimeFilter, NumberFilter } from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class LeadInterestWhereInput {

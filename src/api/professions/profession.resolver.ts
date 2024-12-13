@@ -1,13 +1,13 @@
-import { Args, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
+import { ProfessionsArgs } from '@/api/professions/dto';
+import { Profession, ProfessionSelect } from '@/api/professions/models';
+import { ProfessionService } from '@/api/professions/profession.service';
+import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
-} from 'src/shared/decorators';
-import { ProfessionsArgs } from './dto';
-import { Profession, ProfessionSelect } from './models';
-import { ProfessionService } from './profession.service';
+} from '@/shared/decorators';
+import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Profession)
 export class ProfessionResolver {

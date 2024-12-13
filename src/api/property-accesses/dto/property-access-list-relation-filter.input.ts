@@ -1,6 +1,6 @@
+import { PropertyAccessWhereInput } from '@/api/property-accesses/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
-import { PropertyAccessWhereInput } from './';
 
 @InputType()
 export class PropertyAccessListRelationFilter {

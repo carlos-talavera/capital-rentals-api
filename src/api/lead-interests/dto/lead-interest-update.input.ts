@@ -1,6 +1,6 @@
+import { PropertyDetailUpdateForLeadInput } from '@/api/property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsDateString, IsOptional, IsUUID, Min } from 'class-validator';
-import { PropertyDetailUpdateForLeadInput } from 'src/api/property-details/dto';
 
 @InputType()
 export class LeadInterestUpdateInput {

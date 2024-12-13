@@ -1,3 +1,4 @@
+import { EntityUpdateInput } from '@/api/entities/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import {
   IsEmail,
@@ -7,7 +8,6 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { EntityUpdateInput } from 'src/api/entities/dto';
 
 @InputType()
 export class UserUpdateInput {

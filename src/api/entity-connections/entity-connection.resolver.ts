@@ -1,19 +1,22 @@
-import { NotFoundException } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import {
-  GraphQLFields,
-  GraphQLWhere,
-  IGraphQLFields,
-} from 'src/shared/decorators';
 import {
   EntityConnectionArgs,
   EntityConnectionCreateForEmploymentInput,
   EntityConnectionCreateForPartnershipInput,
   EntityConnectionsArgs,
-} from './dto';
-import { EntityConnectionService } from './entity-connection.service';
-import { EntityConnection, EntityConnectionSelect } from './models';
+} from '@/api/entity-connections/dto';
+import { EntityConnectionService } from '@/api/entity-connections/entity-connection.service';
+import {
+  EntityConnection,
+  EntityConnectionSelect,
+} from '@/api/entity-connections/models';
+import { AuthUser } from '@/shared/auth/models';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from '@/shared/decorators';
+import { NotFoundException } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => EntityConnection)
 export class EntityConnectionResolver {

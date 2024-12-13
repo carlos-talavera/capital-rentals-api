@@ -1,9 +1,9 @@
+import { LeadMatchesArgs } from '@/api/lead-matches/dto';
+import { LeadMatchService } from '@/api/lead-matches/lead-match.service';
+import { LeadMatch, LeadMatchSelect } from '@/api/lead-matches/models';
+import { AuthUser } from '@/shared/auth/models';
+import { GraphQLFields, IGraphQLFields } from '@/shared/decorators';
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
-import { LeadMatchesArgs } from './dto';
-import { LeadMatchService } from './lead-match.service';
-import { LeadMatch, LeadMatchSelect } from './models';
 
 @Resolver(() => LeadMatch)
 export class LeadMatchResolver {

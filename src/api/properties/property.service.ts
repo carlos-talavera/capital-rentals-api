@@ -1,22 +1,22 @@
-import { Injectable } from '@nestjs/common';
-import { InviteStatus, Prisma } from '@prisma/client';
-import { PropertyAccessService } from 'src/api/property-accesses/property-access.service';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { checkRecordExistence } from 'src/shared/utils';
-import { AgentService } from '../agents/agent.service';
-import { PropertyMediaService } from '../property-media/property-media.service';
-import { PropertyOwnerService } from '../property-owners/property-owner.service';
+import { AgentService } from '@/api/agents/agent.service';
 import {
   PropertiesArgs,
   PropertyArgs,
   PropertyCreateInput,
   PropertyUpdateInput,
   PropertyWhereUniqueInput,
-} from './dto';
-import { Property, PropertySelect } from './models';
-import { PropertyQuery } from './property.query';
+} from '@/api/properties/dto';
+import { Property, PropertySelect } from '@/api/properties/models';
+import { PropertyQuery } from '@/api/properties/property.query';
+import { PropertyAccessService } from '@/api/property-accesses/property-access.service';
+import { PropertyMediaService } from '@/api/property-media/property-media.service';
+import { PropertyOwnerService } from '@/api/property-owners/property-owner.service';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import { checkRecordExistence } from '@/shared/utils';
+import { Injectable } from '@nestjs/common';
+import { InviteStatus, Prisma } from '@prisma/client';
 
 @Injectable()
 export class PropertyService {

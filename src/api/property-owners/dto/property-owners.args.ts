@@ -1,10 +1,10 @@
-import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
 import {
   PropertyOwnerOrderByInput,
   PropertyOwnerWhereInput,
   PropertyOwnerWhereUniqueInput,
-} from './';
+} from '@/api/property-owners/dto';
+import { ArgsType, Field, Int } from '@nestjs/graphql';
+import { IsOptional, Max, Min } from 'class-validator';
 
 @ArgsType()
 export class PropertyOwnersArgs {

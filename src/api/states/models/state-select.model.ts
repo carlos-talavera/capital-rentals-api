@@ -1,5 +1,5 @@
-import { CitySelect } from 'src/api/cities/models';
-import { CountrySelect } from 'src/api/countries/models';
+import { CitySelect } from '@/api/cities/models';
+import { CountrySelect } from '@/api/countries/models';
 
 interface StatePrismaSelect {
   id?: boolean;

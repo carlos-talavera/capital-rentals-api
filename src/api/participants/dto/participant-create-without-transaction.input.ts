@@ -1,7 +1,7 @@
+import { EntityCreateOneWithoutParticipantsInput } from '@/api/entities/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { ParticipantAccessLevel } from '@prisma/client';
 import { IsEnum, IsInt, Min } from 'class-validator';
-import { EntityCreateOneWithoutParticipantsInput } from 'src/api/entities/dto';
 
 @InputType()
 export class ParticipantCreateWithoutTransactionInput {

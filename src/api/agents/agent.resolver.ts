@@ -1,13 +1,13 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
-import { AuthUser } from 'src/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from 'src/shared/decorators';
-import { AgentService } from './agent.service';
+import { AgentService } from '@/api/agents/agent.service';
 import {
   AgentCreateInput,
   AgentUpdateInput,
   AgentWhereUniqueInput,
-} from './dto';
-import { Agent, AgentSelect } from './models';
+} from '@/api/agents/dto';
+import { Agent, AgentSelect } from '@/api/agents/models';
+import { AuthUser } from '@/shared/auth/models';
+import { GraphQLFields, IGraphQLFields } from '@/shared/decorators';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Agent)
 export class AgentResolver {

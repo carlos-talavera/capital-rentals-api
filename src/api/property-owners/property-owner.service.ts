@@ -1,21 +1,24 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { EntityType, InviteStatus, Prisma } from '@prisma/client';
-import { EntityService } from 'src/api/entities/entity.service';
-import { Entity, EntitySelect } from 'src/api/entities/models';
-import { AuthUser } from 'src/shared/auth/models';
-import { PROPERTY_MEDIA_KEY_PREFIX } from 'src/shared/constants';
-import { FileService, PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { checkRecordExistence } from 'src/shared/utils';
-import { EntityQuery } from '../entities/entity.query';
+import { EntityQuery } from '@/api/entities/entity.query';
+import { EntityService } from '@/api/entities/entity.service';
+import { Entity, EntitySelect } from '@/api/entities/models';
 import {
   PropertyOwnerArgs,
   PropertyOwnerCreateInput,
   PropertyOwnersArgs,
   PropertyOwnerUpdateInput,
   PropertyOwnerWhereUniqueInput,
-} from './dto';
-import { PropertyOwner, PropertyOwnerSelect } from './models';
+} from '@/api/property-owners/dto';
+import {
+  PropertyOwner,
+  PropertyOwnerSelect,
+} from '@/api/property-owners/models';
+import { AuthUser } from '@/shared/auth/models';
+import { PROPERTY_MEDIA_KEY_PREFIX } from '@/shared/constants';
+import { FileService, PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import { checkRecordExistence } from '@/shared/utils';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 
 @Injectable()
 export class PropertyOwnerService {

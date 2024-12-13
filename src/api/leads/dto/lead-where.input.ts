@@ -1,13 +1,9 @@
+import { EntityWhereInput } from '@/api/entities/dto';
+import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
 import { IsOptional } from 'class-validator';
-import { EntityWhereInput } from 'src/api/entities/dto';
-import { EntityConnectionListRelationFilter } from 'src/api/entity-connections/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-} from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class LeadWhereInput {

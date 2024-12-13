@@ -1,21 +1,21 @@
 import {
+  UserArgs,
+  UserCreateInput,
+  UsersArgs,
+  UserWhereUniqueInput,
+} from '@/api/users/dto';
+import { User, UserSelect } from '@/api/users/models';
+import { UserQuery } from '@/api/users/user.query';
+import { AuthUser } from '@/shared/auth/models';
+import { PrismaService } from '@/shared/modules';
+import { PrismaTransactionClient } from '@/shared/types';
+import { checkRecordExistence } from '@/shared/utils';
+import {
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { AuthUser } from 'src/shared/auth/models';
-import { PrismaService } from 'src/shared/modules';
-import { PrismaTransactionClient } from 'src/shared/types';
-import { checkRecordExistence } from 'src/shared/utils';
-import {
-  UserArgs,
-  UserCreateInput,
-  UsersArgs,
-  UserWhereUniqueInput,
-} from './dto';
-import { User, UserSelect } from './models';
-import { UserQuery } from './user.query';
 
 @Injectable()
 export class UserService {

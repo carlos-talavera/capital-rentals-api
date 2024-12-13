@@ -1,9 +1,5 @@
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-} from 'src/shared/modules/filters/dto';
 
 @InputType()
 export class CountryWhereInput {

@@ -1,10 +1,10 @@
+import { EntitiesArgs, EntityArgs } from '@/api/entities/dto';
+import { EntityQuery } from '@/api/entities/entity.query';
+import { Entity, EntitySelect } from '@/api/entities/models';
+import { AuthUser } from '@/shared/auth/models';
+import { FileService, PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
-import { AuthUser } from 'src/shared/auth/models';
-import { FileService, PrismaService } from 'src/shared/modules';
-import { EntitiesArgs, EntityArgs } from './dto';
-import { EntityQuery } from './entity.query';
-import { Entity, EntitySelect } from './models';
 
 @Injectable()
 export class EntityService {
