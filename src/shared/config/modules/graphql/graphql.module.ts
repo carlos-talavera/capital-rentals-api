@@ -53,8 +53,6 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
         ...configService.graphql,
         context: ({ req, res }) => ({ req, res }),
         formatError: (error: any) => {
-          console.log(error);
-
           const errorMessage =
             error.extensions?.originalError?.message ||
             error.message ||
@@ -66,7 +64,10 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
             name:
               error.extensions?.originalError?.error || 'Internal Server Error',
             code: error.extensions?.code || 'INTERNAL_SERVER_ERROR',
-            status: error.extensions?.exception?.status || 500,
+            status:
+              error.extensions?.status ||
+              error.extensions?.originalError?.statusCode ||
+              500,
             message: errorMessage || 'Something went wrong',
           };
 
