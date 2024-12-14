@@ -1,5 +1,5 @@
 import { EntityUpdateInput } from '@/api/entities/dto';
-import { ProfessionUpdateOneRequiredWithoutEntitiesNestedInput } from '@/api/professions/dto';
+import { ProfessionUpdateOneWithoutEntitiesInput } from '@/api/professions/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
@@ -8,9 +8,9 @@ import { IsOptional, ValidateNested } from 'class-validator';
 export class PropertyOwnerUpdateInput extends EntityUpdateInput {
   @IsOptional()
   @ValidateNested()
-  @Type(() => ProfessionUpdateOneRequiredWithoutEntitiesNestedInput)
-  @Field(() => ProfessionUpdateOneRequiredWithoutEntitiesNestedInput, {
+  @Type(() => ProfessionUpdateOneWithoutEntitiesInput)
+  @Field(() => ProfessionUpdateOneWithoutEntitiesInput, {
     nullable: true,
   })
-  profession?: ProfessionUpdateOneRequiredWithoutEntitiesNestedInput;
+  profession?: ProfessionUpdateOneWithoutEntitiesInput;
 }
