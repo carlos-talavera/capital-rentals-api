@@ -1,4 +1,4 @@
-import {
+import type {
   LeadMatchEntitySelect,
   LeadMatchInfoSelect,
 } from '@/api/lead-matches/models';

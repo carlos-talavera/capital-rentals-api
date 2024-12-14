@@ -1,13 +1,13 @@
-import {
+import type {
   ParticipantOrderByInput,
   ParticipantWhereInput,
   ParticipantWhereUniqueInput,
 } from '@/api/participants/dto';
-import { ParticipantSelect } from '@/api/participants/models';
-import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
-import { AuthUser } from '@/shared/auth/models';
+import type { ParticipantSelect } from '@/api/participants/models';
+import type { TransactionWhereUniqueInput } from '@/api/transactions/dto';
+import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
-import { QueryOptions } from '@/shared/types';
+import type { QueryOptions } from '@/shared/types';
 
 export class ParticipantQuery extends BaseQuery<
   ParticipantSelect['select'],

@@ -1,5 +1,5 @@
-import { AgentEntitySelect } from '@/api/agents/models';
-import { UserSelect } from '@/api/users/models';
+import type { AgentEntitySelect } from '@/api/agents/models';
+import type { UserSelect } from '@/api/users/models';
 
 interface AgentPrismaSelect {
   id?: boolean;

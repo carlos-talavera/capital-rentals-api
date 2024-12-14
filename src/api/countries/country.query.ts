@@ -1,12 +1,12 @@
-import {
+import type {
   CountryOrderByInput,
   CountryWhereInput,
   CountryWhereUniqueInput,
 } from '@/api/countries/dto';
-import { CountrySelect } from '@/api/countries/models';
-import { AuthUser } from '@/shared/auth/models';
+import type { CountrySelect } from '@/api/countries/models';
+import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
-import { QueryOptions } from '@/shared/types';
+import type { QueryOptions } from '@/shared/types';
 
 export class CountryQuery extends BaseQuery<
   CountrySelect['select'],

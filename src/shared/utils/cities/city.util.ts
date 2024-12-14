@@ -1,4 +1,4 @@
-import { LeadInterestCityCreateWithoutLeadInterestInput } from '@/api/lead-interest-cities/dto';
+import type { LeadInterestCityCreateWithoutLeadInterestInput } from '@/api/lead-interest-cities/dto';
 
 export function formatCitiesForConnection(
   cities: string[],

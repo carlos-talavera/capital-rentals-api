@@ -1,6 +1,7 @@
-import { AgentWhereUniqueInput } from '@/api/agents/dto';
+import type { AgentWhereUniqueInput } from '@/api/agents/dto';
 import { BaseQuery } from '@/shared/queries/base';
-import { InviteStatus, Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
+import { InviteStatus } from '@prisma/client';
 
 export class PropertyAccessQuery extends BaseQuery<
   Prisma.PropertyAccessSelect,

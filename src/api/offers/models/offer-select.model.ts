@@ -1,5 +1,5 @@
-import { EntitySelect } from '@/api/entities/models';
-import { TransactionSelect } from '@/api/transactions/models';
+import type { EntitySelect } from '@/api/entities/models';
+import type { TransactionSelect } from '@/api/transactions/models';
 
 interface OfferPrismaSelect {
   id?: boolean;

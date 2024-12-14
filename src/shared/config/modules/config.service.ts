@@ -1,8 +1,7 @@
-import ENV_VARIABLES_SCHEMA, {
-  EnvVariables,
-} from '@/shared/config/models/env-variables.model';
+import type { EnvVariables } from '@/shared/config/models/env-variables.model';
+import ENV_VARIABLES_SCHEMA from '@/shared/config/models/env-variables.model';
 import { InternalServerErrorException } from '@nestjs/common';
-import { GqlModuleOptions } from '@nestjs/graphql';
+import type { GqlModuleOptions } from '@nestjs/graphql';
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
 

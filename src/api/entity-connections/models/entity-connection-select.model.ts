@@ -1,4 +1,4 @@
-import { EntitySelect } from '@/api/entities/models';
+import type { EntitySelect } from '@/api/entities/models';
 
 interface EntityConnectionPrismaSelect {
   id?: boolean;

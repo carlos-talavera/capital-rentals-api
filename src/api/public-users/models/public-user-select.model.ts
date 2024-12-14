@@ -1,4 +1,4 @@
-import { PublicUserEntitySelect } from './';
+import type { PublicUserEntitySelect } from './';
 
 interface PublicUserPrismaSelect {
   uuid?: boolean;

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
-import { ModelSelect } from '@/shared/types/queries/model-select.type';
-import { PathTypeMap } from '@/shared/types/queries/path-type-map.type';
+import type { ModelSelect } from '@/shared/types/queries/model-select.type';
+import type { PathTypeMap } from '@/shared/types/queries/path-type-map.type';
 
 type IsDate<T> = T extends Date ? true : false;
 

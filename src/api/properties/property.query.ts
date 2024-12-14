@@ -1,14 +1,14 @@
-import { AgentWhereUniqueInput } from '@/api/agents/dto';
-import { Entity } from '@/api/entities/models';
-import {
+import type { AgentWhereUniqueInput } from '@/api/agents/dto';
+import type { Entity } from '@/api/entities/models';
+import type {
   PropertyOrderByInput,
   PropertyWhereInput,
   PropertyWhereUniqueInput,
 } from '@/api/properties/dto';
-import { PropertySelect } from '@/api/properties/models';
-import { AuthUser } from '@/shared/auth/models';
+import type { PropertySelect } from '@/api/properties/models';
+import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
-import { QueryOptions } from '@/shared/types';
+import type { QueryOptions } from '@/shared/types';
 
 export class PropertyQuery extends BaseQuery<
   PropertySelect['select'],

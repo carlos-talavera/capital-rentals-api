@@ -1,4 +1,5 @@
-import Environment, {
+import type Environment from '@/shared/config/models/environment.enum';
+import {
   DEVELOPMENT,
   LOCAL,
   PRODUCTION,

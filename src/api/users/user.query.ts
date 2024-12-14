@@ -1,12 +1,12 @@
-import {
+import type {
   UserOrderByInput,
   UserWhereInput,
   UserWhereUniqueInput,
 } from '@/api/users/dto';
-import { UserSelect } from '@/api/users/models';
-import { AuthUser } from '@/shared/auth/models';
+import type { UserSelect } from '@/api/users/models';
+import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
-import { QueryOptions } from '@/shared/types';
+import type { QueryOptions } from '@/shared/types';
 
 export class UserQuery extends BaseQuery<
   UserSelect['select'],

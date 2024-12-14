@@ -1,12 +1,12 @@
-import {
+import type {
   CityOrderByInput,
   CityWhereInput,
   CityWhereUniqueInput,
 } from '@/api/cities/dto';
-import { CitySelect } from '@/api/cities/models';
-import { AuthUser } from '@/shared/auth/models';
+import type { CitySelect } from '@/api/cities/models';
+import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
-import { QueryOptions } from '@/shared/types';
+import type { QueryOptions } from '@/shared/types';
 
 export class CityQuery extends BaseQuery<
   CitySelect['select'],

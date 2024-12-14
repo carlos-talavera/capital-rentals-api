@@ -1,5 +1,5 @@
-import { AuthUser } from '@/shared/auth/models';
-import {
+import type { AuthUser } from '@/shared/auth/models';
+import type {
   BaseWhereInput,
   FieldKeys,
   ModelSelect,
