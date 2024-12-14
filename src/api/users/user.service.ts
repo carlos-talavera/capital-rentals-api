@@ -11,11 +11,11 @@ import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { checkRecordExistence } from '@/shared/utils';
 import {
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class UserService {
@@ -51,7 +51,11 @@ export class UserService {
     });
 
     if (userExists) {
-      throw new ConflictException('User already exists');
+      throw new GraphQLError('User already exists', {
+        extensions: {
+          code: 'USER_ALREADY_EXISTS',
+        },
+      });
     }
 
     if (!data.invitedBy) return;
