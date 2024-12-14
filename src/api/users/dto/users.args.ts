@@ -4,7 +4,8 @@ import {
   UserWhereUniqueInput,
 } from '@/api/users/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class UsersArgs {
@@ -18,14 +19,20 @@ export class UsersArgs {
   take?: number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => UserWhereUniqueInput)
   @Field(() => UserWhereUniqueInput, { nullable: true })
   cursor?: UserWhereUniqueInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => UserOrderByInput)
   @Field(() => UserOrderByInput, { nullable: true })
   orderBy?: UserOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => UserWhereInput)
   @Field(() => UserWhereInput, { nullable: true })
   where?: UserWhereInput;
 }

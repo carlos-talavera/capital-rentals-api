@@ -3,7 +3,8 @@ import {
   LeadInterestWhereInput,
 } from '@/api/lead-interests/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class LeadInterestsArgs {
@@ -17,10 +18,14 @@ export class LeadInterestsArgs {
   take?: number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadInterestOrderByInput)
   @Field(() => LeadInterestOrderByInput, { nullable: true })
   orderBy?: LeadInterestOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadInterestWhereInput)
   @Field(() => LeadInterestWhereInput, { nullable: true })
   where?: LeadInterestWhereInput;
 }

@@ -4,7 +4,8 @@ import {
   EntityWhereUniqueInput,
 } from '@/api/entities/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class EntitiesArgs {
@@ -18,14 +19,20 @@ export class EntitiesArgs {
   take?: number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereUniqueInput)
   @Field(() => EntityWhereUniqueInput, { nullable: true })
   cursor?: EntityWhereUniqueInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityOrderByInput)
   @Field(() => EntityOrderByInput, { nullable: true })
   orderBy?: EntityOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   where?: EntityWhereInput;
 }

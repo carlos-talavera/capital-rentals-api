@@ -1,6 +1,7 @@
 import { PropertyDetailUpdateForPropertyOwnerInput } from '@/api/property-details/dto';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, IsUUID, ValidateNested } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 
 @InputType()
@@ -15,6 +16,8 @@ export class PropertyUpdateInput {
   mediaToRemove?: string[];
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyDetailUpdateForPropertyOwnerInput)
   @Field(() => PropertyDetailUpdateForPropertyOwnerInput, { nullable: true })
   details?: PropertyDetailUpdateForPropertyOwnerInput;
 }

@@ -3,7 +3,8 @@ import { ParticipantListRelationFilter } from '@/api/participants/dto';
 import { DateTimeFilter, NumberFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { TransactionStatus, TransactionType } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class TransactionWhereInput {
@@ -32,10 +33,14 @@ export class TransactionWhereInput {
   maxTenants?: NumberFilter | number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => OfferListRelationFilter)
   @Field(() => OfferListRelationFilter, { nullable: true })
   offers?: OfferListRelationFilter;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => ParticipantListRelationFilter)
   @Field(() => ParticipantListRelationFilter, { nullable: true })
   participants?: ParticipantListRelationFilter;
 

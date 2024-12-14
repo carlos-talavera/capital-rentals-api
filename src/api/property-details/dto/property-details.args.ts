@@ -3,7 +3,8 @@ import {
   PropertyDetailWhereInput,
 } from '@/api/property-details/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class PropertyDetailsArgs {
@@ -17,10 +18,14 @@ export class PropertyDetailsArgs {
   take?: number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyDetailOrderByInput)
   @Field(() => PropertyDetailOrderByInput, { nullable: true })
   orderBy?: PropertyDetailOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyDetailWhereInput)
   @Field(() => PropertyDetailWhereInput, { nullable: true })
   where?: PropertyDetailWhereInput;
 }

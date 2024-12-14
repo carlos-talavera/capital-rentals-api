@@ -3,7 +3,8 @@ import { PropertyWhereInput } from '@/api/properties/dto';
 import { NumberFilter } from '@/shared/modules';
 import { Field, GraphQLISODateTime, InputType } from '@nestjs/graphql';
 import { InviteStatus } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class PropertyAccessWhereInput {
@@ -20,10 +21,14 @@ export class PropertyAccessWhereInput {
   status?: InviteStatus;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyWhereInput)
   @Field(() => PropertyWhereInput, { nullable: true })
   property?: PropertyWhereInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   agent?: EntityWhereInput;
 

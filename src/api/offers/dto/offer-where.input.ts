@@ -3,7 +3,8 @@ import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
 import { DateTimeFilter, NumberFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Currency, OfferStatus } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class OfferWhereInput {
@@ -31,6 +32,8 @@ export class OfferWhereInput {
   status?: OfferStatus;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   entity?: EntityWhereInput;
 

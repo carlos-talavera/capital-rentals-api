@@ -1,6 +1,8 @@
 import { StateWhereInput } from '@/api/states/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
+import { Type } from 'class-transformer';
+import { ValidateNested } from 'class-validator';
 
 @InputType()
 export class CityWhereInput {
@@ -13,6 +15,8 @@ export class CityWhereInput {
   @Field(() => StringFilter, { nullable: true })
   name?: StringFilter | string;
 
+  @ValidateNested()
+  @Type(() => StateWhereInput)
   @Field(() => StateWhereInput, { nullable: true })
   state?: StateWhereInput;
 

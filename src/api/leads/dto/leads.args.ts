@@ -4,7 +4,8 @@ import {
   LeadWhereUniqueInput,
 } from '@/api/leads/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class LeadsArgs {
@@ -18,14 +19,20 @@ export class LeadsArgs {
   take?: number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadWhereUniqueInput)
   @Field(() => LeadWhereUniqueInput, { nullable: true })
   cursor?: LeadWhereUniqueInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadOrderByInput)
   @Field(() => LeadOrderByInput, { nullable: true })
   orderBy?: LeadOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadWhereInput)
   @Field(() => LeadWhereInput, { nullable: true })
   where?: LeadWhereInput;
 }

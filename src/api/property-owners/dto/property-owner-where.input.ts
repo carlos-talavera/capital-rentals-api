@@ -4,7 +4,8 @@ import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class PropertyOwnerWhereInput {
@@ -41,18 +42,26 @@ export class PropertyOwnerWhereInput {
   avatar?: StringFilter | string;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => AgencyFindOneWithoutLeadsInput)
   @Field(() => AgencyFindOneWithoutLeadsInput, { nullable: true })
   agency?: AgencyFindOneWithoutLeadsInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   createdBy?: EntityWhereInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityConnectionListRelationFilter)
   @Field(() => EntityConnectionListRelationFilter, { nullable: true })
   connections?: EntityConnectionListRelationFilter;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityConnectionListRelationFilter)
   @Field(() => EntityConnectionListRelationFilter, { nullable: true })
   connectionOf?: EntityConnectionListRelationFilter;
 

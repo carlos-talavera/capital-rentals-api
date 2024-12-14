@@ -2,7 +2,15 @@ import { OfferCreateWithoutTransactionInput } from '@/api/offers/dto';
 import { PropertyCreateOneWithoutTransactionsInput } from '@/api/properties/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { TransactionType } from '@prisma/client';
-import { IsDateString, IsEnum, IsInt, IsOptional, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 @InputType()
 export class TransactionCreateInput {
@@ -20,9 +28,13 @@ export class TransactionCreateInput {
   @Field(() => Int, { nullable: true })
   maxTenants?: number;
 
+  @ValidateNested()
+  @Type(() => PropertyCreateOneWithoutTransactionsInput)
   @Field(() => PropertyCreateOneWithoutTransactionsInput)
   property: PropertyCreateOneWithoutTransactionsInput;
 
+  @ValidateNested()
+  @Type(() => OfferCreateWithoutTransactionInput)
   @Field(() => OfferCreateWithoutTransactionInput)
   offer: OfferCreateWithoutTransactionInput;
 }

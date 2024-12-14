@@ -3,10 +3,13 @@ import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
 import { DateTimeFilter, NumberFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class ParticipantWhereInput {
+  @ValidateNested()
+  @Type(() => TransactionWhereUniqueInput)
   @Field(() => TransactionWhereUniqueInput)
   transaction: TransactionWhereUniqueInput;
 
@@ -31,6 +34,8 @@ export class ParticipantWhereInput {
   status?: ParticipantStatus;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   entity?: EntityWhereInput;
 

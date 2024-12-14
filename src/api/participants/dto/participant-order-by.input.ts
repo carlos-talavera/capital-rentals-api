@@ -1,7 +1,8 @@
 import { EntityOrderByInput } from '@/api/entities/dto';
 import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class ParticipantOrderByInput {
@@ -26,6 +27,8 @@ export class ParticipantOrderByInput {
   status?: OrderByArg;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityOrderByInput)
   @Field(() => EntityOrderByInput, { nullable: true })
   entity?: EntityOrderByInput;
 

@@ -2,7 +2,8 @@ import { LeadInterestCityOrderByInput } from '@/api/lead-interest-cities/dto';
 import { PropertyDetailOrderByInput } from '@/api/property-details/dto';
 import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class LeadInterestOrderByInput {
@@ -43,10 +44,14 @@ export class LeadInterestOrderByInput {
   status?: OrderByArg;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadInterestCityOrderByInput)
   @Field(() => LeadInterestCityOrderByInput, { nullable: true })
   cities?: LeadInterestCityOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyDetailOrderByInput)
   @Field(() => PropertyDetailOrderByInput, { nullable: true })
   interestDetails?: PropertyDetailOrderByInput;
 

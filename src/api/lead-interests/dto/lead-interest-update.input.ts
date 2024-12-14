@@ -1,6 +1,13 @@
 import { PropertyDetailUpdateForLeadInput } from '@/api/property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsDateString, IsOptional, IsUUID, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsOptional,
+  IsUUID,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 @InputType()
 export class LeadInterestUpdateInput {
@@ -35,6 +42,8 @@ export class LeadInterestUpdateInput {
   citiesToRemove?: number[];
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyDetailUpdateForLeadInput)
   @Field(() => PropertyDetailUpdateForLeadInput, { nullable: true })
   interestDetails?: PropertyDetailUpdateForLeadInput;
 }

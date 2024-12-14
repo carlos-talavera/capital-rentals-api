@@ -7,7 +7,8 @@ import {
 } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Language } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class UserWhereInput {
@@ -36,10 +37,14 @@ export class UserWhereInput {
   language?: Language;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   entity?: EntityWhereInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => UserWhereInput)
   @Field(() => UserWhereInput, { nullable: true })
   invitedBy?: UserWhereInput;
 

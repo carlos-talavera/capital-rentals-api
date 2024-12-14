@@ -1,7 +1,8 @@
 import { CountryWhereInput } from '@/api/countries/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class StateWhereInput {
@@ -18,6 +19,8 @@ export class StateWhereInput {
   name?: StringFilter | string;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => CountryWhereInput)
   @Field(() => CountryWhereInput, { nullable: true })
   country?: CountryWhereInput;
 

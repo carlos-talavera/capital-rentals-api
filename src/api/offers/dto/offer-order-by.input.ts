@@ -2,7 +2,8 @@ import { EntityOrderByInput } from '@/api/entities/dto';
 import { TransactionOrderByInput } from '@/api/transactions/dto';
 import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class OfferOrderByInput {
@@ -27,10 +28,14 @@ export class OfferOrderByInput {
   status?: OrderByArg;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityOrderByInput)
   @Field(() => EntityOrderByInput, { nullable: true })
   entity?: EntityOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => TransactionOrderByInput)
   @Field(() => TransactionOrderByInput, { nullable: true })
   transaction?: TransactionOrderByInput;
 

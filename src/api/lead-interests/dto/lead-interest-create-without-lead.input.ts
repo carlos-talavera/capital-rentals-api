@@ -1,7 +1,14 @@
 import { PropertyDetailCreateForLeadInput } from '@/api/property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { Currency, TransactionType } from '@prisma/client';
-import { IsDateString, IsEnum, IsUUID, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsEnum,
+  IsUUID,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 @InputType()
 export class LeadInterestCreateWithoutLeadInput {
@@ -33,6 +40,8 @@ export class LeadInterestCreateWithoutLeadInput {
   @Field(() => [String])
   cities: string[];
 
+  @ValidateNested()
+  @Type(() => PropertyDetailCreateForLeadInput)
   @Field(() => PropertyDetailCreateForLeadInput)
   interestDetails: PropertyDetailCreateForLeadInput;
 }

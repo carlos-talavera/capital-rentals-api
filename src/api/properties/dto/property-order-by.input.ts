@@ -4,7 +4,8 @@ import { PropertyDetailOrderByInput } from '@/api/property-details/dto';
 import { PropertyMediaOrderByInput } from '@/api/property-media/dto';
 import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class PropertyOrderByInput {
@@ -21,18 +22,26 @@ export class PropertyOrderByInput {
   code?: OrderByArg;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityOrderByInput)
   @Field(() => EntityOrderByInput, { nullable: true })
   owner?: EntityOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyMediaOrderByInput)
   @Field(() => PropertyMediaOrderByInput, { nullable: true })
   media?: PropertyMediaOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => CityOrderByInput)
   @Field(() => CityOrderByInput, { nullable: true })
   city?: CityOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyDetailOrderByInput)
   @Field(() => PropertyDetailOrderByInput, { nullable: true })
   details?: PropertyDetailOrderByInput;
 

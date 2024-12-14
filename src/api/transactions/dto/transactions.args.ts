@@ -4,7 +4,8 @@ import {
   TransactionWhereUniqueInput,
 } from '@/api/transactions/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class TransactionsArgs {
@@ -18,14 +19,20 @@ export class TransactionsArgs {
   take?: number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => TransactionWhereUniqueInput)
   @Field(() => TransactionWhereUniqueInput, { nullable: true })
   cursor?: TransactionWhereUniqueInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => TransactionOrderByInput)
   @Field(() => TransactionOrderByInput, { nullable: true })
   orderBy?: TransactionOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => TransactionWhereInput)
   @Field(() => TransactionWhereInput, { nullable: true })
   where?: TransactionWhereInput;
 }

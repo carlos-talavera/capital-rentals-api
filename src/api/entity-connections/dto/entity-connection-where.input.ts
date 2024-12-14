@@ -3,7 +3,8 @@ import { EntityWhereInput } from '@/api/entities/dto';
 import { DateTimeFilter, NumberFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { ConnectionType, InviteStatus } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class EntityConnectionWhereInput {
@@ -24,14 +25,20 @@ export class EntityConnectionWhereInput {
   type?: ConnectionType;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => AgencyFindOneWithoutEntityConnectionsInput)
   @Field(() => AgencyFindOneWithoutEntityConnectionsInput, { nullable: true })
   agency?: AgencyFindOneWithoutEntityConnectionsInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   entity?: EntityWhereInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   entityOf?: EntityWhereInput;
 

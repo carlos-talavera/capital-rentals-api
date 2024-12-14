@@ -4,7 +4,8 @@ import {
   PropertyOwnerWhereUniqueInput,
 } from '@/api/property-owners/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
-import { IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class PropertyOwnersArgs {
@@ -18,14 +19,20 @@ export class PropertyOwnersArgs {
   take?: number;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyOwnerWhereUniqueInput)
   @Field(() => PropertyOwnerWhereUniqueInput, { nullable: true })
   cursor?: PropertyOwnerWhereUniqueInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyOwnerOrderByInput)
   @Field(() => PropertyOwnerOrderByInput, { nullable: true })
   orderBy?: PropertyOwnerOrderByInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyOwnerWhereInput)
   @Field(() => PropertyOwnerWhereInput, { nullable: true })
   where?: PropertyOwnerWhereInput;
 }

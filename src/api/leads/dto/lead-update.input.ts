@@ -1,11 +1,14 @@
 import { EntityUpdateInput } from '@/api/entities/dto';
 import { ProfessionUpdateOneRequiredWithoutEntitiesNestedInput } from '@/api/professions/dto';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class LeadUpdateInput extends EntityUpdateInput {
   @IsOptional()
+  @ValidateNested()
+  @Type(() => ProfessionUpdateOneRequiredWithoutEntitiesNestedInput)
   @Field(() => ProfessionUpdateOneRequiredWithoutEntitiesNestedInput, {
     nullable: true,
   })

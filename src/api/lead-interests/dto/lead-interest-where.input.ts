@@ -9,7 +9,8 @@ import {
   EntityInterestStatus,
   TransactionType,
 } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class LeadInterestWhereInput {
@@ -50,18 +51,26 @@ export class LeadInterestWhereInput {
   status?: EntityInterestStatus;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => AgencyFindOneWithoutLeadInterestsInput)
   @Field(() => AgencyFindOneWithoutLeadInterestsInput, { nullable: true })
   agency?: AgencyFindOneWithoutLeadInterestsInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   entity?: EntityWhereInput;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadInterestCityListRelationFilter)
   @Field(() => LeadInterestCityListRelationFilter, { nullable: true })
   cities?: LeadInterestCityListRelationFilter;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyDetailWhereInput)
   @Field(() => PropertyDetailWhereInput, { nullable: true })
   interestDetails?: PropertyDetailWhereInput;
 
