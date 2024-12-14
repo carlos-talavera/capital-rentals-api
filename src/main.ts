@@ -17,6 +17,8 @@ async function bootstrap() {
     graphqlUploadExpress({ maxFileSize: 1024 * 1024 * 10, maxFiles: 10 }),
   );
 
+  app.enableCors();
+
   await app.listen(PORT);
 }
 bootstrap();
