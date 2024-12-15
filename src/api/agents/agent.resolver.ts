@@ -1,5 +1,6 @@
 import { AgentService } from '@/api/agents/agent.service';
 import {
+  AgentArgs,
   AgentCreateInput,
   AgentUpdateInput,
   AgentWhereUniqueInput,
@@ -7,11 +8,27 @@ import {
 import { Agent, AgentSelect } from '@/api/agents/models';
 import { AuthUser } from '@/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from '@/shared/decorators';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { NotFoundException } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Agent)
 export class AgentResolver {
   constructor(private readonly agentService: AgentService) {}
+
+  @Query(() => Agent)
+  public async agent(
+    @Args() args: AgentArgs,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
+  ): Promise<Agent> {
+    const response = await this.agentService.findOne(args, fields, user);
+
+    if (!response) {
+      throw new NotFoundException();
+    }
+
+    return response;
+  }
 
   @Mutation(() => Agent)
   public async createAgent(

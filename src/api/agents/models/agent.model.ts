@@ -23,6 +23,9 @@ export class Agent {
   @Field(() => Language)
   language?: Language;
 
+  @Field(() => Boolean, { nullable: true })
+  isAgencyAccount?: boolean;
+
   @Field(() => AgentEntity)
   entity?: AgentEntity;
 

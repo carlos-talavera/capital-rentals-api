@@ -1,6 +1,7 @@
 import { AgencyWhereUniqueInput } from '@/api/agencies/dto';
 import { Agency } from '@/api/agencies/models';
 import {
+  AgentArgs,
   AgentCreateInput,
   AgentUpdateInput,
   AgentWhereUniqueInput,
@@ -8,6 +9,7 @@ import {
 import { Agent, AgentSelect } from '@/api/agents/models';
 import { EntityService } from '@/api/entities/entity.service';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
+import { UserQuery } from '@/api/users/user.query';
 import { UserService } from '@/api/users/user.service';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
@@ -23,6 +25,24 @@ export class AgentService {
     private readonly userService: UserService,
     private readonly entityService: EntityService,
   ) {}
+
+  public async findOne(
+    { where }: AgentArgs,
+    { select }: AgentSelect,
+    user: AuthUser,
+  ): Promise<Agent> {
+    const query = new UserQuery(select, where, user);
+
+    return this.prismaService.$transaction(async (prisma) => {
+      const agency = await this.getAgency(prisma, user);
+
+      const response: Agent = await prisma.user.findFirst(query.build());
+
+      if (agency) response.isAgencyAccount = true;
+
+      return response;
+    });
+  }
 
   public async create(
     data: AgentCreateInput,
@@ -72,7 +92,7 @@ export class AgentService {
 
     const connection = await prisma.entityConnection.findFirst(query.build());
 
-    return connection.entityOf;
+    return connection?.entityOf;
   }
 
   public async validateIsPartOfAgency(
