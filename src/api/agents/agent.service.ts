@@ -11,10 +11,14 @@ import { EntityService } from '@/api/entities/entity.service';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { UserQuery } from '@/api/users/user.query';
 import { UserService } from '@/api/users/user.service';
+import { Workspace, WorkspaceSelect } from '@/api/workspaces/models';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { getRealtorProfessionUuid } from '@/shared/utils';
+import {
+  convertSelectToFields,
+  getRealtorProfessionUuid,
+} from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
 
@@ -33,15 +37,7 @@ export class AgentService {
   ): Promise<Agent> {
     const query = new UserQuery(select, where, user);
 
-    return this.prismaService.$transaction(async (prisma) => {
-      const agency = await this.getAgency(prisma, user);
-
-      const response: Agent = await prisma.user.findFirst(query.build());
-
-      if (agency) response.isAgencyAccount = true;
-
-      return response;
-    });
+    return this.prismaService.user.findFirst(query.build());
   }
 
   public async create(
@@ -83,14 +79,51 @@ export class AgentService {
     });
   }
 
-  public async getAgency(
-    prisma: PrismaTransactionClient,
+  public async getWorkspaces(
+    { select }: WorkspaceSelect,
     user: AuthUser,
+  ): Promise<Workspace[]> {
+    return this.prismaService.$transaction(async (prisma) => {
+      const agency = await this.getAgency(user, prisma);
+
+      const query = new UserQuery([], { uuid: user.uuid }, user);
+      const selectFields = convertSelectToFields(select);
+      query.selectEntity(selectFields);
+
+      const agent = await prisma.user.findFirst(query.build());
+
+      const workspaces = [] as Workspace[];
+
+      if (Boolean(agency)) {
+        workspaces.push({
+          firstName: agency.firstName,
+          lastName: agency.lastName,
+          avatar: agency.avatar,
+          type: EntityType.AGENCY,
+        });
+      } else {
+        // TODO: when an agent can have both workspaces, remove the else and leave both
+        workspaces.push({
+          firstName: agent.entity.firstName,
+          lastName: agent.entity.lastName,
+          avatar: agent.entity.avatar,
+          type: EntityType.AGENT,
+        });
+      }
+
+      return workspaces;
+    });
+  }
+
+  public async getAgency(
+    user: AuthUser,
+    prisma?: PrismaTransactionClient,
   ): Promise<Agency> {
+    const client = prisma ?? this.prismaService;
     const query = new EntityConnectionQuery([], {}, user);
     query.selectEntityOf(['uuid']).filterByActive().filterByEmployment();
 
-    const connection = await prisma.entityConnection.findFirst(query.build());
+    const connection = await client.entityConnection.findFirst(query.build());
 
     return connection?.entityOf;
   }
@@ -100,7 +133,7 @@ export class AgentService {
     agencyWhere: AgencyWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    const agency = await this.getAgency(prisma, user);
+    const agency = await this.getAgency(user, prisma);
 
     if (!agency || agency.uuid !== agencyWhere.uuid) {
       throw new ForbiddenException('You are not part of the agency');

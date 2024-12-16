@@ -6,6 +6,7 @@ import {
   AgentWhereUniqueInput,
 } from '@/api/agents/dto';
 import { Agent, AgentSelect } from '@/api/agents/models';
+import { Workspace, WorkspaceSelect } from '@/api/workspaces/models';
 import { AuthUser } from '@/shared/auth/models';
 import { GraphQLFields, IGraphQLFields } from '@/shared/decorators';
 import { NotFoundException } from '@nestjs/common';
@@ -28,6 +29,14 @@ export class AgentResolver {
     }
 
     return response;
+  }
+
+  @Query(() => [Workspace])
+  public async agentWorkspaces(
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<WorkspaceSelect>,
+  ): Promise<Workspace[]> {
+    return this.agentService.getWorkspaces(fields, user);
   }
 
   @Mutation(() => Agent)

@@ -1,3 +1,4 @@
+import type { Entity } from '@/api/entities/models';
 import type {
   UserOrderByInput,
   UserWhereInput,
@@ -23,5 +24,11 @@ export class UserQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
+  }
+
+  selectEntity(fields: (keyof Entity)[]): this {
+    this.buildDeepSelect('entity', fields);
+
+    return this;
   }
 }

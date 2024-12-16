@@ -83,7 +83,7 @@ export class PropertyAccessService {
     user: AuthUser,
   ): Promise<Entity> {
     if (user.entity.type === EntityType.AGENT) {
-      return await this.agentService.getAgency(prisma, user);
+      return await this.agentService.getAgency(user, prisma);
     }
 
     return user.entity;
