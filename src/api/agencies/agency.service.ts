@@ -4,9 +4,14 @@ import {
   AgencyWhereUniqueInput,
 } from '@/api/agencies/dto';
 import { Agency, AgencySelect } from '@/api/agencies/models';
-import { AgentWhereUniqueInput } from '@/api/agents/dto';
+import { AgentCreateInput, AgentWhereUniqueInput } from '@/api/agents/dto';
 import { Agent, AgentSelect } from '@/api/agents/models';
-import { EntityArgs, EntityCreateInput } from '@/api/entities/dto';
+import {
+  EntityArgs,
+  EntityCreateInput,
+  EntityWhereUniqueInput,
+} from '@/api/entities/dto';
+import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { UserService } from '@/api/users/user.service';
@@ -21,6 +26,7 @@ import {
   InviteStatus,
   Prisma,
 } from '@prisma/client';
+import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class AgencyService {
@@ -35,11 +41,12 @@ export class AgencyService {
     { select }: AgencySelect,
   ): Promise<Agency> {
     return this.prismaService.$transaction(async (prisma) => {
-      const ownerAgent = await this.createOwnerAgent(prisma, data);
+      const { agencyEntity: agencyEntityData, ...ownerAgentData } = data;
+      const ownerAgent = await this.createOwnerAgent(prisma, ownerAgentData);
 
       const agencyEntity = await this.createAgencyEntity(
         prisma,
-        data.agencyEntity,
+        agencyEntityData,
       );
 
       await this.createEmploymentConnection(prisma, ownerAgent, agencyEntity);
@@ -96,24 +103,31 @@ export class AgencyService {
 
   private async createOwnerAgent(
     prisma: PrismaTransactionClient,
-    data: AgencyCreateInput,
-  ): Promise<AgentWhereUniqueInput> {
+    data: AgentCreateInput,
+  ): Promise<EntityWhereUniqueInput> {
     await this.userService.ensureUserIsCreatable(prisma, data);
 
     const createData = await this.prepareOwnerAgentCreatePayload(prisma, data);
 
     const ownerAgent = await prisma.user.create({
       data: createData,
+      select: {
+        entity: {
+          select: {
+            uuid: true,
+          },
+        },
+      },
     });
 
     return {
-      uuid: ownerAgent.uuid,
+      uuid: ownerAgent.entity.uuid,
     };
   }
 
   private async prepareOwnerAgentCreatePayload(
     prisma: PrismaTransactionClient,
-    data: AgencyCreateInput,
+    data: AgentCreateInput,
   ): Promise<Prisma.UserCreateInput> {
     const { entity, email, ...userData } = data;
 
@@ -132,7 +146,7 @@ export class AgencyService {
       entity: {
         create: {
           ...entity,
-          type: EntityType.AGENCY,
+          type: EntityType.AGENT,
           profession: {
             connect: {
               uuid: realtorProfessionUuid,
@@ -153,6 +167,8 @@ export class AgencyService {
     prisma: PrismaTransactionClient,
     data: EntityCreateInput,
   ): Promise<AgencyWhereUniqueInput> {
+    await this.ensureAgencyIsCreatable(prisma, data);
+
     const agencyEntityData = await this.prepareAgencyCreatePayload(
       prisma,
       data,
@@ -165,6 +181,27 @@ export class AgencyService {
     return {
       uuid: agencyEntity.uuid,
     };
+  }
+
+  private async ensureAgencyIsCreatable(
+    prisma: PrismaTransactionClient,
+    data: EntityCreateInput,
+  ): Promise<void> {
+    const query = new EntityQuery(
+      ['uuid'],
+      { email: data.email, deletedAt: null },
+      null,
+      { bypassDefaultFilters: true },
+    );
+    const userExists = await prisma.entity.findFirst(query.build());
+
+    if (userExists) {
+      throw new GraphQLError('Agency already exists', {
+        extensions: {
+          code: 'USER_ALREADY_EXISTS',
+        },
+      });
+    }
   }
 
   private async prepareAgencyCreatePayload(
