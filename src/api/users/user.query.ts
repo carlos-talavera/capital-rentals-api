@@ -1,5 +1,7 @@
+import type { EntityCreateInput } from '@/api/entities/dto';
 import type { Entity } from '@/api/entities/models';
 import type {
+  UserCreateInput,
   UserOrderByInput,
   UserWhereInput,
   UserWhereUniqueInput,
@@ -28,6 +30,49 @@ export class UserQuery extends BaseQuery<
 
   selectEntity(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity', fields);
+
+    return this;
+  }
+
+  filterByUniqueForCreation(data: UserCreateInput): this {
+    this.or([
+      (q) => q.filterByUsername(data.username),
+      (q) => q.filterByEmail(data.email),
+    ]);
+    this.filterByUniqueEntityForCreation(data.entity);
+
+    return this;
+  }
+
+  private filterByUsername(username: string): this {
+    this.addCondition({ username });
+
+    return this;
+  }
+
+  private filterByEmail(email: string): this {
+    this.addCondition({ email });
+
+    return this;
+  }
+
+  private filterByUniqueEntityForCreation(data: EntityCreateInput): this {
+    this.or([
+      (q) => q.filterByEntityEmail(data.email),
+      (q) => q.filterByEntityPhone(data.phone),
+    ]);
+
+    return this;
+  }
+
+  private filterByEntityEmail(email: string): this {
+    this.addCondition({ entity: { email } });
+
+    return this;
+  }
+
+  private filterByEntityPhone(phone: string): this {
+    this.addCondition({ entity: { phone } });
 
     return this;
   }

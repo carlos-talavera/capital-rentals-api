@@ -45,10 +45,10 @@ export class UserService {
     prisma: PrismaTransactionClient,
     data: UserCreateInput,
   ): Promise<void> {
-    const userExists = await prisma.user.findUnique({
-      where: { email: data.email },
-      select: { uuid: true },
-    });
+    const query = new UserQuery(['uuid'], {}, null);
+    query.filterByUniqueForCreation(data);
+
+    const userExists = await prisma.user.findFirst(query.build());
 
     if (userExists) {
       throw new GraphQLError('User already exists', {
