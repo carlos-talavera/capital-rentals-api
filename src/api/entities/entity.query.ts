@@ -1,4 +1,5 @@
 import type {
+  EntityCreateInput,
   EntityOrderByInput,
   EntityWhereInput,
   EntityWhereUniqueInput,
@@ -63,6 +64,27 @@ export class EntityQuery extends BaseQuery<
 
   filterByPropertyOwnerType(): this {
     this.addCondition({ type: EntityType.OWNER });
+
+    return this;
+  }
+
+  filterByUniqueForCreation(data: EntityCreateInput): this {
+    this.or([
+      (q) => q.filterByEmail(data.email),
+      (q) => q.filterByPhone(data.phone),
+    ]);
+
+    return this;
+  }
+
+  private filterByEmail(email: string): this {
+    this.addCondition({ email });
+
+    return this;
+  }
+
+  private filterByPhone(phone: string): this {
+    this.addCondition({ phone });
 
     return this;
   }

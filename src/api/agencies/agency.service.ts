@@ -187,15 +187,14 @@ export class AgencyService {
     prisma: PrismaTransactionClient,
     data: EntityCreateInput,
   ): Promise<void> {
-    const query = new EntityQuery(
-      ['uuid'],
-      { email: data.email, deletedAt: null },
-      null,
-      { bypassDefaultFilters: true },
-    );
-    const userExists = await prisma.entity.findFirst(query.build());
+    const query = new EntityQuery(['uuid'], { deletedAt: null }, null, {
+      bypassDefaultFilters: true,
+    });
+    query.filterByUniqueForCreation(data);
 
-    if (userExists) {
+    const agencyExists = await prisma.entity.findFirst(query.build());
+
+    if (agencyExists) {
       throw new GraphQLError('Agency already exists', {
         extensions: {
           code: 'USER_ALREADY_EXISTS',
