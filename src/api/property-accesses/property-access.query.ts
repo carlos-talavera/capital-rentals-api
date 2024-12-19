@@ -8,14 +8,13 @@ import type { PropertyAccessSelect } from '@/api/property-accesses/models';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
 import type { QueryOptions } from '@/shared/types';
-import type { Prisma } from '@prisma/client';
 import { InviteStatus } from '@prisma/client';
 
 export class PropertyAccessQuery extends BaseQuery<
-  Prisma.PropertyAccessSelect,
-  Prisma.PropertyAccessWhereInput,
-  Prisma.PropertyAccessWhereUniqueInput,
-  Prisma.PropertyAccessOrderByWithRelationInput
+  PropertyAccessSelect['select'],
+  PropertyAccessWhereInput,
+  PropertyAccessWhereUniqueInput,
+  PropertyAccessOrderByInput
 > {
   constructor(
     select:
