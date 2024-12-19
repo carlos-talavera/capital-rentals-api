@@ -30,25 +30,25 @@ export class OfferQuery extends BaseQuery<
     this.filterByTransaction(where.transaction);
   }
 
-  selectEntityCreatedBy(fields: (keyof Entity)[]): this {
+  public selectEntityCreatedBy(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity.createdBy', fields);
 
     return this;
   }
 
-  filterByActive(): this {
+  public filterByActive(): this {
     this.addCondition({ ...this.where, status: OfferStatus.IN_PROGRESS });
 
     return this;
   }
 
-  filterByPropertyOwnerType(): this {
+  public filterByPropertyOwnerType(): this {
     this.addCondition({ ...this.where, entity: { type: EntityType.OWNER } });
 
     return this;
   }
 
-  filterByEntity(where: EntityWhereUniqueInput): this {
+  public filterByEntity(where: EntityWhereUniqueInput): this {
     this.addCondition({ ...this.where, entity: { uuid: where.uuid } });
 
     return this;

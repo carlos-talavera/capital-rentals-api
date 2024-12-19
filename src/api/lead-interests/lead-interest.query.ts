@@ -46,55 +46,55 @@ export class LeadInterestQuery extends BaseQuery<
     }
   }
 
-  selectLead(fields: (keyof Entity)[]): this {
+  public selectLead(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity', fields);
 
     return this;
   }
 
-  selectLeadProfession(fields: (keyof Profession)[]): this {
+  public selectLeadProfession(fields: (keyof Profession)[]): this {
     this.buildDeepSelect('entity.profession', fields);
 
     return this;
   }
 
-  filterByActive(): this {
+  public filterByActive(): this {
     this.addCondition({ status: EntityInterestStatus.IN_PROGRESS });
 
     return this;
   }
 
-  filterByBudgetCurrency(budgetCurrency: Currency): this {
+  public filterByBudgetCurrency(budgetCurrency: Currency): this {
     this.addCondition({ budgetCurrency });
 
     return this;
   }
 
-  filterByDeal(deal: TransactionType): this {
+  public filterByDeal(deal: TransactionType): this {
     this.addCondition({ deal });
 
     return this;
   }
 
-  filterByMinBudgetLessThanOrEqualTo(price: number): this {
+  public filterByMinBudgetLessThanOrEqualTo(price: number): this {
     this.addCondition({ minBudget: { lte: price } });
 
     return this;
   }
 
-  filterByMaxBudgetGreaterThanOrEqualTo(price: number): this {
+  public filterByMaxBudgetGreaterThanOrEqualTo(price: number): this {
     this.addCondition({ maxBudget: { gte: price } });
 
     return this;
   }
 
-  filterByLeadCreatedBy(where: EntityWhereUniqueInput): this {
+  public filterByLeadCreatedBy(where: EntityWhereUniqueInput): this {
     this.addNestedCondition('entity', 'createdBy', { uuid: where.uuid });
 
     return this;
   }
 
-  filterByCity(where: CityWhereUniqueInput): this {
+  public filterByCity(where: CityWhereUniqueInput): this {
     this.addNestedCondition('cities', 'some', { city: { uuid: where.uuid } });
 
     return this;

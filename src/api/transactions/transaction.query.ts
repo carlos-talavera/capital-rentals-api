@@ -39,37 +39,37 @@ export class TransactionQuery extends BaseQuery<
     }
   }
 
-  selectOffers(fields: (keyof Offer)[]): this {
+  public selectOffers(fields: (keyof Offer)[]): this {
     this.buildDeepSelect('offers', fields);
 
     return this;
   }
 
-  selectPropertyCity(fields: (keyof City)[]): this {
+  public selectPropertyCity(fields: (keyof City)[]): this {
     this.buildDeepSelect('property.city', fields);
 
     return this;
   }
 
-  selectPropertyDetails(fields: (keyof PropertyDetail)[]): this {
+  public selectPropertyDetails(fields: (keyof PropertyDetail)[]): this {
     this.buildDeepSelect('property.details', fields);
 
     return this;
   }
 
-  filterByActive(): this {
+  public filterByActive(): this {
     this.addCondition({ status: TransactionStatus.IN_PROGRESS });
 
     return this;
   }
 
-  filterByReserved(): this {
+  public filterByReserved(): this {
     this.addCondition({ status: TransactionStatus.RESERVED });
 
     return this;
   }
 
-  filterByOffer(where: OfferWhereUniqueInput): this {
+  public filterByOffer(where: OfferWhereUniqueInput): this {
     this.addNestedCondition('offers', 'some', {
       uuid: where.uuid,
       transaction: { uuid: this.where.uuid },

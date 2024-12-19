@@ -56,19 +56,19 @@ export class EntityQuery extends BaseQuery<
     }
   }
 
-  filterByLeadType(): this {
+  public filterByLeadType(): this {
     this.addCondition({ type: EntityType.LEAD });
 
     return this;
   }
 
-  filterByPropertyOwnerType(): this {
+  public filterByPropertyOwnerType(): this {
     this.addCondition({ type: EntityType.OWNER });
 
     return this;
   }
 
-  filterByUniqueForCreation(data: EntityCreateInput): this {
+  public filterByUniqueForCreation(data: EntityCreateInput): this {
     this.or([
       (q) => q.filterByEmail(data.email),
       (q) => q.filterByPhone(data.phone),

@@ -37,7 +37,7 @@ export class PropertyQuery extends BaseQuery<
     }
   }
 
-  selectOwner(fields: (keyof Entity)[]): this {
+  public selectOwner(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('owner', fields);
 
     return this;

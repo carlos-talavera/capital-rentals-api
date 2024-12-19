@@ -28,13 +28,13 @@ export class UserQuery extends BaseQuery<
     this.filterByNonDeleted();
   }
 
-  selectEntity(fields: (keyof Entity)[]): this {
+  public selectEntity(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity', fields);
 
     return this;
   }
 
-  filterByUniqueForCreation(data: UserCreateInput): this {
+  public filterByUniqueForCreation(data: UserCreateInput): this {
     this.or([
       (q) => q.filterByUsername(data.username),
       (q) => q.filterByEmail(data.email),

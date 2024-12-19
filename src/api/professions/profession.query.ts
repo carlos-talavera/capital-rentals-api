@@ -26,7 +26,7 @@ export class ProfessionQuery extends BaseQuery<
     this.filterByNonDeleted();
   }
 
-  filterByRealtorProfession(): this {
+  public filterByRealtorProfession(): this {
     this.addCondition({ name: REALTOR_PROFESSION_NAME });
 
     return this;

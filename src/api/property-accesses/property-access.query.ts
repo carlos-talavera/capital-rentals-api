@@ -32,13 +32,13 @@ export class PropertyAccessQuery extends BaseQuery<
     this.filterByNonDeleted();
   }
 
-  filterByActive(): this {
+  public filterByActive(): this {
     this.addCondition({ status: InviteStatus.ACCEPTED });
 
     return this;
   }
 
-  filterByAgent(where: AgentWhereUniqueInput): this {
+  public filterByAgent(where: AgentWhereUniqueInput): this {
     this.addCondition({ agent: { uuid: where.uuid } });
 
     return this;

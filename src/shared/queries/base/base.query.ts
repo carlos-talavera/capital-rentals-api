@@ -42,7 +42,12 @@ export abstract class BaseQuery<
     this.options = options || {};
   }
 
-  build(): QueryData<TSelect, TWhereInput, TWhereUniqueInput, TOrderByInput> {
+  public build(): QueryData<
+    TSelect,
+    TWhereInput,
+    TWhereUniqueInput,
+    TOrderByInput
+  > {
     return {
       select: this.select,
       where: this.where,
@@ -53,32 +58,32 @@ export abstract class BaseQuery<
     };
   }
 
-  buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput> {
+  public buildUnique(): UniqueQueryData<TSelect, TWhereUniqueInput> {
     return {
       select: this.select,
       where: this.where as any as TWhereUniqueInput,
     };
   }
 
-  sortByLatest(): this {
+  public sortByLatest(): this {
     this.addOrderBy('createdAt' as any, OrderByArg.DESC);
 
     return this;
   }
 
-  sortByOldest(): this {
+  public sortByOldest(): this {
     this.addOrderBy('createdAt' as any, OrderByArg.ASC);
 
     return this;
   }
 
-  or(queries: ((q: this) => this)[]): void {
+  public or(queries: ((q: this) => this)[]): void {
     this.beginOr();
     this.applyLogicalConditions('OR', queries);
     this.endOr();
   }
 
-  and(queries: ((q: this) => this)[]): void {
+  public and(queries: ((q: this) => this)[]): void {
     this.beginAnd();
     this.applyLogicalConditions('AND', queries);
     this.endAnd();

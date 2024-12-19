@@ -39,31 +39,31 @@ export class EntityConnectionQuery extends BaseQuery<
     this.filterByNonDeleted();
   }
 
-  selectEntity(fields: (keyof Entity)[]): this {
+  public selectEntity(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity', fields);
 
     return this;
   }
 
-  selectEntityOf(fields: (keyof Entity)[]): this {
+  public selectEntityOf(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entityOf', fields);
 
     return this;
   }
 
-  filterByActive(): this {
+  public filterByActive(): this {
     this.addCondition({ status: InviteStatus.ACCEPTED });
 
     return this;
   }
 
-  filterByEmployment(): this {
+  public filterByEmployment(): this {
     this.addCondition({ type: ConnectionType.EMPLOYMENT });
 
     return this;
   }
 
-  filterByPartnership(): this {
+  public filterByPartnership(): this {
     this.addCondition({ type: ConnectionType.PARTNERSHIP });
 
     return this;
