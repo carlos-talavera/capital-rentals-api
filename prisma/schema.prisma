@@ -160,6 +160,7 @@ model Property {
   cityId Int @map("city_id")
   propertyDetailId Int @unique @map("property_detail_id")
   code String? @unique @db.VarChar(7)
+  purposes PropertyPurpose[]
   owner Entity @relation(fields: [ownerId], references: [id])
   media PropertyMedia[]
   city City @relation(fields: [cityId], references: [id])
@@ -172,6 +173,15 @@ model Property {
 
   @@map("properties")
   @@index([code, deletedAt])
+}
+
+enum PropertyPurpose {
+  RESIDENTIAL
+  COMMERCIAL
+  INDUSTRIAL
+  MIXED
+  VACATION
+  LAND
 }
 
 model PropertyMedia {
