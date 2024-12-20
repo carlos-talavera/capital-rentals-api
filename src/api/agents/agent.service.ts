@@ -1,5 +1,5 @@
 import { AgencyWhereUniqueInput } from '@/api/agencies/dto';
-import { Agency } from '@/api/agencies/models';
+import { Agency, AgencySelect } from '@/api/agencies/models';
 import {
   AgentArgs,
   AgentCreateInput,
@@ -84,7 +84,7 @@ export class AgentService {
     user: AuthUser,
   ): Promise<Workspace[]> {
     return this.prismaService.$transaction(async (prisma) => {
-      const agency = await this.getAgency(user, prisma);
+      const agency = await this.getAgency({ select }, user, prisma);
 
       const query = new UserQuery([], { uuid: user.uuid }, user);
       const selectFields = convertSelectToFields(select);
@@ -96,6 +96,7 @@ export class AgentService {
 
       if (Boolean(agency)) {
         workspaces.push({
+          uuid: agency.uuid,
           firstName: agency.firstName,
           lastName: agency.lastName,
           avatar: agency.avatar,
@@ -104,6 +105,7 @@ export class AgentService {
       } else {
         // TODO: when an agent can have both workspaces, remove the else and leave both
         workspaces.push({
+          uuid: agent.entity.uuid,
           firstName: agent.entity.firstName,
           lastName: agent.entity.lastName,
           avatar: agent.entity.avatar,
@@ -116,12 +118,18 @@ export class AgentService {
   }
 
   public async getAgency(
+    select: AgencySelect | (keyof Agency)[],
     user: AuthUser,
     prisma?: PrismaTransactionClient,
   ): Promise<Agency> {
     const client = prisma ?? this.prismaService;
     const query = new EntityConnectionQuery([], {}, user);
-    query.selectEntityOf(['uuid']).filterByActive().filterByEmployment();
+
+    const selectFields = Array.isArray(select)
+      ? select
+      : convertSelectToFields(select.select);
+
+    query.selectEntityOf(selectFields).filterByActive().filterByEmployment();
 
     const connection = await client.entityConnection.findFirst(query.build());
 
@@ -133,7 +141,7 @@ export class AgentService {
     agencyWhere: AgencyWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    const agency = await this.getAgency(user, prisma);
+    const agency = await this.getAgency(['uuid'], user, prisma);
 
     if (!agency || agency.uuid !== agencyWhere.uuid) {
       throw new ForbiddenException('You are not part of the agency');

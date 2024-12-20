@@ -1,4 +1,5 @@
 interface WorkspacePrismaSelect {
+  uuid?: boolean;
   firstName?: boolean;
   lastName?: boolean;
   avatar?: boolean;

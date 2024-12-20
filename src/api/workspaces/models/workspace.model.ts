@@ -4,6 +4,9 @@ import { EntityType } from '@prisma/client';
 @ObjectType()
 export class Workspace {
   @Field(() => String)
+  uuid?: string;
+
+  @Field(() => String)
   firstName?: string;
 
   @Field(() => String)

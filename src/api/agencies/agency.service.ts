@@ -6,16 +6,20 @@ import {
 } from '@/api/agencies/dto';
 import { Agency, AgencySelect } from '@/api/agencies/models';
 import { AgentCreateInput, AgentWhereUniqueInput } from '@/api/agents/dto';
-import { Agent, AgentSelect } from '@/api/agents/models';
-import { EntityCreateInput, EntityWhereUniqueInput } from '@/api/entities/dto';
+import { EntityCreateInput } from '@/api/entities/dto';
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
+import { Entity, EntitySelect } from '@/api/entities/models';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { UserService } from '@/api/users/user.service';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence, getRealtorProfessionUuid } from '@/shared/utils';
+import {
+  checkRecordExistence,
+  convertSelectToFields,
+  getRealtorProfessionUuid,
+} from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   ConnectionType,
@@ -78,21 +82,28 @@ export class AgencyService {
 
   public async getOwner(
     { where }: AgencyArgs,
-    { select }: AgentSelect,
+    select: EntitySelect | (keyof Entity)[],
     user: AuthUser,
     prisma?: PrismaTransactionClient,
-  ): Promise<Agent> {
+  ): Promise<Entity> {
     // TODO: check if the user belongs to the agency
     const client = prisma || this.prismaService;
 
     const query = new EntityConnectionQuery(
-      select,
+      [],
       {
         agency: { connect: { uuid: where.uuid } },
       },
       user,
     );
-    query.filterByActive().filterByEmployment().sortByOldest();
+
+    const selectFields = convertSelectToFields(select);
+
+    query
+      .selectEntity(selectFields)
+      .filterByActive()
+      .filterByEmployment()
+      .sortByOldest();
 
     const connection = await client.entityConnection.findFirst(query.build());
 
@@ -102,7 +113,7 @@ export class AgencyService {
   private async createOwnerAgent(
     prisma: PrismaTransactionClient,
     data: AgentCreateInput,
-  ): Promise<EntityWhereUniqueInput> {
+  ): Promise<AgentWhereUniqueInput> {
     await this.userService.ensureUserIsCreatable(prisma, data);
 
     const createData = await this.prepareOwnerAgentCreatePayload(prisma, data);
