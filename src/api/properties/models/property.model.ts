@@ -18,7 +18,7 @@ export class Property {
   @Field(() => String)
   code?: string;
 
-  @Field(() => PropertyPurpose)
+  @Field(() => [PropertyPurpose])
   purposes?: PropertyPurpose[];
 
   @Field(() => Entity)
