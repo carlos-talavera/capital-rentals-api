@@ -2,20 +2,6 @@ import type { ExecutionContext } from '@nestjs/common';
 import { createParamDecorator } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 
-type FilterKey = keyof FilterObject;
-
-interface FilterObject {
-  eq?: any;
-  contains?: any;
-  startsWith?: any;
-  endsWith?: any;
-  gte?: any;
-  lte?: any;
-  lt?: any;
-  gt?: any;
-  not?: any;
-}
-
 function transformWhere(where: any): any {
   if (!where) return undefined;
 
@@ -24,14 +10,10 @@ function transformWhere(where: any): any {
   for (const key in where) {
     const value = where[key];
 
-    if (value instanceof Object && value !== null && !Array.isArray(value)) {
-      if (isFilterObject(value)) {
-        prismaWhere[key] = buildFilter(value);
-      } else {
-        prismaWhere[key] = transformWhere(value);
-      }
+    if (isPlainObject(value)) {
+      prismaWhere[key] = transformFilter(value);
     } else if (Array.isArray(value)) {
-      prismaWhere[key] = value.map(transformWhere.bind(this));
+      prismaWhere[key] = value.map(transformWhere);
     } else {
       prismaWhere[key] = value;
     }
@@ -40,45 +22,23 @@ function transformWhere(where: any): any {
   return prismaWhere;
 }
 
-function buildFilter(filter: FilterObject): any {
-  const prismaFilter: any = {};
-
-  // * Check for undefined to accept null values where needed
-  if (filter.eq !== undefined) prismaFilter.equals = filter.eq;
-  if (filter.contains) {
-    prismaFilter.contains = filter.contains;
-    prismaFilter.mode = 'insensitive';
-  }
-  if (filter.startsWith) {
-    prismaFilter.startsWith = filter.startsWith;
-    prismaFilter.mode = 'insensitive';
-  }
-  if (filter.endsWith) {
-    prismaFilter.endsWith = filter.endsWith;
-    prismaFilter.mode = 'insensitive';
-  }
-  if (filter.gte) prismaFilter.gte = filter.gte;
-  if (filter.lte) prismaFilter.lte = filter.lte;
-  if (filter.lt) prismaFilter.lt = filter.lt;
-  if (filter.gt) prismaFilter.gt = filter.gt;
-  if (filter.not !== undefined) prismaFilter.not = filter.not;
-
-  return prismaFilter;
+function isPlainObject(value: any): boolean {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function isFilterObject(obj: Record<string, any>): boolean {
-  const filterKeys: FilterKey[] = [
-    'eq',
-    'contains',
-    'startsWith',
-    'endsWith',
-    'gte',
-    'lte',
-    'lt',
-    'gt',
-    'not',
-  ];
-  return Object.keys(obj).some((key) => filterKeys.includes(key as FilterKey));
+function transformFilter(filter: Record<string, any>): any {
+  const prismaFilter: Record<string, any> = {};
+
+  for (const key in filter) {
+    if (['contains', 'startsWith', 'endsWith'].includes(key)) {
+      prismaFilter[key] = filter[key];
+      prismaFilter.mode = 'insensitive';
+    } else {
+      prismaFilter[key] = filter[key];
+    }
+  }
+
+  return prismaFilter;
 }
 
 export const GraphQLWhere: () => ParameterDecorator = createParamDecorator(
