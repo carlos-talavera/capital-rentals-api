@@ -41,6 +41,7 @@ export class LeadInterestQuery extends BaseQuery<
 
     if (this.where.agency) {
       this.filterByLeadCreatedBy(this.where.agency.connect);
+      this.where.agency = undefined;
     } else {
       this.filterByLeadCreatedBy(user.entity);
     }

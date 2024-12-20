@@ -28,6 +28,7 @@ export class PropertyQuery extends BaseQuery<
 
     if (this.where.agency) {
       this.filterByAgentAccess(this.where.agency.connect);
+      this.where.agency = undefined;
     } else {
       this.filterByAgentAccess(user.entity);
     }
