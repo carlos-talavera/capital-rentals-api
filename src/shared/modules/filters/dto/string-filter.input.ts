@@ -5,7 +5,7 @@ import { IsOptional } from 'class-validator';
 export class StringFilter {
   @IsOptional()
   @Field(() => String, { nullable: true })
-  eq?: string;
+  equals?: string;
 
   @IsOptional()
   @Field(() => String, { nullable: true })

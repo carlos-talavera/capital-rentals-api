@@ -5,7 +5,7 @@ import { IsOptional } from 'class-validator';
 export class DateTimeFilter {
   @IsOptional()
   @Field(() => Date, { nullable: true })
-  eq?: Date;
+  equals?: Date;
 
   @IsOptional()
   @Field(() => Date, { nullable: true })

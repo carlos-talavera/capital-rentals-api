@@ -5,7 +5,7 @@ import { IsOptional } from 'class-validator';
 export class NumberFilter {
   @IsOptional()
   @Field(() => Number, { nullable: true })
-  eq?: number;
+  equals?: number;
 
   @IsOptional()
   @Field(() => Number, { nullable: true })

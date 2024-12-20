@@ -5,7 +5,7 @@ import { IsOptional } from 'class-validator';
 export class BooleanFilter {
   @IsOptional()
   @Field(() => Boolean, { nullable: true })
-  eq?: boolean;
+  equals?: boolean;
 
   @IsOptional()
   @Field(() => Boolean, { nullable: true })
