@@ -79,7 +79,7 @@ export class AgencyService {
     });
   }
 
-  public async getOwnerAgent(
+  public async getOwner(
     { where }: EntityArgs,
     { select }: AgentSelect,
     user: AuthUser,
@@ -244,14 +244,14 @@ export class AgencyService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', where.uuid);
 
-    const ownerAgent = await this.getOwnerAgent(
+    const owner = await this.getOwner(
       { where: { uuid: where.uuid } },
       {},
       user,
       prisma,
     );
 
-    if (!ownerAgent) {
+    if (!owner) {
       throw new ForbiddenException('You are not the owner of the agency');
     }
   }
