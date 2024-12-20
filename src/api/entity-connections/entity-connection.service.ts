@@ -1,3 +1,5 @@
+import { AgencyService } from '@/api/agencies/agency.service';
+import { AgentService } from '@/api/agents/agent.service';
 import { EntityQuery } from '@/api/entities/entity.query';
 import {
   EntityConnectionArgs,
@@ -23,7 +25,11 @@ import { ConnectionType, EntityType } from '@prisma/client';
 
 @Injectable()
 export class EntityConnectionService {
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly agentService: AgentService,
+    private readonly agencyService: AgencyService,
+  ) {}
 
   public async findOne(
     { where }: EntityConnectionArgs,
@@ -51,9 +57,30 @@ export class EntityConnectionService {
     user: AuthUser,
   ): Promise<EntityConnection> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureEmploymentConnectionIsCreatable(data, user);
+      await this.ensureEmploymentConnectionIsCreatable(data);
 
       const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
+
+      const agency = await this.agentService.getAgency(['uuid'], user, prisma);
+
+      if (!agency) {
+        throw new ForbiddenException(
+          'You are not allowed to create an employment connection',
+        );
+      }
+
+      const agencyOwner = await this.agencyService.getOwner(
+        { where: { uuid: agency.uuid } },
+        ['uuid'],
+        user,
+        prisma,
+      );
+
+      if (agencyOwner.uuid !== user.uuid) {
+        throw new ForbiddenException(
+          'You are not allowed to create an employment connection',
+        );
+      }
 
       const { entity, ...userData } = data.entity.create;
 
@@ -79,7 +106,7 @@ export class EntityConnectionService {
           },
           entityOf: {
             connect: {
-              uuid: data.agency.connect.uuid,
+              uuid: agency.uuid,
             },
           },
         },
@@ -119,20 +146,15 @@ export class EntityConnectionService {
     });
   }
 
-  public async ensureEmploymentConnectionIsCreatable(
+  private async ensureEmploymentConnectionIsCreatable(
     data: EntityConnectionCreateForEmploymentInput,
-    user: AuthUser,
   ): Promise<void> {
-    if (user.entity.type !== EntityType.AGENCY) {
-      throw new ForbiddenException('You are not an agency');
-    }
-
     if (data.entity.connect) {
       throw new ForbiddenException('Cannot connect to an agent');
     }
   }
 
-  public async ensurePartnershipConnectionIsCreatable(
+  private async ensurePartnershipConnectionIsCreatable(
     prisma: PrismaTransactionClient,
     data: EntityConnectionCreateForPartnershipInput,
     user: AuthUser,

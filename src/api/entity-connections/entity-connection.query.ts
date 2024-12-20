@@ -32,6 +32,7 @@ export class EntityConnectionQuery extends BaseQuery<
 
     if (this.where.agency) {
       this.filterByEntityOrEntityOf(this.where.agency.connect);
+      this.where.agency = undefined;
     } else {
       this.filterByEntityOrEntityOf(user.entity);
     }
