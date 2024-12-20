@@ -1,4 +1,5 @@
 import {
+  AgencyArgs,
   AgencyCreateInput,
   AgencyUpdateInput,
   AgencyWhereUniqueInput,
@@ -6,11 +7,7 @@ import {
 import { Agency, AgencySelect } from '@/api/agencies/models';
 import { AgentCreateInput, AgentWhereUniqueInput } from '@/api/agents/dto';
 import { Agent, AgentSelect } from '@/api/agents/models';
-import {
-  EntityArgs,
-  EntityCreateInput,
-  EntityWhereUniqueInput,
-} from '@/api/entities/dto';
+import { EntityCreateInput, EntityWhereUniqueInput } from '@/api/entities/dto';
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
@@ -80,11 +77,12 @@ export class AgencyService {
   }
 
   public async getOwner(
-    { where }: EntityArgs,
+    { where }: AgencyArgs,
     { select }: AgentSelect,
     user: AuthUser,
     prisma?: PrismaTransactionClient,
   ): Promise<Agent> {
+    // TODO: check if the user belongs to the agency
     const client = prisma || this.prismaService;
 
     const query = new EntityConnectionQuery(
