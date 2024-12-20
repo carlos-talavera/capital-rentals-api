@@ -1,6 +1,7 @@
 import { AgencyFindOneWithoutPropertiesInput } from '@/api/agencies/dto';
 import { CityWhereInput } from '@/api/cities/dto';
 import { EntityWhereInput } from '@/api/entities/dto';
+import { PropertyPurposeNullableListFilter } from '@/api/properties/dto/property-purpose-nullable-list-filter.input';
 import { PropertyAccessListRelationFilter } from '@/api/property-accesses/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
@@ -22,6 +23,12 @@ export class PropertyWhereInput {
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
   code?: StringFilter | string;
+
+  @ValidateNested()
+  @Type(() => PropertyPurposeNullableListFilter)
+  @IsOptional()
+  @Field(() => PropertyPurposeNullableListFilter, { nullable: true })
+  purposes?: PropertyPurposeNullableListFilter;
 
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })

@@ -5,6 +5,7 @@ import { PropertyDetail } from '@/api/property-details/models';
 import { PropertyMedia } from '@/api/property-media/models';
 import { Transaction } from '@/api/transactions/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { PropertyPurpose } from '@prisma/client';
 
 @ObjectType()
 export class Property {
@@ -16,6 +17,9 @@ export class Property {
 
   @Field(() => String)
   code?: string;
+
+  @Field(() => PropertyPurpose)
+  purposes?: PropertyPurpose[];
 
   @Field(() => Entity)
   owner?: Entity;

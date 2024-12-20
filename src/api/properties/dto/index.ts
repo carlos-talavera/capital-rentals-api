@@ -3,6 +3,7 @@ export * from './property-create-one-without-transactions.input';
 export * from './property-create-without-owner.input';
 export * from './property-create.input';
 export * from './property-order-by.input';
+export * from './property-purpose-nullable-list-filter.input';
 export * from './property-update.input';
 export * from './property-where-unique.input';
 export * from './property-where.input';

@@ -13,6 +13,7 @@ import {
   ParticipantAccessLevel,
   ParticipantStatus,
   PropertyFurnishing,
+  PropertyPurpose,
   PropertyType,
   TransactionStatus,
   TransactionType,
@@ -77,6 +78,10 @@ function registerGraphQLEnums() {
 
   registerEnumType(Language, {
     name: 'Language',
+  });
+
+  registerEnumType(PropertyPurpose, {
+    name: 'PropertyPurpose',
   });
 
   registerEnumType(OrderByArg, {
