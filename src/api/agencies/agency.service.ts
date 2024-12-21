@@ -97,7 +97,9 @@ export class AgencyService {
       user,
     );
 
-    const selectFields = convertSelectToFields(select);
+    const selectFields = Array.isArray(select)
+      ? select
+      : convertSelectToFields(select.select);
 
     query
       .selectEntity(selectFields)
