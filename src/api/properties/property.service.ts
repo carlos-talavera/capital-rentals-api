@@ -44,7 +44,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property[]> {
     return this.prismaService.$transaction(async (prisma) => {
-      if (where.agency)
+      if (where?.agency)
         await this.agentService.validateIsPartOfAgency(
           prisma,
           where.agency.connect,
