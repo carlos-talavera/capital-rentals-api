@@ -3,13 +3,15 @@ import {
   PropertyOwnerWhereInput,
   PropertyOwnerWhereUniqueInput,
 } from '@/api/property-owners/dto';
+import { OneOf } from '@/shared/decorators';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
+@OneOf(['skip', 'cursor'])
 export class PropertyOwnersArgs {
-  @Field(() => Int)
+  @Field(() => Int, { nullable: true })
   @Min(0)
   skip?: number;
 
@@ -18,7 +20,6 @@ export class PropertyOwnersArgs {
   @Max(50)
   take?: number;
 
-  @IsOptional()
   @ValidateNested()
   @Type(() => PropertyOwnerWhereUniqueInput)
   @Field(() => PropertyOwnerWhereUniqueInput, { nullable: true })
