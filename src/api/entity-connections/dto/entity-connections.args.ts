@@ -9,8 +9,7 @@ import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class EntityConnectionsArgs {
-  @IsOptional()
-  @Field(() => Int, { nullable: true })
+  @Field(() => Int)
   @Min(0)
   skip?: number;
 
