@@ -133,6 +133,57 @@ export class PropertyService {
     });
   }
 
+  public async delete(
+    where: PropertyWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<Property> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensurePropertyIsDeletable(prisma, where, user);
+
+      const deletedAt = new Date();
+
+      const response = await prisma.property.update({
+        where,
+        data: {
+          deletedAt,
+          media: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          accesses: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          details: {
+            update: {
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          transactions: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
+        },
+      });
+
+      return response;
+    });
+  }
+
   private async ensurePropertyIsCreatable(
     prisma: PrismaTransactionClient,
     data: PropertyCreateInput,
@@ -153,6 +204,20 @@ export class PropertyService {
   }
 
   private async ensurePropertyIsUpdatable(
+    prisma: PrismaTransactionClient,
+    where: PropertyWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<void> {
+    await checkRecordExistence(prisma, 'property', where.uuid);
+
+    await this.propertyAccessService.authorizePropertyAccess(
+      prisma,
+      where,
+      user,
+    );
+  }
+
+  private async ensurePropertyIsDeletable(
     prisma: PrismaTransactionClient,
     where: PropertyWhereUniqueInput,
     user: AuthUser,

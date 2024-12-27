@@ -62,4 +62,12 @@ export class PropertyResolver {
   ): Promise<Property> {
     return this.propertyService.update(args, where, fields, user);
   }
+
+  @Mutation(() => Property)
+  public async deleteProperty(
+    @Args('where') where: PropertyWhereUniqueInput,
+    @Args('user') user: AuthUser,
+  ): Promise<Property> {
+    return this.propertyService.delete(where, user);
+  }
 }
