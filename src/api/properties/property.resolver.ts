@@ -67,7 +67,8 @@ export class PropertyResolver {
   public async deleteProperty(
     @Args('where') where: PropertyWhereUniqueInput,
     @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
-    return this.propertyService.delete(where, user);
+    return this.propertyService.delete(where, fields, user);
   }
 }

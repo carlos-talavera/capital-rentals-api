@@ -79,7 +79,9 @@ export class PropertyService {
               status: InviteStatus.ACCEPTED,
               agent: {
                 connect: {
-                  uuid: user.entity.uuid,
+                  uuid: data.agency
+                    ? data.agency.connect.uuid
+                    : user.entity.uuid,
                 },
               },
             },
@@ -135,6 +137,7 @@ export class PropertyService {
 
   public async delete(
     where: PropertyWhereUniqueInput,
+    { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
@@ -178,6 +181,7 @@ export class PropertyService {
             },
           },
         },
+        select,
       });
 
       return response;
