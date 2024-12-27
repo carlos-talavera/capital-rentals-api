@@ -1,5 +1,6 @@
 export * from './agency-create-one-for-employment.input';
 export * from './agency-create-one-for-partnership.input';
+export * from './agency-create-one-without-properties.input';
 export * from './agency-create.input';
 export * from './agency-find-one-without-entities.input';
 export * from './agency-find-one-without-entity-connections.input';

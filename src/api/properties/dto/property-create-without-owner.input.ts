@@ -1,9 +1,10 @@
+import { AgencyCreateOneWithoutPropertiesInput } from '@/api/agencies/dto';
 import { CityCreateOneWithoutPropertyInput } from '@/api/cities/dto';
 import { PropertyDetailCreateForPropertyOwnerInput } from '@/api/property-details/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { PropertyPurpose } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsEnum, ValidateNested } from 'class-validator';
+import { IsEnum, IsOptional, ValidateNested } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 
 @InputType()
@@ -24,4 +25,10 @@ export class PropertyCreateWithoutOwnerInput {
   @Type(() => PropertyDetailCreateForPropertyOwnerInput)
   @Field(() => PropertyDetailCreateForPropertyOwnerInput)
   details: PropertyDetailCreateForPropertyOwnerInput;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AgencyCreateOneWithoutPropertiesInput)
+  @Field(() => AgencyCreateOneWithoutPropertiesInput)
+  agency?: AgencyCreateOneWithoutPropertiesInput;
 }
