@@ -43,7 +43,9 @@ export class PropertyAccessService {
     const query = new PropertyAccessQuery(
       ['uuid'],
       {
-        uuid: where.uuid,
+        property: {
+          uuid: where.uuid,
+        },
       },
       user,
     );
@@ -64,7 +66,9 @@ export class PropertyAccessService {
     const query = new PropertyAccessQuery(
       ['uuid'],
       {
-        uuid: where.uuid,
+        property: {
+          uuid: where.uuid,
+        },
       },
       user,
     );
