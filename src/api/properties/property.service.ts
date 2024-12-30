@@ -71,17 +71,17 @@ export class PropertyService {
         0,
       );
 
+      const { agency, ...createData } = data;
+
       const response = await prisma.property.create({
         data: {
-          ...data,
+          ...createData,
           accesses: {
             create: {
               status: InviteStatus.ACCEPTED,
               agent: {
                 connect: {
-                  uuid: data.agency
-                    ? data.agency.connect.uuid
-                    : user.entity.uuid,
+                  uuid: agency ? agency.connect.uuid : user.entity.uuid,
                 },
               },
             },
@@ -148,7 +148,7 @@ export class PropertyService {
       const response = await prisma.property.update({
         where,
         data: {
-          deletedAt,
+          deletedAt: null,
           media: {
             updateMany: {
               where: {},
