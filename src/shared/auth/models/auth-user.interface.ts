@@ -1,3 +1,4 @@
+import { AgencyWhereUniqueInput } from '@/api/agencies/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
 
@@ -9,12 +10,14 @@ interface IAuthEntity {
   type: EntityType;
 }
 
+interface IAuthAgency {
+  connect: AgencyWhereUniqueInput;
+}
+
 interface IAuthUser {
   uuid: string;
-  entity: {
-    uuid: string;
-    type: EntityType;
-  };
+  entity: IAuthEntity;
+  agency?: IAuthAgency;
 }
 
 @InputType()
@@ -27,10 +30,19 @@ class AuthEntity implements IAuthEntity {
 }
 
 @InputType()
+class AuthAgency implements IAuthAgency {
+  @Field(() => AgencyWhereUniqueInput)
+  connect: AgencyWhereUniqueInput;
+}
+
+@InputType()
 export class AuthUser implements IAuthUser {
   @Field(() => String)
   uuid: string;
 
   @Field(() => AuthEntity)
   entity: AuthEntity;
+
+  @Field(() => AuthAgency, { nullable: true })
+  agency?: AuthAgency;
 }

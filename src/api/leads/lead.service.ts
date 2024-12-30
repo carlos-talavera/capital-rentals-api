@@ -15,6 +15,7 @@ import { PrismaTransactionClient } from '@/shared/types';
 import {
   checkRecordExistence,
   formatCitiesForConnection,
+  getCreatorUuid,
 } from '@/shared/utils';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
@@ -119,12 +120,14 @@ export class LeadService {
     // TODO: use lead created ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
+    const creatorUuid = getCreatorUuid(user);
+
     const createData: Prisma.EntityCreateInput = {
       ...leadData,
       type: EntityType.LEAD,
       createdBy: {
         connect: {
-          uuid: user.entity.uuid,
+          uuid: creatorUuid,
         },
       },
       interests: {

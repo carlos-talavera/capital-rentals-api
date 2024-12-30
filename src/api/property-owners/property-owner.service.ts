@@ -16,7 +16,7 @@ import { AuthUser } from '@/shared/auth/models';
 import { PROPERTY_MEDIA_KEY_PREFIX } from '@/shared/constants';
 import { FileService, PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence } from '@/shared/utils';
+import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 
@@ -115,7 +115,7 @@ export class PropertyOwnerService {
     data: PropertyOwnerCreateInput,
     user: AuthUser,
   ): Promise<Prisma.EntityCreateInput> {
-    const { property, avatar, agency, ...ownerData } = data;
+    const { property, avatar, ...ownerData } = data;
 
     // TODO: use property created ID to generate the key prefix
     const uploadedMediaUrls = await this.fileService.uploadMany(
@@ -126,7 +126,7 @@ export class PropertyOwnerService {
     // TODO: use property owner created ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
-    const creatorUuid = agency ? data.agency.connect.uuid : user.entity.uuid;
+    const creatorUuid = getCreatorUuid(user);
 
     const createData: Prisma.EntityCreateInput = {
       ...ownerData,

@@ -1,5 +1,4 @@
 import {
-  AgencyArgs,
   AgencyCreateInput,
   AgencyUpdateInput,
   AgencyWhereUniqueInput,
@@ -81,7 +80,6 @@ export class AgencyService {
   }
 
   public async getOwner(
-    { where }: AgencyArgs,
     select: EntitySelect | (keyof Entity)[],
     user: AuthUser,
     prisma?: PrismaTransactionClient,
@@ -89,13 +87,7 @@ export class AgencyService {
     // TODO: check if the user belongs to the agency
     const client = prisma || this.prismaService;
 
-    const query = new EntityConnectionQuery(
-      [],
-      {
-        agency: { connect: { uuid: where.uuid } },
-      },
-      user,
-    );
+    const query = new EntityConnectionQuery([], {}, user);
 
     const selectFields = Array.isArray(select)
       ? select
@@ -255,12 +247,7 @@ export class AgencyService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', where.uuid);
 
-    const owner = await this.getOwner(
-      { where: { uuid: where.uuid } },
-      {},
-      user,
-      prisma,
-    );
+    const owner = await this.getOwner({}, user, prisma);
 
     if (!owner) {
       throw new ForbiddenException('You are not the owner of the agency');

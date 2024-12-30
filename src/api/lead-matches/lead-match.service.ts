@@ -118,7 +118,7 @@ export class LeadMatchService {
 
     const selectFields = convertSelectToFields(entitySelect.select);
 
-    const query = this.buildEntityConnectionQuery(where, user, selectFields);
+    const query = this.buildEntityConnectionQuery(user, selectFields);
     const connections = await prisma.entityConnection.findMany(query.build());
 
     return this.extractEntitiesFromConnections(connections, user);
@@ -131,14 +131,10 @@ export class LeadMatchService {
   }
 
   private buildEntityConnectionQuery(
-    leadMatchWhere: LeadMatchWhereInput,
     user: AuthUser,
     selectFields: (keyof LeadMatchEntitySelect['select'])[],
   ): EntityConnectionQuery {
     const entityConnectionWhere: EntityConnectionWhereInput = {};
-
-    if (leadMatchWhere.agency)
-      entityConnectionWhere.agency = leadMatchWhere.agency;
 
     const query = new EntityConnectionQuery([], entityConnectionWhere, user);
 
@@ -234,7 +230,7 @@ export class LeadMatchService {
     where: LeadMatchWhereInput,
     propertyDetails: PropertyDetails,
   ): Promise<LeadMatchInfo[]> {
-    const createdByWhere = this.determineCreatedByWhere(where, user);
+    const createdByWhere = this.determineCreatedByWhere(user);
     const context: LeadMatchContext = [prisma, user];
     const interests = await this.findLeadInterests(
       ...context,
@@ -244,11 +240,8 @@ export class LeadMatchService {
     return this.extractLeadsFromInterests(interests);
   }
 
-  private determineCreatedByWhere(
-    where: LeadMatchWhereInput,
-    user: AuthUser,
-  ): EntityWhereUniqueInput {
-    return where.agency ? where.agency.connect : { uuid: user.entity.uuid };
+  private determineCreatedByWhere(user: AuthUser): EntityWhereUniqueInput {
+    return user.agency ? user.agency.connect : { uuid: user.entity.uuid };
   }
 
   private mergeAndSortLeadMatches(

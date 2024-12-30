@@ -1,4 +1,3 @@
-import { AgencyFindOneWithoutLeadsInput } from '@/api/agencies/dto';
 import { EntityListRelationFilter } from '@/api/entities/dto';
 import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
@@ -40,12 +39,6 @@ export class EntityWhereInput {
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
   avatar?: StringFilter | string;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => AgencyFindOneWithoutLeadsInput)
-  @Field(() => AgencyFindOneWithoutLeadsInput, { nullable: true })
-  agency?: AgencyFindOneWithoutLeadsInput;
 
   @IsOptional()
   @ValidateNested()

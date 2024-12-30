@@ -1,4 +1,3 @@
-import { AgentService } from '@/api/agents/agent.service';
 import {
   PropertiesArgs,
   PropertyArgs,
@@ -14,7 +13,7 @@ import { PropertyOwnerService } from '@/api/property-owners/property-owner.servi
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence } from '@/shared/utils';
+import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
 import { InviteStatus, Prisma } from '@prisma/client';
 
@@ -22,7 +21,6 @@ import { InviteStatus, Prisma } from '@prisma/client';
 export class PropertyService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly agentService: AgentService,
     private readonly propertyMediaService: PropertyMediaService,
     private readonly propertyOwnerService: PropertyOwnerService,
     private readonly propertyAccessService: PropertyAccessService,
@@ -43,18 +41,9 @@ export class PropertyService {
     { select }: PropertySelect,
     user: AuthUser,
   ): Promise<Property[]> {
-    return this.prismaService.$transaction(async (prisma) => {
-      if (where?.agency)
-        await this.agentService.validateIsPartOfAgency(
-          prisma,
-          where.agency.connect,
-          user,
-        );
+    const query = new PropertyQuery(select, where, user, args);
 
-      const query = new PropertyQuery(select, where, user, args);
-
-      return this.prismaService.property.findMany(query.build());
-    });
+    return this.prismaService.property.findMany(query.build());
   }
 
   public async create(
@@ -71,17 +60,17 @@ export class PropertyService {
         0,
       );
 
-      const { agency, ...createData } = data;
+      const creatorUuid = getCreatorUuid(user);
 
       const response = await prisma.property.create({
         data: {
-          ...createData,
+          ...data,
           accesses: {
             create: {
               status: InviteStatus.ACCEPTED,
               agent: {
                 connect: {
-                  uuid: agency ? agency.connect.uuid : user.entity.uuid,
+                  uuid: creatorUuid,
                 },
               },
             },
@@ -148,7 +137,7 @@ export class PropertyService {
       const response = await prisma.property.update({
         where,
         data: {
-          deletedAt: null,
+          deletedAt,
           media: {
             updateMany: {
               where: {},

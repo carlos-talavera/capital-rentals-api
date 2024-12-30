@@ -37,9 +37,8 @@ export class EntityQuery extends BaseQuery<
 
     this.filterByNonDeleted();
 
-    if (this.where?.agency) {
-      this.filterByCreatedBy(this.where.agency.connect);
-      this.where.agency = undefined;
+    if (user.agency) {
+      this.filterByCreatedBy(user.agency.connect);
     } else {
       this.filterByCreatedBy(user.entity);
     }

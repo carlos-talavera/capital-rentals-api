@@ -1,4 +1,3 @@
-import { AgencyFindOneWithoutPropertiesInput } from '@/api/agencies/dto';
 import { CityWhereInput } from '@/api/cities/dto';
 import { EntityWhereInput } from '@/api/entities/dto';
 import { PropertyPurposeNullableListFilter } from '@/api/properties/dto/property-purpose-nullable-list-filter.input';
@@ -33,12 +32,6 @@ export class PropertyWhereInput {
   @IsOptional()
   @Field(() => EntityWhereInput, { nullable: true })
   owner?: EntityWhereInput;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => AgencyFindOneWithoutPropertiesInput)
-  @Field(() => AgencyFindOneWithoutPropertiesInput, { nullable: true })
-  agency?: AgencyFindOneWithoutPropertiesInput;
 
   @IsOptional()
   @ValidateNested()

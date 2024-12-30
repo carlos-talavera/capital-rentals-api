@@ -1,6 +1,5 @@
 import { AgencyService } from '@/api/agencies/agency.service';
 import {
-  AgencyArgs,
   AgencyCreateInput,
   AgencyUpdateInput,
   AgencyWhereUniqueInput,
@@ -17,11 +16,10 @@ export class AgencyResolver {
 
   @Query(() => Agent)
   public async agencyOwner(
-    @Args() args: AgencyArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
   ): Promise<Agent> {
-    return this.agencyService.getOwner(args, fields, user);
+    return this.agencyService.getOwner(fields, user);
   }
 
   @Mutation(() => Agency)

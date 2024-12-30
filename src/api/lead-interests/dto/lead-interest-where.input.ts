@@ -1,4 +1,3 @@
-import { AgencyFindOneWithoutLeadInterestsInput } from '@/api/agencies/dto';
 import { EntityWhereInput } from '@/api/entities/dto';
 import { LeadInterestCityListRelationFilter } from '@/api/lead-interest-cities/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
@@ -49,12 +48,6 @@ export class LeadInterestWhereInput {
   @IsOptional()
   @Field(() => EntityInterestStatus, { nullable: true })
   status?: EntityInterestStatus;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => AgencyFindOneWithoutLeadInterestsInput)
-  @Field(() => AgencyFindOneWithoutLeadInterestsInput, { nullable: true })
-  agency?: AgencyFindOneWithoutLeadInterestsInput;
 
   @IsOptional()
   @ValidateNested()

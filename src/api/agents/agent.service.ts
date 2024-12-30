@@ -1,4 +1,3 @@
-import { AgencyWhereUniqueInput } from '@/api/agencies/dto';
 import { Agency, AgencySelect } from '@/api/agencies/models';
 import {
   AgentArgs,
@@ -19,7 +18,7 @@ import {
   convertSelectToFields,
   getRealtorProfessionUuid,
 } from '@/shared/utils';
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
 
 @Injectable()
@@ -134,18 +133,6 @@ export class AgentService {
     const connection = await client.entityConnection.findFirst(query.build());
 
     return connection?.entityOf;
-  }
-
-  public async validateIsPartOfAgency(
-    prisma: PrismaTransactionClient,
-    agencyWhere: AgencyWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    const agency = await this.getAgency(['uuid'], user, prisma);
-
-    if (!agency || agency.uuid !== agencyWhere.uuid) {
-      throw new ForbiddenException('You are not part of the agency');
-    }
   }
 
   private async prepareCreatePayload(

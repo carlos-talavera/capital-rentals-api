@@ -1,5 +1,4 @@
 import { AgencyService } from '@/api/agencies/agency.service';
-import { AgentService } from '@/api/agents/agent.service';
 import { EntityQuery } from '@/api/entities/entity.query';
 import {
   EntityConnectionArgs,
@@ -15,7 +14,11 @@ import {
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence, getRealtorProfessionUuid } from '@/shared/utils';
+import {
+  checkRecordExistence,
+  getCreatorUuid,
+  getRealtorProfessionUuid,
+} from '@/shared/utils';
 import {
   ForbiddenException,
   Injectable,
@@ -27,7 +30,6 @@ import { ConnectionType, EntityType } from '@prisma/client';
 export class EntityConnectionService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly agentService: AgentService,
     private readonly agencyService: AgencyService,
   ) {}
 
@@ -61,16 +63,13 @@ export class EntityConnectionService {
 
       const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
 
-      const agency = await this.agentService.getAgency(['uuid'], user, prisma);
-
-      if (!agency) {
+      if (!user.agency) {
         throw new ForbiddenException(
           'You are not allowed to create an employment connection',
         );
       }
 
       const agencyOwner = await this.agencyService.getOwner(
-        { where: { uuid: agency.uuid } },
         ['uuid'],
         user,
         prisma,
@@ -82,6 +81,7 @@ export class EntityConnectionService {
         );
       }
 
+      // TODO: adjust when connecting with an agent is possible
       const { entity, ...userData } = data.entity.create;
 
       const response = await prisma.entityConnection.create({
@@ -106,7 +106,7 @@ export class EntityConnectionService {
           },
           entityOf: {
             connect: {
-              uuid: agency.uuid,
+              uuid: user.agency.connect.uuid,
             },
           },
         },
@@ -125,6 +125,8 @@ export class EntityConnectionService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensurePartnershipConnectionIsCreatable(prisma, data, user);
 
+      const creatorUuid = getCreatorUuid(user);
+
       const response = await prisma.entityConnection.create({
         data: {
           type: ConnectionType.PARTNERSHIP,
@@ -135,7 +137,7 @@ export class EntityConnectionService {
           },
           entityOf: {
             connect: {
-              uuid: data.agency ? data.agency.connect.uuid : user.entity.uuid,
+              uuid: creatorUuid,
             },
           },
         },

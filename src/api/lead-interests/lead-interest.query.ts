@@ -39,9 +39,8 @@ export class LeadInterestQuery extends BaseQuery<
 
     this.filterByNonDeleted();
 
-    if (this.where?.agency) {
-      this.filterByLeadCreatedBy(this.where.agency.connect);
-      this.where.agency = undefined;
+    if (user.agency) {
+      this.filterByLeadCreatedBy(user.agency.connect);
     } else {
       this.filterByLeadCreatedBy(user.entity);
     }

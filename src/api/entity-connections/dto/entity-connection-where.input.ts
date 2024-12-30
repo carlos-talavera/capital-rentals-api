@@ -1,4 +1,3 @@
-import { AgencyFindOneWithoutEntityConnectionsInput } from '@/api/agencies/dto';
 import { EntityWhereInput } from '@/api/entities/dto';
 import { DateTimeFilter, NumberFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
@@ -23,12 +22,6 @@ export class EntityConnectionWhereInput {
   @IsOptional()
   @Field(() => ConnectionType, { nullable: true })
   type?: ConnectionType;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => AgencyFindOneWithoutEntityConnectionsInput)
-  @Field(() => AgencyFindOneWithoutEntityConnectionsInput, { nullable: true })
-  agency?: AgencyFindOneWithoutEntityConnectionsInput;
 
   @IsOptional()
   @ValidateNested()
