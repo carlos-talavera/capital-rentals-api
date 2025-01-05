@@ -9,6 +9,10 @@ import { IsOptional, ValidateNested } from 'class-validator';
 @InputType()
 export class PropertyOwnerWhereInput {
   @IsOptional()
+  @Field(() => [PropertyOwnerWhereInput], { nullable: true })
+  OR?: PropertyOwnerWhereInput[];
+
+  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
 
