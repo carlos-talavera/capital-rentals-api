@@ -1,9 +1,9 @@
 import { CityWhereInput } from '@/api/cities/dto';
-import { EntityWhereInput } from '@/api/entities/dto';
 import { PropertyPurposeNullableListFilter } from '@/api/properties/dto/property-purpose-nullable-list-filter.input';
 import { PropertyAccessListRelationFilter } from '@/api/property-accesses/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
+import { PropertyOwnerWhereInput } from '@/api/property-owners/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
@@ -29,9 +29,11 @@ export class PropertyWhereInput {
   @Field(() => PropertyPurposeNullableListFilter, { nullable: true })
   purposes?: PropertyPurposeNullableListFilter;
 
+  @ValidateNested()
+  @Type(() => PropertyOwnerWhereInput)
   @IsOptional()
-  @Field(() => EntityWhereInput, { nullable: true })
-  owner?: EntityWhereInput;
+  @Field(() => PropertyOwnerWhereInput, { nullable: true })
+  owner?: PropertyOwnerWhereInput;
 
   @IsOptional()
   @ValidateNested()
