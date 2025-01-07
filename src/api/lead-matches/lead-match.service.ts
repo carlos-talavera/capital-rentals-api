@@ -38,7 +38,7 @@ type LeadMatchContext = [PrismaTransactionClient, AuthUser];
 export class LeadMatchService {
   constructor(private readonly prismaService: PrismaService) {}
 
-  public async generateLeadMatches(
+  public async findAll(
     { where }: LeadMatchesArgs,
     { select: { entity } }: LeadMatchSelect,
     user: AuthUser,

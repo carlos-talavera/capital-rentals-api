@@ -10,11 +10,11 @@ export class LeadMatchResolver {
   constructor(private readonly leadMatchService: LeadMatchService) {}
 
   @Query(() => [LeadMatch])
-  public async generateLeadMatches(
+  public async leadMatches(
     @Args() args: LeadMatchesArgs,
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadMatchSelect>,
   ): Promise<LeadMatch[]> {
-    return this.leadMatchService.generateLeadMatches(args, fields, user);
+    return this.leadMatchService.findAll(args, fields, user);
   }
 }
