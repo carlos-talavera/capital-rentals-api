@@ -14,7 +14,7 @@ export class PropertyAccessQuery extends BaseQuery<
   PropertyAccessSelect['select'],
   PropertyAccessWhereInput,
   PropertyAccessWhereUniqueInput,
-  PropertyAccessOrderByInput
+  PropertyAccessOrderByInput[]
 > {
   constructor(
     select:
@@ -23,7 +23,7 @@ export class PropertyAccessQuery extends BaseQuery<
     where: PropertyAccessWhereInput,
     user: AuthUser,
     options?: QueryOptions<
-      PropertyAccessOrderByInput,
+      PropertyAccessOrderByInput[],
       PropertyAccessWhereUniqueInput
     >,
   ) {

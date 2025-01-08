@@ -5,10 +5,6 @@ import type {
   EntityWhereUniqueInput,
 } from '@/api/entities/dto';
 import type { EntitySelect } from '@/api/entities/models';
-import type {
-  TransactionOrderByInput,
-  TransactionWhereUniqueInput,
-} from '@/api/transactions/dto';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
 import type { QueryOptions } from '@/shared/types';
@@ -18,16 +14,13 @@ export class EntityQuery extends BaseQuery<
   EntitySelect['select'],
   EntityWhereInput,
   EntityWhereUniqueInput,
-  EntityOrderByInput
+  EntityOrderByInput[]
 > {
   constructor(
     select: EntitySelect['select'] | (keyof EntitySelect['select'])[],
     where: EntityWhereInput,
     user: AuthUser,
-    options?: QueryOptions<
-      TransactionOrderByInput,
-      TransactionWhereUniqueInput
-    >,
+    options?: QueryOptions<EntityOrderByInput[], EntityWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 

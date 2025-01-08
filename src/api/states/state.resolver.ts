@@ -19,8 +19,8 @@ export class StateResolver {
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<StateSelect>,
   ): Promise<State[]> {
-    if (!args?.where?.country?.uuid) {
-      throw new Error('You must provide a country uuid');
+    if (!args?.where?.country) {
+      throw new Error('You must provide a country');
     }
 
     return this.stateService.findAll(args, fields, user);

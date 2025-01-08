@@ -12,13 +12,13 @@ export class CityQuery extends BaseQuery<
   CitySelect['select'],
   CityWhereInput,
   CityWhereUniqueInput,
-  CityOrderByInput
+  CityOrderByInput[]
 > {
   constructor(
     select: CitySelect['select'] | (keyof CitySelect['select'])[],
     where: CityWhereInput,
     user: AuthUser,
-    options?: QueryOptions<CityOrderByInput, CityWhereUniqueInput>,
+    options?: QueryOptions<CityOrderByInput[], CityWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 

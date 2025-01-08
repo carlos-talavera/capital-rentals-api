@@ -25,10 +25,10 @@ export class UsersArgs {
   cursor?: UserWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => UserOrderByInput)
-  @Field(() => UserOrderByInput, { nullable: true })
-  orderBy?: UserOrderByInput;
+  @Field(() => [UserOrderByInput], { nullable: true })
+  orderBy?: UserOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

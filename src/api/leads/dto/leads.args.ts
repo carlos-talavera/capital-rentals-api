@@ -25,10 +25,10 @@ export class LeadsArgs {
   cursor?: LeadWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => LeadOrderByInput)
-  @Field(() => LeadOrderByInput, { nullable: true })
-  orderBy?: LeadOrderByInput;
+  @Field(() => [LeadOrderByInput], { nullable: true })
+  orderBy?: LeadOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

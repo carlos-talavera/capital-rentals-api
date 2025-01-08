@@ -14,13 +14,13 @@ export class PropertyQuery extends BaseQuery<
   PropertySelect['select'],
   PropertyWhereInput,
   PropertyWhereUniqueInput,
-  PropertyOrderByInput
+  PropertyOrderByInput[]
 > {
   constructor(
     select: PropertySelect['select'] | (keyof PropertySelect['select'])[],
     where: PropertyWhereInput,
     user: AuthUser,
-    options?: QueryOptions<PropertyOrderByInput, PropertyWhereUniqueInput>,
+    options?: QueryOptions<PropertyOrderByInput[], PropertyWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 

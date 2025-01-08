@@ -18,10 +18,10 @@ export class PropertyDetailsArgs {
   take?: number;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => PropertyDetailOrderByInput)
-  @Field(() => PropertyDetailOrderByInput, { nullable: true })
-  orderBy?: PropertyDetailOrderByInput;
+  @Field(() => [PropertyDetailOrderByInput], { nullable: true })
+  orderBy?: PropertyDetailOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

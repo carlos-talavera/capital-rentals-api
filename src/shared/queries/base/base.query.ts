@@ -19,7 +19,7 @@ export abstract class BaseQuery<
   TSelect,
   TWhereInput extends BaseWhereInput<TWhereInput>,
   TWhereUniqueInput,
-  TOrderByInput,
+  TOrderByInput extends Array<Record<string, any>>,
 > {
   public select: TSelect;
   public where: TWhereInput;
@@ -111,10 +111,13 @@ export abstract class BaseQuery<
   }
 
   protected addOrderBy(key: keyof TSelect, orderBy: OrderByArg): void {
-    this.options.orderBy = {
-      ...this.options.orderBy,
-      [key]: orderBy,
-    };
+    if (!Array.isArray(this.options.orderBy)) {
+      this.options.orderBy = this.options.orderBy
+        ? [this.options.orderBy]
+        : ([] as any);
+    }
+
+    this.options.orderBy.push({ [key]: orderBy });
   }
 
   protected addNestedCondition<

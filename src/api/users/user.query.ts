@@ -15,13 +15,13 @@ export class UserQuery extends BaseQuery<
   UserSelect['select'],
   UserWhereInput,
   UserWhereUniqueInput,
-  UserOrderByInput
+  UserOrderByInput[]
 > {
   constructor(
     select: UserSelect['select'] | (keyof UserSelect['select'])[],
     where: UserWhereInput,
     user: AuthUser,
-    options?: QueryOptions<UserOrderByInput, UserWhereUniqueInput>,
+    options?: QueryOptions<UserOrderByInput[], UserWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 

@@ -16,13 +16,13 @@ export class OfferQuery extends BaseQuery<
   OfferSelect['select'],
   OfferWhereInput,
   OfferWhereUniqueInput,
-  OfferOrderByInput
+  OfferOrderByInput[]
 > {
   constructor(
     select: OfferSelect['select'] | (keyof OfferSelect['select'])[],
     where: OfferWhereInput,
     user: AuthUser,
-    options?: QueryOptions<OfferOrderByInput, OfferWhereUniqueInput>,
+    options?: QueryOptions<OfferOrderByInput[], OfferWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 

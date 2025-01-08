@@ -25,10 +25,10 @@ export class EntitiesArgs {
   cursor?: EntityWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => EntityOrderByInput)
-  @Field(() => EntityOrderByInput, { nullable: true })
-  orderBy?: EntityOrderByInput;
+  @Field(() => [EntityOrderByInput], { nullable: true })
+  orderBy?: EntityOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

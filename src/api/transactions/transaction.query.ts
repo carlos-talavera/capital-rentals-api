@@ -18,14 +18,14 @@ export class TransactionQuery extends BaseQuery<
   TransactionSelect['select'],
   TransactionWhereInput,
   TransactionWhereUniqueInput,
-  TransactionOrderByInput
+  TransactionOrderByInput[]
 > {
   constructor(
     select: TransactionSelect['select'] | (keyof TransactionSelect['select'])[],
     where: TransactionWhereInput,
     user: AuthUser,
     options?: QueryOptions<
-      TransactionOrderByInput,
+      TransactionOrderByInput[],
       TransactionWhereUniqueInput
     >,
   ) {

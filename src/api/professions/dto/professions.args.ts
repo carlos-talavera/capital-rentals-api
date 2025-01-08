@@ -6,10 +6,10 @@ import { ProfessionOrderByInput, ProfessionWhereInput } from './';
 @ArgsType()
 export class ProfessionsArgs {
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => ProfessionOrderByInput)
-  @Field(() => ProfessionOrderByInput, { nullable: true })
-  orderBy?: ProfessionOrderByInput;
+  @Field(() => [ProfessionOrderByInput], { nullable: true })
+  orderBy?: ProfessionOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

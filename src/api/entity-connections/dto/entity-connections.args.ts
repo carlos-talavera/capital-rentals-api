@@ -25,10 +25,10 @@ export class EntityConnectionsArgs {
   cursor?: EntityConnectionWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => EntityConnectionOrderByInput)
-  @Field(() => EntityConnectionOrderByInput, { nullable: true })
-  orderBy?: EntityConnectionOrderByInput;
+  @Field(() => [EntityConnectionOrderByInput], { nullable: true })
+  orderBy?: EntityConnectionOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

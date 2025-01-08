@@ -25,10 +25,10 @@ export class PropertyOwnersArgs {
   cursor?: PropertyOwnerWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => PropertyOwnerOrderByInput)
-  @Field(() => PropertyOwnerOrderByInput, { nullable: true })
-  orderBy?: PropertyOwnerOrderByInput;
+  @Field(() => [PropertyOwnerOrderByInput], { nullable: true })
+  orderBy?: PropertyOwnerOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

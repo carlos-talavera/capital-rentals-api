@@ -25,10 +25,10 @@ export class PropertiesArgs {
   cursor?: PropertyWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => PropertyOrderByInput)
-  @Field(() => PropertyOrderByInput, { nullable: true })
-  orderBy?: PropertyOrderByInput;
+  @Field(() => [PropertyOrderByInput], { nullable: true })
+  orderBy?: PropertyOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

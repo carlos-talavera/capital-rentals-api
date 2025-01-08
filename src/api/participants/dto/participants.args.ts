@@ -25,10 +25,10 @@ export class ParticipantsArgs {
   cursor?: ParticipantWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => ParticipantOrderByInput)
-  @Field(() => ParticipantOrderByInput, { nullable: true })
-  orderBy?: ParticipantOrderByInput;
+  @Field(() => [ParticipantOrderByInput], { nullable: true })
+  orderBy?: ParticipantOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

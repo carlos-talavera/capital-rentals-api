@@ -12,13 +12,13 @@ export class CountryQuery extends BaseQuery<
   CountrySelect['select'],
   CountryWhereInput,
   CountryWhereUniqueInput,
-  CountryOrderByInput
+  CountryOrderByInput[]
 > {
   constructor(
     select: CountrySelect['select'] | (keyof CountrySelect['select'])[],
     where: CountryWhereInput,
     user: AuthUser,
-    options?: QueryOptions<CountryOrderByInput, CountryWhereUniqueInput>,
+    options?: QueryOptions<CountryOrderByInput[], CountryWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 

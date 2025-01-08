@@ -5,15 +5,14 @@ import { IsOptional, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class CitiesArgs {
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => CityOrderByInput)
-  @Field(() => CityOrderByInput, { nullable: true })
-  orderBy?: CityOrderByInput;
-
-  @IsOptional()
   @ValidateNested()
   @Type(() => CityWhereInput)
-  @Field(() => CityWhereInput, { nullable: true })
+  @Field(() => CityWhereInput)
   where: CityWhereInput;
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => CityOrderByInput)
+  @Field(() => [CityOrderByInput], { nullable: true })
+  orderBy?: CityOrderByInput[];
 }

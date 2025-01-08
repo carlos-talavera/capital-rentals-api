@@ -19,10 +19,9 @@ export class CityResolver {
     @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<CitySelect>,
   ): Promise<City[]> {
-    const hasLocationFilter =
-      args.where?.state?.uuid || args.where?.state.country?.uuid;
+    const hasLocationFilter = args.where?.state || args.where?.state.country;
     if (!hasLocationFilter) {
-      throw new Error('You must provide at least a state, or country uuid');
+      throw new Error('You must provide at least a state, or country');
     }
 
     return this.cityService.findAll(args, fields, user);

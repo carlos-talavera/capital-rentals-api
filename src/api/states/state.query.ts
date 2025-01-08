@@ -12,13 +12,13 @@ export class StateQuery extends BaseQuery<
   StateSelect['select'],
   StateWhereInput,
   StateWhereUniqueInput,
-  StateOrderByInput
+  StateOrderByInput[]
 > {
   constructor(
     select: StateSelect['select'] | (keyof StateSelect['select'])[],
     where: StateWhereInput,
     user: AuthUser,
-    options?: QueryOptions<StateOrderByInput, StateWhereUniqueInput>,
+    options?: QueryOptions<StateOrderByInput[], StateWhereUniqueInput>,
   ) {
     super(select, where, user, options);
 

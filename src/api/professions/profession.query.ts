@@ -13,13 +13,16 @@ export class ProfessionQuery extends BaseQuery<
   ProfessionSelect['select'],
   ProfessionWhereInput,
   ProfessionWhereUniqueInput,
-  ProfessionOrderByInput
+  ProfessionOrderByInput[]
 > {
   constructor(
     select: ProfessionSelect['select'] | (keyof ProfessionSelect['select'])[],
     where: ProfessionWhereInput,
     user: AuthUser,
-    options?: QueryOptions<ProfessionOrderByInput, ProfessionWhereUniqueInput>,
+    options?: QueryOptions<
+      ProfessionOrderByInput[],
+      ProfessionWhereUniqueInput
+    >,
   ) {
     super(select, where, user, options);
 

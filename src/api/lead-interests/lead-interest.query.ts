@@ -18,7 +18,7 @@ export class LeadInterestQuery extends BaseQuery<
   LeadInterestSelect['select'],
   LeadInterestWhereInput,
   LeadInterestWhereUniqueInput,
-  LeadInterestOrderByInput
+  LeadInterestOrderByInput[]
 > {
   constructor(
     select:
@@ -27,7 +27,7 @@ export class LeadInterestQuery extends BaseQuery<
     where: LeadInterestWhereInput,
     user: AuthUser,
     options?: QueryOptions<
-      LeadInterestOrderByInput,
+      LeadInterestOrderByInput[],
       LeadInterestWhereUniqueInput
     >,
   ) {

@@ -18,10 +18,10 @@ export class LeadInterestsArgs {
   take?: number;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => LeadInterestOrderByInput)
-  @Field(() => LeadInterestOrderByInput, { nullable: true })
-  orderBy?: LeadInterestOrderByInput;
+  @Field(() => [LeadInterestOrderByInput], { nullable: true })
+  orderBy?: LeadInterestOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

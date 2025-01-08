@@ -6,10 +6,10 @@ import { IsOptional, ValidateNested } from 'class-validator';
 @ArgsType()
 export class CountriesArgs {
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => CountryOrderByInput)
-  @Field(() => CountryOrderByInput, { nullable: true })
-  orderBy?: CountryOrderByInput;
+  @Field(() => [CountryOrderByInput], { nullable: true })
+  orderBy?: CountryOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

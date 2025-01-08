@@ -25,10 +25,10 @@ export class TransactionsArgs {
   cursor?: TransactionWhereUniqueInput;
 
   @IsOptional()
-  @ValidateNested()
+  @ValidateNested({ each: true })
   @Type(() => TransactionOrderByInput)
-  @Field(() => TransactionOrderByInput, { nullable: true })
-  orderBy?: TransactionOrderByInput;
+  @Field(() => [TransactionOrderByInput], { nullable: true })
+  orderBy?: TransactionOrderByInput[];
 
   @IsOptional()
   @ValidateNested()

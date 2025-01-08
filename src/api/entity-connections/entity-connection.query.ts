@@ -15,7 +15,7 @@ export class EntityConnectionQuery extends BaseQuery<
   EntityConnectionSelect['select'],
   EntityConnectionWhereInput,
   EntityConnectionWhereUniqueInput,
-  EntityConnectionOrderByInput
+  EntityConnectionOrderByInput[]
 > {
   constructor(
     select:
@@ -24,7 +24,7 @@ export class EntityConnectionQuery extends BaseQuery<
     where: EntityConnectionWhereInput,
     user: AuthUser,
     options?: QueryOptions<
-      EntityConnectionOrderByInput,
+      EntityConnectionOrderByInput[],
       EntityConnectionWhereUniqueInput
     >,
   ) {

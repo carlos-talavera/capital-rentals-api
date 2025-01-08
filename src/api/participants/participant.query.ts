@@ -13,14 +13,14 @@ export class ParticipantQuery extends BaseQuery<
   ParticipantSelect['select'],
   ParticipantWhereInput,
   ParticipantWhereUniqueInput,
-  ParticipantOrderByInput
+  ParticipantOrderByInput[]
 > {
   constructor(
     select: ParticipantSelect['select'] | (keyof ParticipantSelect['select'])[],
     where: ParticipantWhereInput,
     user: AuthUser,
     options?: QueryOptions<
-      ParticipantOrderByInput,
+      ParticipantOrderByInput[],
       ParticipantWhereUniqueInput
     >,
   ) {
