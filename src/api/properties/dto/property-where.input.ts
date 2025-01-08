@@ -1,5 +1,5 @@
 import { CityWhereInput } from '@/api/cities/dto';
-import { PropertyPurposeNullableListFilter } from '@/api/properties/dto/property-purpose-nullable-list-filter.input';
+import { PropertyPurposeNullableListFilter } from '@/api/properties/dto';
 import { PropertyAccessListRelationFilter } from '@/api/property-accesses/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
@@ -11,6 +11,10 @@ import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class PropertyWhereInput {
+  @IsOptional()
+  @Field(() => [PropertyWhereInput], { nullable: true })
+  OR?: PropertyWhereInput[];
+
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
