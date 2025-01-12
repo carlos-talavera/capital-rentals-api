@@ -34,11 +34,29 @@ function transformFilter(filter: Record<string, any>): any {
       prismaFilter[key] = filter[key];
       prismaFilter.mode = 'insensitive';
     } else {
-      prismaFilter[key] = filter[key];
+      prismaFilter[key] = transformDateField(filter[key], key);
     }
   }
 
   return prismaFilter;
+}
+
+function transformDateField(value: any, operator: string): any {
+  const parsedDate = Date.parse(value);
+
+  if (!isNaN(parsedDate)) {
+    const date = new Date(parsedDate);
+
+    if (operator === 'gte' || operator === 'gt') {
+      date.setUTCHours(0, 0, 0, 0);
+    } else if (operator === 'lte' || operator === 'lt') {
+      date.setUTCHours(23, 59, 59, 999);
+    }
+
+    return date;
+  }
+
+  return value;
 }
 
 export const GraphQLWhere: () => ParameterDecorator = createParamDecorator(
