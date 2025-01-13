@@ -118,7 +118,6 @@ model EntityInterest {
   minBudget Int @db.Integer @map("min_budget")
   maxBudget Int @db.Integer @map("max_budget")
   budgetCurrency Currency @map("budget_currency")
-  householdSize Int @db.SmallInt @map("household_size")
   moveInDate DateTime @db.Date @map("move_in_date")
   deal TransactionType
   status EntityInterestStatus @default(IN_PROGRESS)
