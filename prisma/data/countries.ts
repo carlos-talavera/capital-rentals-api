@@ -1,12 +1,9 @@
 import type { Country } from '@prisma/client';
-import { randomUUID } from 'crypto';
 
 // Omit automatically generated fields for type safety
 type CountrySeedData = Omit<
   Country,
-  'id' | 'createdAt' | 'updatedAt' | 'deletedAt'
+  'id' | 'uuid' | 'createdAt' | 'updatedAt' | 'deletedAt'
 >;
 
-export const countries: CountrySeedData[] = [
-  { name: 'Costa Rica', uuid: randomUUID() },
-];
+export const countries: CountrySeedData[] = [{ name: 'Costa Rica' }];
