@@ -1,4 +1,4 @@
-import { Profession } from '@prisma/client';
+import type { Profession } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 

@@ -1,4 +1,4 @@
-import { Country } from '@prisma/client';
+import type { Country } from '@prisma/client';
 import { randomUUID } from 'crypto';
 
 // Omit automatically generated fields for type safety

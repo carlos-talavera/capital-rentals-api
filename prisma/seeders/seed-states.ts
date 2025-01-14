@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { states } from 'prisma/data';
 
 export async function seedStates(prisma: PrismaClient) {
