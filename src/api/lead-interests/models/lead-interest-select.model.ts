@@ -8,7 +8,6 @@ interface LeadInterestPrismaSelect {
   minBudget?: boolean;
   maxBudget?: boolean;
   budgetCurrency?: boolean;
-  householdSize?: boolean;
   moveInDate?: boolean;
   deal?: boolean;
   status?: boolean;

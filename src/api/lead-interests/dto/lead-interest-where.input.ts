@@ -34,10 +34,6 @@ export class LeadInterestWhereInput {
   budgetCurrency?: Currency;
 
   @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  householdSize?: NumberFilter | number;
-
-  @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
   moveInDate?: DateTimeFilter | Date;
 

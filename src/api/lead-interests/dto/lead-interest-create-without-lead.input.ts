@@ -24,10 +24,6 @@ export class LeadInterestCreateWithoutLeadInput {
   @Field(() => Currency)
   budgetCurrency: Currency;
 
-  @Min(1)
-  @Field(() => Int)
-  householdSize: number;
-
   @IsDateString()
   @Field(() => String)
   moveInDate: string;

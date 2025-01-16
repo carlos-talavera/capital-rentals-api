@@ -29,10 +29,6 @@ export class LeadInterestOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
-  householdSize?: OrderByArg;
-
-  @IsOptional()
-  @Field(() => OrderByArg, { nullable: true })
   moveInDate?: OrderByArg;
 
   @IsOptional()
