@@ -72,7 +72,7 @@ export class TransactionQuery extends BaseQuery<
   public filterByOffer(where: OfferWhereUniqueInput): this {
     this.addNestedCondition('offers', 'some', {
       uuid: where.uuid,
-      transaction: { uuid: this.where.uuid },
+      transaction: { uuid: this.where.uuid as string },
     });
 
     return this;
@@ -81,7 +81,7 @@ export class TransactionQuery extends BaseQuery<
   private filterByParticipantAccess(where: EntityWhereUniqueInput): this {
     this.addNestedCondition('participants', 'some', {
       entity: { uuid: where.uuid },
-      transaction: { uuid: this.where.uuid },
+      transaction: { uuid: this.where.uuid as string },
     });
 
     return this;
@@ -90,7 +90,7 @@ export class TransactionQuery extends BaseQuery<
   private filterByNonDeletedParticipants(): this {
     this.addNestedCondition('participants', 'every', {
       deletedAt: null,
-      transaction: { uuid: this.where.uuid },
+      transaction: { uuid: this.where.uuid as string },
     });
 
     return this;

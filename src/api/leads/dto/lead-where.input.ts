@@ -1,6 +1,11 @@
 import { EntityWhereInput } from '@/api/entities/dto';
 import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto';
-import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
+import {
+  DateTimeFilter,
+  NumberFilter,
+  StringFilter,
+  StringFilterOrStringScalar,
+} from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -13,23 +18,23 @@ export class LeadWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => String, { nullable: true })
-  uuid?: string;
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
   firstName?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
   lastName?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
   email?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
   phone?: StringFilter | string;
 
   @IsOptional()
@@ -37,7 +42,7 @@ export class LeadWhereInput {
   type?: EntityType;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
   avatar?: StringFilter | string;
 
   @IsOptional()

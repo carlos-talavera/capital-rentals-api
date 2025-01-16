@@ -1,3 +1,4 @@
+import { StringFilterOrStringScalar } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
 import {
@@ -13,11 +14,11 @@ export class ProfessionWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => String, { nullable: true })
-  uuid?: string;
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
   name?: StringFilter | string;
 
   @IsOptional()

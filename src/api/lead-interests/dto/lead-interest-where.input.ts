@@ -1,7 +1,12 @@
 import { EntityWhereInput } from '@/api/entities/dto';
 import { LeadInterestCityListRelationFilter } from '@/api/lead-interest-cities/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
-import { DateTimeFilter, NumberFilter } from '@/shared/modules';
+import {
+  DateTimeFilter,
+  NumberFilter,
+  StringFilter,
+  StringFilterOrStringScalar,
+} from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import {
   Currency,
@@ -18,8 +23,8 @@ export class LeadInterestWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => String, { nullable: true })
-  uuid?: string;
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  uuid?: StringFilter | string;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
