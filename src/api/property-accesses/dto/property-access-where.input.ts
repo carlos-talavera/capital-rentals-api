@@ -1,7 +1,7 @@
 import { EntityWhereInput } from '@/api/entities/dto';
 import { PropertyWhereInput } from '@/api/properties/dto';
-import { NumberFilter } from '@/shared/modules';
-import { Field, GraphQLISODateTime, InputType } from '@nestjs/graphql';
+import { DateTimeFilter, NumberFilter } from '@/shared/modules';
+import { Field, InputType } from '@nestjs/graphql';
 import { InviteStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
@@ -33,14 +33,14 @@ export class PropertyAccessWhereInput {
   agent?: EntityWhereInput;
 
   @IsOptional()
-  @Field(() => GraphQLISODateTime, { nullable: true })
-  createdAt?: Date;
+  @Field(() => DateTimeFilter, { nullable: true })
+  createdAt?: DateTimeFilter | Date;
 
   @IsOptional()
-  @Field(() => GraphQLISODateTime, { nullable: true })
-  updatedAt?: Date;
+  @Field(() => DateTimeFilter, { nullable: true })
+  updatedAt?: DateTimeFilter | Date;
 
   @IsOptional()
-  @Field(() => GraphQLISODateTime, { nullable: true })
-  deletedAt?: Date;
+  @Field(() => DateTimeFilter, { nullable: true })
+  deletedAt?: DateTimeFilter | Date;
 }
