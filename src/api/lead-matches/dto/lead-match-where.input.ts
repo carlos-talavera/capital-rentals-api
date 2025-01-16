@@ -8,5 +8,5 @@ export class LeadMatchWhereInput {
   @ValidateNested()
   @Type(() => TransactionFindOneWithoutLeadMatchesInput)
   @Field(() => TransactionFindOneWithoutLeadMatchesInput)
-  transaction?: TransactionFindOneWithoutLeadMatchesInput;
+  transaction: TransactionFindOneWithoutLeadMatchesInput;
 }
