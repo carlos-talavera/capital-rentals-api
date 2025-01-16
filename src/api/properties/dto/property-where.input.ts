@@ -27,15 +27,15 @@ export class PropertyWhereInput {
   @Field(() => StringFilter, { nullable: true })
   code?: StringFilter | string;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => PropertyPurposeNullableListFilter)
-  @IsOptional()
   @Field(() => PropertyPurposeNullableListFilter, { nullable: true })
   purposes?: PropertyPurposeNullableListFilter;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => PropertyOwnerWhereInput)
-  @IsOptional()
   @Field(() => PropertyOwnerWhereInput, { nullable: true })
   owner?: PropertyOwnerWhereInput;
 

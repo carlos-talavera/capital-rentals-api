@@ -6,12 +6,15 @@ import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class CityWhereInput {
+  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
 
+  @IsOptional()
   @Field(() => String, { nullable: true })
   uuid?: string;
 
+  @IsOptional()
   @Field(() => StringFilter, { nullable: true })
   name?: StringFilter | string;
 
@@ -21,12 +24,15 @@ export class CityWhereInput {
   @Field(() => StateWhereInput, { nullable: true })
   state?: StateWhereInput;
 
+  @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
   createdAt?: DateTimeFilter | Date;
 
+  @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
   updatedAt?: DateTimeFilter | Date;
 
+  @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
   deletedAt?: DateTimeFilter | Date;
 }
