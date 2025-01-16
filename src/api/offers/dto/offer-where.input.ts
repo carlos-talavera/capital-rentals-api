@@ -8,6 +8,8 @@ import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class OfferWhereInput {
+  @ValidateNested()
+  @Type(() => TransactionWhereUniqueInput)
   @Field(() => TransactionWhereUniqueInput)
   transaction: TransactionWhereUniqueInput;
 
