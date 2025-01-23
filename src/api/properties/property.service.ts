@@ -130,7 +130,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsDeletable(prisma, where, user);
+      await this.ensurePropertyIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
 
@@ -197,20 +197,6 @@ export class PropertyService {
   }
 
   private async ensurePropertyIsUpdatable(
-    prisma: PrismaTransactionClient,
-    where: PropertyWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await checkRecordExistence(prisma, 'property', where.uuid);
-
-    await this.propertyAccessService.authorizePropertyAccess(
-      prisma,
-      where,
-      user,
-    );
-  }
-
-  private async ensurePropertyIsDeletable(
     prisma: PrismaTransactionClient,
     where: PropertyWhereUniqueInput,
     user: AuthUser,
