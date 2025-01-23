@@ -69,4 +69,13 @@ export class PropertyOwnerResolver {
   ): Promise<PropertyOwner> {
     return this.propertyOwnerService.update(data, where, fields, user);
   }
+
+  @Mutation(() => PropertyOwner)
+  public async deletePropertyOwner(
+    @Args('where') where: PropertyOwnerWhereUniqueInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<PropertyOwnerSelect>,
+  ): Promise<PropertyOwner> {
+    return this.propertyOwnerService.delete(where, fields, user);
+  }
 }

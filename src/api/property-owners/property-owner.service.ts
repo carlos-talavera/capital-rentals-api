@@ -1,6 +1,7 @@
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
 import { Entity, EntitySelect } from '@/api/entities/models';
+import { PropertyQuery } from '@/api/properties/property.query';
 import {
   PropertyOwnerArgs,
   PropertyOwnerCreateInput,
@@ -81,6 +82,79 @@ export class PropertyOwnerService {
       const response = await prisma.entity.update({
         where,
         data: updateData,
+        select,
+      });
+
+      return response;
+    });
+  }
+
+  public async delete(
+    where: PropertyOwnerWhereUniqueInput,
+    { select }: PropertyOwnerSelect,
+    user: AuthUser,
+  ): Promise<PropertyOwner> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensurePropertyOwnerIsUpdatable(prisma, where, user);
+
+      const deletedAt = new Date();
+
+      const propertyQuery = new PropertyQuery(
+        ['uuid'],
+        { owner: { uuid: where.uuid } },
+        user,
+      );
+
+      const properties = await prisma.property.findMany(propertyQuery.build());
+
+      // TODO: check how to avoid duplicating code here without causing a circular dependency
+      for (const property of properties) {
+        await prisma.property.update({
+          where: { uuid: property.uuid },
+          data: {
+            deletedAt,
+            media: {
+              updateMany: {
+                where: {},
+                data: {
+                  deletedAt,
+                },
+              },
+            },
+            accesses: {
+              updateMany: {
+                where: {},
+                data: {
+                  deletedAt,
+                },
+              },
+            },
+            details: {
+              update: {
+                data: {
+                  deletedAt,
+                },
+              },
+            },
+            transactions: {
+              updateMany: {
+                where: {},
+                data: {
+                  deletedAt,
+                },
+              },
+            },
+          },
+          select: { uuid: true },
+        });
+      }
+
+      // TODO: check if offers should be deleted as well
+      const response = await prisma.entity.update({
+        where,
+        data: {
+          deletedAt,
+        },
         select,
       });
 
