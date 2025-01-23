@@ -1,6 +1,7 @@
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
 import { Entity, EntitySelect } from '@/api/entities/models';
+import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
 import {
   LeadArgs,
   LeadCreateInput,
@@ -80,6 +81,73 @@ export class LeadService {
       const response = await prisma.entity.update({
         where,
         data: updateData,
+        select,
+      });
+
+      return response;
+    });
+  }
+
+  public async delete(
+    where: LeadWhereUniqueInput,
+    { select }: LeadSelect,
+    user: AuthUser,
+  ): Promise<Lead> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensureLeadIsUpdatable(prisma, where, user);
+
+      const deletedAt = new Date();
+
+      await prisma.entityInterest.updateMany({
+        where: {
+          entity: {
+            uuid: where.uuid,
+          },
+        },
+        data: {
+          deletedAt,
+        },
+      });
+
+      const interestQuery = new LeadInterestQuery(
+        ['id'],
+        {
+          entity: {
+            uuid: where.uuid,
+          },
+        },
+        user,
+        {
+          bypassDefaultFilters: true,
+        },
+      );
+      interestQuery.selectDetails(['id']);
+
+      const interests = await prisma.entityInterest.findMany(
+        interestQuery.build(),
+      );
+
+      await Promise.all(
+        interests.map((interest) => {
+          return Promise.all([
+            prisma.propertyDetail.update({
+              where: { id: interest.interestDetails.id },
+              data: { deletedAt },
+            }),
+            prisma.entityInterestCity.updateMany({
+              where: { entityInterestId: interest.id },
+              data: { deletedAt },
+            }),
+          ]);
+        }),
+      );
+
+      // TODO: check if offers should be deleted as well
+      const response = await prisma.entity.update({
+        where,
+        data: {
+          deletedAt,
+        },
         select,
       });
 

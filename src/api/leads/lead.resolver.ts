@@ -62,4 +62,13 @@ export class LeadResolver {
   ): Promise<Lead> {
     return this.leadService.update(data, where, fields, user);
   }
+
+  @Mutation(() => Lead)
+  public async deleteLead(
+    @Args('where') where: LeadWhereUniqueInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<LeadSelect>,
+  ): Promise<Lead> {
+    return this.leadService.delete(where, fields, user);
+  }
 }

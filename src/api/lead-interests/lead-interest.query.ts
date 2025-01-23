@@ -8,6 +8,7 @@ import type {
 } from '@/api/lead-interests/dto';
 import type { LeadInterestSelect } from '@/api/lead-interests/models';
 import type { Profession } from '@/api/professions/models';
+import type { PropertyDetail } from '@/api/property-details/models';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
 import type { QueryOptions } from '@/shared/types';
@@ -48,6 +49,12 @@ export class LeadInterestQuery extends BaseQuery<
 
   public selectLead(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity', fields);
+
+    return this;
+  }
+
+  public selectDetails(fields: (keyof PropertyDetail)[]): this {
+    this.buildDeepSelect('interestDetails', fields);
 
     return this;
   }

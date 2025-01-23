@@ -14,4 +14,5 @@ export type PathTypeMap = {
   'entity.profession': Profession;
   'property.details': PropertyDetail;
   'entity.createdBy': Entity;
+  interestDetails: PropertyDetail;
 };
