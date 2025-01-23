@@ -240,6 +240,10 @@ export class PropertyService {
       },
     };
 
+    if (data.purposes) {
+      updateData.purposes = data.purposes;
+    }
+
     if (uploadedMediaUrls.length > 0) {
       updateData.media.create = uploadedMediaUrls.map((url) => ({
         url,
