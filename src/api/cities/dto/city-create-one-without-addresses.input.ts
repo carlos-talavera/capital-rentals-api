@@ -4,7 +4,7 @@ import { Type } from 'class-transformer';
 import { ValidateNested } from 'class-validator';
 
 @InputType()
-export class CityCreateOneWithoutPropertyInput {
+export class CityCreateOneWithoutAddressesInput {
   @ValidateNested()
   @Type(() => CityWhereUniqueInput)
   @Field(() => CityWhereUniqueInput)

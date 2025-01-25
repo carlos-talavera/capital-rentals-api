@@ -2,6 +2,7 @@ import { EntitiesArgs, EntityArgs } from '@/api/entities/dto';
 import { EntityQuery } from '@/api/entities/entity.query';
 import { Entity, EntitySelect } from '@/api/entities/models';
 import { AuthUser } from '@/shared/auth/models';
+import { AVATAR_KEY_PREFIX } from '@/shared/constants';
 import { FileService, PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
@@ -36,11 +37,14 @@ export class EntityService {
   public async uploadAvatar(
     avatar: GraphQLUpload,
     entityId: number,
-  ): Promise<string | null> {
+  ): Promise<string> {
     if (!avatar) {
-      return null;
+      return '';
     }
 
-    return await this.fileService.uploadOne(avatar, `entities/${entityId}`);
+    return await this.fileService.uploadOne(
+      avatar,
+      `${AVATAR_KEY_PREFIX}/${entityId}`,
+    );
   }
 }

@@ -32,9 +32,30 @@ enum Language {
   SPANISH
 }
 
+model Address {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  cityId Int @map("city_id")
+  street String @db.VarChar(70)
+  streetNumber String @db.VarChar(20) @map("street_number")
+  unitNumber String? @db.VarChar(20) @map("unit_number")
+  neighborhood String @db.VarChar(30)
+  zipCode String @db.VarChar(5) @map("zip_code")
+  city City @relation(fields: [cityId], references: [id])
+  entities Entity[]
+  propertyDetails PropertyDetail?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("addresses")
+  @@index([deletedAt])
+}
+
 model Entity {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
+  addressId Int @map("address_id")
   professionId Int @map("profession_id")
   createdById Int? @map("created_by_id")
   firstName String @db.VarChar(50) @map("first_name")
@@ -43,6 +64,8 @@ model Entity {
   phone String @unique @db.VarChar(13)
   type EntityType
   avatar String? @db.VarChar(255)
+  identityNumber String @db.VarChar(20) @map("identity_number")
+  address Address @relation(fields: [addressId], references: [id])
   createdBy Entity? @relation("created_by", fields: [createdById], references: [id])
   profession Profession @relation(fields: [professionId], references: [id])
   connections EntityConnection[] @relation("connections")
@@ -121,6 +144,7 @@ model EntityInterest {
   moveInDate DateTime @db.Date @map("move_in_date")
   deal TransactionType
   status EntityInterestStatus @default(IN_PROGRESS)
+  propertyUses PropertyUse[]
   entity Entity @relation(fields: [entityId], references: [id])
   interestDetails PropertyDetail @relation(fields: [propertyDetailId], references: [id])
   cities EntityInterestCity[]
@@ -156,31 +180,49 @@ model Property {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   ownerId Int @map("owner_id")
-  cityId Int @map("city_id")
-  propertyDetailId Int @unique @map("property_detail_id")
+  propertyDetailsId Int @unique @map("property_details_id")
   code String? @unique @db.VarChar(7)
-  purposes PropertyPurpose[]
+  uses PropertyUse[]
+  cadastralPlanUrl String? @db.VarChar(255) @map("cadastral_plan_url")
+  cadastralNumber String? @db.VarChar(30) @map("cadastral_number")
+  parcelNumber String? @db.VarChar(50) @map("parcel_number")
+  mortgageLien Boolean? @map("mortgage_lien")
+  lienHolder String? @db.VarChar(50) @map("lien_holder")
   owner Entity @relation(fields: [ownerId], references: [id])
   media PropertyMedia[]
-  city City @relation(fields: [cityId], references: [id])
-  details PropertyDetail @relation(fields: [propertyDetailId], references: [id])
-  transactions Transaction[]
+  details PropertyDetail @relation(fields: [propertyDetailsId], references: [id])
+  folios PropertyFolio[]
   accesses PropertyAccess[]
+  transactions Transaction[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
   @@map("properties")
-  @@index([code, deletedAt])
+  @@index([code, cadastralNumber, parcelNumber, deletedAt])
 }
 
-enum PropertyPurpose {
+enum PropertyUse {
   RESIDENTIAL
   COMMERCIAL
   INDUSTRIAL
   MIXED
   VACATION
   LAND
+}
+
+model PropertyFolio {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  propertyId Int @map("property_id")
+  folio String @db.VarChar(50)
+  property Property @relation(fields: [propertyId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("property_folios")
+  @@index([folio, deletedAt])
 }
 
 model PropertyMedia {
@@ -216,18 +258,36 @@ model PropertyAccess {
 model PropertyDetail {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  type PropertyType?
-  address String? @db.VarChar(70)
+  addressId Int? @unique @map("address_id")
+  residentialPropertyDetailsId Int? @unique @map("residential_property_details_id")
   description String?
-  neighborhood String? @db.VarChar(20)
-  zipCode String? @db.VarChar(5) @map("zip_code")
+  lotSquareMeters Int? @db.SmallInt @map("lot_square_meters")
+  address Address? @relation(fields: [addressId], references: [id])
+  property Property?
+  interest EntityInterest?
+  residentialDetails ResidentialPropertyDetail? @relation(fields: [residentialPropertyDetailsId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("property_details")
+  @@index([deletedAt])
+}
+
+model ResidentialPropertyDetail {
+  id Int @id @default(autoincrement())
+  uuid String @unique @db.Uuid @default(uuid())
+  type ResidentialPropertyType?
   bedrooms Int? @db.SmallInt
   bathrooms Int? @db.SmallInt
-  squareMeters Int? @db.SmallInt @map("square_meters")
+  closets Int? @db.SmallInt
+  constructionSquareMeters Int? @db.SmallInt @map("construction_square_meters")
+  parkingSquareMeters Int? @db.SmallInt @map("parking_square_meters")
   stories Int? @db.SmallInt
+  floor String? @db.VarChar(20)
   parkingSpots Int? @db.SmallInt @map("parking_spots")
   age Int? @db.SmallInt
-  furnishing PropertyFurnishing?
+  furnished Boolean?
   petFriendly Boolean? @map("pet_friendly")
   airConditioning Boolean? @map("air_conditioning")
   backyard Boolean?
@@ -235,23 +295,30 @@ model PropertyDetail {
   garage Boolean?
   terrace Boolean?
   pool Boolean?
-  property Property?
-  interest EntityInterest?
+  diningRoom Boolean? @map("dining_room")
+  kitchen Boolean?
+  gated Boolean?
+  alarm Boolean?
+  livingRoom Boolean? @map("living_room")
+  tvRoom Boolean? @map("tv_room")
+  sewage Boolean?
+  septicTank Boolean? @map("septic_tank")
+  serviceArea Boolean? @map("service_area")
+  waterPump Boolean? @map("water_pump")
+  hotWater Boolean? @map("hot_water")
+  waterTank Boolean? @map("water_tank")
+  walled Boolean?
+  securityGuard Boolean? @map("security_guard")
+  propertyDetails PropertyDetail?
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
   
-  @@map("property_details")
+  @@map("residential_property_details")
   @@index([deletedAt])
 }
 
-enum PropertyFurnishing {
-  WHITE_GOODS
-  FULL
-  NONE
-}
-
-enum PropertyType {
+enum ResidentialPropertyType {
   HOUSE
   APARTMENT
 }
@@ -262,7 +329,7 @@ model City {
   stateId Int @map("state_id")
   name String @unique @db.VarChar(50)
   state State @relation(fields: [stateId], references: [id])
-  property Property[]
+  addresses Address[]
   entityInterestCities EntityInterestCity[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -309,6 +376,7 @@ model Transaction {
   status TransactionStatus @default(IN_PROGRESS)
   expireAt DateTime @db.Date @map("expire_at")
   maxTenants Int? @db.SmallInt @map("max_tenants")
+  feePercentage Int @db.SmallInt @map("fee_percentage")
   property Property @relation(fields: [propertyId], references: [id])
   offers Offer[]
   participants Participant[]

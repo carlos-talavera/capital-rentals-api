@@ -1,8 +1,10 @@
 import { PropertyDetailUpdateForLeadInput } from '@/api/property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
+import { PropertyUse } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsDateString,
+  IsEnum,
   IsOptional,
   IsUUID,
   Min,
@@ -22,14 +24,14 @@ export class LeadInterestUpdateInput {
   maxBudget?: number;
 
   @IsOptional()
-  @Min(1)
-  @Field(() => Int, { nullable: true })
-  householdSize?: number;
-
-  @IsOptional()
   @IsDateString()
   @Field(() => String, { nullable: true })
   moveInDate?: string;
+
+  @IsOptional()
+  @IsEnum(PropertyUse, { each: true })
+  @Field(() => [PropertyUse], { nullable: true })
+  propertyUses?: PropertyUse[];
 
   @IsOptional()
   @IsUUID(null, { each: true })

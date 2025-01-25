@@ -24,6 +24,9 @@ export class Transaction {
   @Field(() => Int, { nullable: true })
   maxTenants?: number;
 
+  @Field(() => Int)
+  feePercentage?: number;
+
   @Field(() => Property)
   property?: Property;
 

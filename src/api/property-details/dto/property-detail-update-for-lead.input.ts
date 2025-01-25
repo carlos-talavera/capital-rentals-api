@@ -1,14 +1,14 @@
+import { AddressUpdateInput } from '@/api/addresses/dto';
+import { ResidentialPropertyDetailUpdateForLeadInput } from '@/api/residential-property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { PropertyFurnishing } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
-  IsBoolean,
-  IsEnum,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
-  Length,
-  MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 
 @InputType()
@@ -16,97 +16,24 @@ export class PropertyDetailUpdateForLeadInput {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(70)
-  @Field(() => String, { nullable: true })
-  address?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
   @Field(() => String, { nullable: true })
   description?: string;
 
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @Length(2, 50)
-  @Field(() => String, { nullable: true })
-  neighborhood?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @Length(5, 5)
-  @Field(() => String, { nullable: true })
-  zipCode?: string;
-
-  @IsOptional()
+  @IsInt()
   @Min(1)
-  @Field(() => Int, { nullable: true })
-  bedrooms?: number;
+  @Field(() => Int)
+  lotSquareMeters?: number;
 
   @IsOptional()
-  @Min(1)
-  @Field(() => Int, { nullable: true })
-  bathrooms?: number;
+  @ValidateNested()
+  @Type(() => AddressUpdateInput)
+  @Field(() => AddressUpdateInput, { nullable: true })
+  address?: AddressUpdateInput;
 
   @IsOptional()
-  @Min(1)
-  @Field(() => Int, { nullable: true })
-  squareMeters?: number;
-
-  @IsOptional()
-  @Min(1)
-  @Field(() => Int, { nullable: true })
-  stories?: number;
-
-  @IsOptional()
-  @Min(0)
-  @Field(() => Int, { nullable: true })
-  parkingSpots?: number;
-
-  @IsOptional()
-  @Min(0)
-  @Field(() => Int, { nullable: true })
-  age?: number;
-
-  @IsOptional()
-  @IsEnum(PropertyFurnishing)
-  @Field(() => PropertyFurnishing, { nullable: true })
-  furnishing?: PropertyFurnishing;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field(() => Boolean, { nullable: true })
-  petFriendly?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field(() => Boolean, { nullable: true })
-  airConditioning?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field(() => Boolean, { nullable: true })
-  backyard?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field(() => Boolean, { nullable: true })
-  frontYard?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field(() => Boolean, { nullable: true })
-  garage?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field(() => Boolean, { nullable: true })
-  terrace?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field(() => Boolean, { nullable: true })
-  pool?: boolean;
+  @ValidateNested()
+  @Type(() => ResidentialPropertyDetailUpdateForLeadInput)
+  @Field(() => ResidentialPropertyDetailUpdateForLeadInput, { nullable: true })
+  residentialDetails?: ResidentialPropertyDetailUpdateForLeadInput;
 }

@@ -46,7 +46,7 @@ export class TransactionQuery extends BaseQuery<
   }
 
   public selectPropertyCity(fields: (keyof City)[]): this {
-    this.buildDeepSelect('property.city', fields);
+    this.buildDeepSelect('property.details.address.city', fields);
 
     return this;
   }

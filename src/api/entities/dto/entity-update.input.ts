@@ -1,4 +1,6 @@
+import { AddressUpdateInput } from '@/api/addresses/dto';
 import { Field, InputType } from '@nestjs/graphql';
+import { Type } from 'class-transformer';
 import {
   IsEmail,
   IsLowercase,
@@ -7,6 +9,7 @@ import {
   IsString,
   Length,
   MaxLength,
+  ValidateNested,
 } from 'class-validator';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 
@@ -41,6 +44,19 @@ export class EntityUpdateInput {
   phone?: string;
 
   @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @Length(9, 20)
+  @Field(() => String)
+  identityNumber?: string;
+
+  @IsOptional()
   @Field(() => GraphQLUpload, { nullable: true })
-  avatar: GraphQLUpload;
+  avatar?: GraphQLUpload;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AddressUpdateInput)
+  @Field(() => AddressUpdateInput)
+  address?: AddressUpdateInput;
 }

@@ -1,3 +1,4 @@
+import { AddressWhereInput } from '@/api/addresses/dto';
 import { EntityWhereInput } from '@/api/entities/dto';
 import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto';
 import {
@@ -47,6 +48,10 @@ export class PropertyOwnerWhereInput {
 
   @IsOptional()
   @Field(() => StringFilterOrStringScalar, { nullable: true })
+  identityNumber?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => StringFilterOrStringScalar, { nullable: true })
   avatar?: StringFilter | string;
 
   @IsOptional()
@@ -54,6 +59,10 @@ export class PropertyOwnerWhereInput {
   @Type(() => EntityWhereInput)
   @Field(() => EntityWhereInput, { nullable: true })
   createdBy?: EntityWhereInput;
+
+  @IsOptional()
+  @Field(() => AddressWhereInput, { nullable: true })
+  address?: AddressWhereInput;
 
   @IsOptional()
   @ValidateNested()

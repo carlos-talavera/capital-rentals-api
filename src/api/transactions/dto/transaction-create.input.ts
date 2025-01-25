@@ -28,6 +28,11 @@ export class TransactionCreateInput {
   @Field(() => Int, { nullable: true })
   maxTenants?: number;
 
+  @IsInt()
+  @Min(1)
+  @Field(() => Int)
+  feePercentage: number;
+
   @ValidateNested()
   @Type(() => PropertyCreateOneWithoutTransactionsInput)
   @Field(() => PropertyCreateOneWithoutTransactionsInput)

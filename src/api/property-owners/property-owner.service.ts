@@ -2,6 +2,7 @@ import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
 import { Entity, EntitySelect } from '@/api/entities/models';
 import { PropertyQuery } from '@/api/properties/property.query';
+import { PropertyMediaService } from '@/api/property-media/property-media.service';
 import {
   PropertyOwnerArgs,
   PropertyOwnerCreateInput,
@@ -14,10 +15,13 @@ import {
   PropertyOwnerSelect,
 } from '@/api/property-owners/models';
 import { AuthUser } from '@/shared/auth/models';
-import { PROPERTY_MEDIA_KEY_PREFIX } from '@/shared/constants';
-import { FileService, PrismaService } from '@/shared/modules';
+import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
+import {
+  checkRecordExistence,
+  getCreatorUuid,
+  validatePropertyDetailsUpdate,
+} from '@/shared/utils';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 
@@ -25,8 +29,8 @@ import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 export class PropertyOwnerService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly fileService: FileService,
     private readonly entityService: EntityService,
+    private readonly propertyMediaService: PropertyMediaService,
   ) {}
 
   public async findOne(
@@ -57,6 +61,8 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
+      await this.ensurePropertyOwnerIsCreatable(data);
+
       const createData = await this.prepareCreatePayload(data, user);
 
       const response = await prisma.entity.create({
@@ -133,6 +139,21 @@ export class PropertyOwnerService {
               update: {
                 data: {
                   deletedAt,
+                  residentialDetails: {
+                    update: {
+                      data: {
+                        deletedAt,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            folios: {
+              updateMany: {
+                where: {},
+                data: {
+                  deletedAt,
                 },
               },
             },
@@ -154,12 +175,33 @@ export class PropertyOwnerService {
         where,
         data: {
           deletedAt,
+          address: {
+            update: {
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          connections: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
         },
         select,
       });
 
       return response;
     });
+  }
+
+  private async ensurePropertyOwnerIsCreatable(
+    data: PropertyOwnerCreateInput,
+  ): Promise<void> {
+    validatePropertyDetailsUpdate(data.property.details, data.property.uses);
   }
 
   public async ensurePropertyOwnerIsUpdatable(
@@ -192,10 +234,17 @@ export class PropertyOwnerService {
     const { property, avatar, ...ownerData } = data;
 
     // TODO: use property created ID to generate the key prefix
-    const uploadedMediaUrls = await this.fileService.uploadMany(
+    const uploadedMediaUrls = await this.propertyMediaService.upload(
       property.media,
-      `${PROPERTY_MEDIA_KEY_PREFIX}/0`,
+      0,
     );
+
+    // TODO: use property updated ID to generate the key prefix
+    const uploadedCadastralPlanUrl =
+      await this.propertyMediaService.uploadCadastralPlan(
+        property.cadastralPlan,
+        0,
+      );
 
     // TODO: use property owner created ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
@@ -205,6 +254,9 @@ export class PropertyOwnerService {
     const createData: Prisma.EntityCreateInput = {
       ...ownerData,
       type: EntityType.OWNER,
+      address: {
+        create: ownerData.address,
+      },
       createdBy: {
         connect: {
           uuid: creatorUuid,
@@ -213,6 +265,9 @@ export class PropertyOwnerService {
       properties: {
         create: {
           ...property,
+          cadastralPlanUrl: uploadedCadastralPlanUrl
+            ? uploadedCadastralPlanUrl
+            : undefined,
           accesses: {
             create: {
               status: InviteStatus.ACCEPTED,
@@ -223,6 +278,11 @@ export class PropertyOwnerService {
               },
             },
           },
+          folios: {
+            create: property.folios?.map((folio) => ({
+              folio,
+            })),
+          },
           media: {
             create: uploadedMediaUrls.map((url) => ({
               url,
@@ -231,6 +291,14 @@ export class PropertyOwnerService {
           details: {
             create: {
               ...property.details,
+              address: {
+                create: property.details.address,
+              },
+              residentialDetails: property.details.residentialDetails
+                ? {
+                    create: property.details.residentialDetails,
+                  }
+                : {},
             },
           },
         },
@@ -247,7 +315,12 @@ export class PropertyOwnerService {
   private async prepareUpdatePayload(
     data: PropertyOwnerUpdateInput,
   ): Promise<Prisma.EntityUpdateInput> {
-    const updateData: Prisma.EntityUpdateInput = data;
+    const updateData: Prisma.EntityUpdateInput = {
+      ...data,
+      address: {
+        update: data.address,
+      },
+    };
 
     // TODO: use property owner updated ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(

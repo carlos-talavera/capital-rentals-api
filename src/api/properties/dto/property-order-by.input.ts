@@ -1,4 +1,3 @@
-import { CityOrderByInput } from '@/api/cities/dto';
 import { EntityOrderByInput } from '@/api/entities/dto';
 import { PropertyDetailOrderByInput } from '@/api/property-details/dto';
 import { PropertyMediaOrderByInput } from '@/api/property-media/dto';
@@ -32,12 +31,6 @@ export class PropertyOrderByInput {
   @Type(() => PropertyMediaOrderByInput)
   @Field(() => PropertyMediaOrderByInput, { nullable: true })
   media?: PropertyMediaOrderByInput;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => CityOrderByInput)
-  @Field(() => CityOrderByInput, { nullable: true })
-  city?: CityOrderByInput;
 
   @IsOptional()
   @ValidateNested()

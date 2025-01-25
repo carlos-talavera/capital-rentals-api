@@ -157,6 +157,9 @@ export class AgentService {
         create: {
           ...entity,
           type: EntityType.AGENT,
+          address: {
+            create: entity.address,
+          },
           profession: {
             connect: {
               uuid: realtorProfessionUuid,
@@ -182,6 +185,9 @@ export class AgentService {
         update: {
           data: {
             ...data.entity,
+            address: {
+              update: data.entity.address,
+            },
           },
         },
       },

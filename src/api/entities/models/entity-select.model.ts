@@ -1,3 +1,4 @@
+import type { AddressSelect } from '@/api/addresses/models';
 import type { EntityConnectionSelect } from '@/api/entity-connections/models';
 import type { LeadInterestSelect } from '@/api/lead-interests/models';
 import type { ProfessionSelect } from '@/api/professions/models';
@@ -16,6 +17,7 @@ interface EntityPrismaSelect {
   avatar?: boolean;
   createdBy?: EntitySelect;
   entities?: EntitySelect;
+  address?: AddressSelect;
   profession?: ProfessionSelect;
   user?: UserSelect;
   accesses?: PropertyAccessSelect;

@@ -1,3 +1,4 @@
+import type { AddressSelect } from '@/api/addresses/models';
 import type { EntityConnectionSelect } from '@/api/entity-connections/models';
 
 interface AgencyPrismaSelect {
@@ -9,6 +10,8 @@ interface AgencyPrismaSelect {
   phone?: boolean;
   type?: boolean;
   avatar?: boolean;
+  identityNumber?: boolean;
+  address?: AddressSelect;
   connections?: EntityConnectionSelect;
   connectionOf?: EntityConnectionSelect;
   createdAt?: boolean;

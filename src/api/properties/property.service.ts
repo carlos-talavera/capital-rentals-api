@@ -13,7 +13,11 @@ import { PropertyOwnerService } from '@/api/property-owners/property-owner.servi
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
+import {
+  checkRecordExistence,
+  getCreatorUuid,
+  validatePropertyDetailsUpdate,
+} from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
 import { InviteStatus, Prisma } from '@prisma/client';
 
@@ -54,38 +58,10 @@ export class PropertyService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensurePropertyIsCreatable(prisma, data, user);
 
-      // TODO: use property created ID to generate the key prefix
-      const uploadedMediaUrls = await this.propertyMediaService.upload(
-        data.media,
-        0,
-      );
-
-      const creatorUuid = getCreatorUuid(user);
+      const createData = await this.prepareCreatePayload(data, user);
 
       const response = await prisma.property.create({
-        data: {
-          ...data,
-          accesses: {
-            create: {
-              status: InviteStatus.ACCEPTED,
-              agent: {
-                connect: {
-                  uuid: creatorUuid,
-                },
-              },
-            },
-          },
-          media: {
-            create: uploadedMediaUrls.map((url) => ({
-              url,
-            })),
-          },
-          details: {
-            create: {
-              ...data.details,
-            },
-          },
-        },
+        data: createData,
         select,
       });
 
@@ -100,19 +76,9 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsUpdatable(prisma, where, user);
-      const { mediaToAdd, ...rest } = data;
+      await this.ensurePropertyIsUpdatable(prisma, where, user, data);
 
-      // TODO: use property updated ID to generate the key prefix
-      const uploadedMediaUrls = await this.propertyMediaService.upload(
-        mediaToAdd,
-        0,
-      );
-
-      const updateData = await this.prepareUpdatePayload(
-        rest,
-        uploadedMediaUrls,
-      );
+      const updateData = await this.prepareUpdatePayload(data);
 
       const response = await prisma.property.update({
         where,
@@ -137,7 +103,7 @@ export class PropertyService {
       const response = await prisma.property.update({
         where,
         data: {
-          deletedAt,
+          deletedAt: null,
           media: {
             updateMany: {
               where: {},
@@ -156,6 +122,21 @@ export class PropertyService {
           },
           details: {
             update: {
+              data: {
+                deletedAt,
+                residentialDetails: {
+                  update: {
+                    data: {
+                      deletedAt,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          folios: {
+            updateMany: {
+              where: {},
               data: {
                 deletedAt,
               },
@@ -182,13 +163,19 @@ export class PropertyService {
     data: PropertyCreateInput,
     user: AuthUser,
   ): Promise<void> {
-    await checkRecordExistence(prisma, 'city', data.city.connect.uuid);
+    await checkRecordExistence(
+      prisma,
+      'city',
+      data.details.address.city.connect.uuid,
+    );
 
     await this.propertyOwnerService.ensurePropertyOwnerIsUpdatable(
       prisma,
       data.owner.connect,
       user,
     );
+
+    validatePropertyDetailsUpdate(data.details, data.uses);
 
     // TODO: remove this when role guards are implemented
     // if (owner.type === EntityType.LEAD) {
@@ -200,6 +187,7 @@ export class PropertyService {
     prisma: PrismaTransactionClient,
     where: PropertyWhereUniqueInput,
     user: AuthUser,
+    data?: PropertyUpdateInput,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'property', where.uuid);
 
@@ -208,26 +196,120 @@ export class PropertyService {
       where,
       user,
     );
+
+    if (!data) return;
+
+    const query = new PropertyQuery(
+      ['uses'],
+      {
+        uuid: where.uuid,
+      },
+      user,
+    );
+
+    const property = await prisma.property.findFirst(query.build());
+
+    validatePropertyDetailsUpdate(data.details, property.uses);
+  }
+
+  private async prepareCreatePayload(
+    data: PropertyCreateInput,
+    user: AuthUser,
+  ): Promise<Prisma.PropertyCreateInput> {
+    const { media, cadastralPlan, ...propertyData } = data;
+
+    // TODO: use property created ID to generate the key prefix
+    const uploadedMediaUrls = await this.propertyMediaService.upload(media, 0);
+
+    // TODO: use property created ID to generate the key prefix
+    const uploadedCadastralPlanUrl =
+      await this.propertyMediaService.uploadCadastralPlan(cadastralPlan, 0);
+
+    const createData: Prisma.PropertyCreateInput = {
+      ...propertyData,
+      accesses: {
+        create: {
+          status: InviteStatus.ACCEPTED,
+          agent: {
+            connect: {
+              uuid: getCreatorUuid(user),
+            },
+          },
+        },
+      },
+      folios: {
+        create: data.folios.map((folio) => ({
+          folio,
+        })),
+      },
+      media: {
+        create: uploadedMediaUrls.map((url) => ({
+          url,
+        })),
+      },
+      details: {
+        create: {
+          ...data.details,
+          address: {
+            create: data.details.address,
+          },
+          residentialDetails: {},
+        },
+      },
+    };
+
+    if (data.details.residentialDetails) {
+      createData.details.create.residentialDetails = {
+        create: data.details.residentialDetails,
+      };
+    }
+
+    if (uploadedCadastralPlanUrl) {
+      createData.cadastralPlanUrl = uploadedCadastralPlanUrl;
+    }
+
+    return createData;
   }
 
   private async prepareUpdatePayload(
     data: PropertyUpdateInput,
-    uploadedMediaUrls: string[],
   ): Promise<Prisma.PropertyUpdateInput> {
+    const { mediaToAdd, cadastralPlan, ...propertyData } = data;
+
+    // TODO: use property updated ID to generate the key prefix
+    const uploadedMediaUrls = await this.propertyMediaService.upload(
+      mediaToAdd,
+      0,
+    );
+
+    // TODO: use property updated ID to generate the key prefix
+    const uploadedCadastralPlanUrl =
+      await this.propertyMediaService.uploadCadastralPlan(cadastralPlan, 0);
+
     const updateData: Prisma.PropertyUpdateInput = {
-      ...data,
+      ...propertyData,
       media: {},
       details: {
         update: {
           data: {
             ...data.details,
+            address: {
+              update: data.details.address,
+            },
+            residentialDetails: {},
           },
         },
       },
     };
 
-    if (data.purposes) {
-      updateData.purposes = data.purposes;
+    if (data.details.residentialDetails) {
+      updateData.details.update.data.residentialDetails = {
+        update: data.details.residentialDetails,
+      };
+    }
+
+    if (uploadedCadastralPlanUrl) {
+      updateData.cadastralPlanUrl = uploadedCadastralPlanUrl;
     }
 
     if (uploadedMediaUrls.length > 0) {
@@ -245,6 +327,29 @@ export class PropertyService {
         },
         data: {
           deletedAt: new Date(),
+        },
+      };
+    }
+
+    if (data.foliosToAdd && data.foliosToAdd.length > 0) {
+      updateData.folios = {
+        create: data.foliosToAdd.map((folio) => ({
+          folio,
+        })),
+      };
+    }
+
+    if (data.foliosToRemove && data.foliosToRemove.length > 0) {
+      updateData.folios = {
+        updateMany: {
+          where: {
+            uuid: {
+              in: data.foliosToRemove,
+            },
+          },
+          data: {
+            deletedAt: new Date(),
+          },
         },
       };
     }

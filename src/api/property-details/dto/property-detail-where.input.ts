@@ -1,13 +1,14 @@
+import { AddressWhereInput } from '@/api/addresses/dto';
+import { ResidentialPropertyDetailWhereInput } from '@/api/residential-property-details/dto';
 import {
-  BooleanFilter,
   DateTimeFilter,
   NumberFilter,
   StringFilter,
   StringFilterOrStringScalar,
 } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
-import { PropertyFurnishing, PropertyType } from '@prisma/client';
-import { IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class PropertyDetailWhereInput {
@@ -20,80 +21,24 @@ export class PropertyDetailWhereInput {
   uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => PropertyType, { nullable: true })
-  type?: PropertyType;
-
-  @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
-  address?: StringFilter | string;
-
-  @IsOptional()
   @Field(() => StringFilterOrStringScalar, { nullable: true })
   description?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
-  neighborhood?: StringFilter | string;
-
-  @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
-  zipCode?: StringFilter | string;
-
-  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  bedrooms?: NumberFilter | number;
+  lotSquareMeters?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  bathrooms?: NumberFilter | number;
+  @ValidateNested()
+  @Type(() => AddressWhereInput)
+  @Field(() => AddressWhereInput, { nullable: true })
+  address?: AddressWhereInput;
 
   @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  squareMeters?: NumberFilter | number;
-
-  @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  stories?: NumberFilter | number;
-
-  @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  parkingSpots?: NumberFilter | number;
-
-  @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  age?: NumberFilter | number;
-
-  @IsOptional()
-  @Field(() => PropertyFurnishing, { nullable: true })
-  furnishing?: PropertyFurnishing;
-
-  @IsOptional()
-  @Field(() => BooleanFilter, { nullable: true })
-  petFriendly?: BooleanFilter | boolean;
-
-  @IsOptional()
-  @Field(() => BooleanFilter, { nullable: true })
-  airConditioning?: BooleanFilter | boolean;
-
-  @IsOptional()
-  @Field(() => BooleanFilter, { nullable: true })
-  backyard?: BooleanFilter | boolean;
-
-  @IsOptional()
-  @Field(() => BooleanFilter, { nullable: true })
-  frontYard?: BooleanFilter | boolean;
-
-  @IsOptional()
-  @Field(() => BooleanFilter, { nullable: true })
-  garage?: BooleanFilter | boolean;
-
-  @IsOptional()
-  @Field(() => BooleanFilter, { nullable: true })
-  terrace?: BooleanFilter | boolean;
-
-  @IsOptional()
-  @Field(() => BooleanFilter, { nullable: true })
-  pool?: BooleanFilter | boolean;
+  @ValidateNested()
+  @Type(() => ResidentialPropertyDetailWhereInput)
+  @Field(() => ResidentialPropertyDetailWhereInput, { nullable: true })
+  residentialDetails?: ResidentialPropertyDetailWhereInput;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })

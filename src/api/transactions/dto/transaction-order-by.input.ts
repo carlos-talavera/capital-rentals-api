@@ -30,6 +30,10 @@ export class TransactionOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  feePercentage?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   createdAt?: OrderByArg;
 
   @IsOptional()

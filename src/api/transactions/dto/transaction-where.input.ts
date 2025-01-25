@@ -38,6 +38,10 @@ export class TransactionWhereInput {
   maxTenants?: NumberFilter | number;
 
   @IsOptional()
+  @Field(() => NumberFilter, { nullable: true })
+  feePercentage?: NumberFilter | number;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => OfferListRelationFilter)
   @Field(() => OfferListRelationFilter, { nullable: true })

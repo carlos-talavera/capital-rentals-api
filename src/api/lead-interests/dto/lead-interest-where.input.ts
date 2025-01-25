@@ -1,5 +1,6 @@
 import { EntityWhereInput } from '@/api/entities/dto';
 import { LeadInterestCityListRelationFilter } from '@/api/lead-interest-cities/dto';
+import { PropertyUseNullableListFilter } from '@/api/properties/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import {
   DateTimeFilter,
@@ -49,6 +50,12 @@ export class LeadInterestWhereInput {
   @IsOptional()
   @Field(() => EntityInterestStatus, { nullable: true })
   status?: EntityInterestStatus;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyUseNullableListFilter)
+  @Field(() => PropertyUseNullableListFilter, { nullable: true })
+  propertyUses?: PropertyUseNullableListFilter;
 
   @IsOptional()
   @ValidateNested()

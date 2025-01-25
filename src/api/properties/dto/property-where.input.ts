@@ -1,7 +1,7 @@
-import { CityWhereInput } from '@/api/cities/dto';
-import { PropertyPurposeNullableListFilter } from '@/api/properties/dto';
+import { PropertyUseNullableListFilter } from '@/api/properties/dto';
 import { PropertyAccessListRelationFilter } from '@/api/property-accesses/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
+import { PropertyFolioListRelationFilter } from '@/api/property-folios/dto';
 import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
 import { PropertyOwnerWhereInput } from '@/api/property-owners/dto';
 import {
@@ -34,9 +34,9 @@ export class PropertyWhereInput {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => PropertyPurposeNullableListFilter)
-  @Field(() => PropertyPurposeNullableListFilter, { nullable: true })
-  purposes?: PropertyPurposeNullableListFilter;
+  @Type(() => PropertyUseNullableListFilter)
+  @Field(() => PropertyUseNullableListFilter, { nullable: true })
+  uses?: PropertyUseNullableListFilter;
 
   @IsOptional()
   @ValidateNested()
@@ -52,9 +52,9 @@ export class PropertyWhereInput {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => CityWhereInput)
-  @Field(() => CityWhereInput, { nullable: true })
-  city?: CityWhereInput;
+  @Type(() => PropertyFolioListRelationFilter)
+  @Field(() => PropertyFolioListRelationFilter, { nullable: true })
+  folios?: PropertyFolioListRelationFilter;
 
   @IsOptional()
   @ValidateNested()

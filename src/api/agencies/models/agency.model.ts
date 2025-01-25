@@ -1,3 +1,4 @@
+import { Address } from '@/api/addresses/models';
 import { EntityConnection } from '@/api/entity-connections/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
@@ -27,6 +28,12 @@ export class Agency {
 
   @Field(() => String, { nullable: true })
   avatar?: string;
+
+  @Field(() => String)
+  identityNumber?: string;
+
+  @Field(() => Address)
+  address?: Address;
 
   @Field(() => [EntityConnection])
   connections?: EntityConnection[];

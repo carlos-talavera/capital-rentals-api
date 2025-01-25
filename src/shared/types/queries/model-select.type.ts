@@ -9,5 +9,5 @@ export type ModelSelect =
   | Paths<Property, 2>
   | Paths<Entity, 2>
   | Paths<EntityConnection, 2>
-  | Paths<Transaction, 2>
+  | Paths<Transaction, 3>
   | Paths<LeadInterest, 2>;

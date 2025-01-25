@@ -12,20 +12,15 @@ import {
   OfferStatus,
   ParticipantAccessLevel,
   ParticipantStatus,
-  PropertyFurnishing,
-  PropertyPurpose,
-  PropertyType,
+  PropertyUse,
+  ResidentialPropertyType,
   TransactionStatus,
   TransactionType,
 } from '@prisma/client';
 
 function registerGraphQLEnums() {
-  registerEnumType(PropertyFurnishing, {
-    name: 'PropertyFurnishing',
-  });
-
-  registerEnumType(PropertyType, {
-    name: 'PropertyType',
+  registerEnumType(ResidentialPropertyType, {
+    name: 'ResidentialPropertyType',
   });
 
   registerEnumType(TransactionType, {
@@ -80,8 +75,8 @@ function registerGraphQLEnums() {
     name: 'Language',
   });
 
-  registerEnumType(PropertyPurpose, {
-    name: 'PropertyPurpose',
+  registerEnumType(PropertyUse, {
+    name: 'PropertyUse',
   });
 
   registerEnumType(OrderByArg, {

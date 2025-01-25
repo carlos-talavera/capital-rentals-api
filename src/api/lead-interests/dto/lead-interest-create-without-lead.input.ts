@@ -1,6 +1,6 @@
 import { PropertyDetailCreateForLeadInput } from '@/api/property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { Currency, TransactionType } from '@prisma/client';
+import { Currency, PropertyUse, TransactionType } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsDateString,
@@ -31,6 +31,10 @@ export class LeadInterestCreateWithoutLeadInput {
   @IsEnum(TransactionType)
   @Field(() => TransactionType)
   deal: TransactionType;
+
+  @IsEnum(PropertyUse, { each: true })
+  @Field(() => [PropertyUse], { nullable: true })
+  propertyUses: PropertyUse[];
 
   @IsUUID(null, { each: true })
   @Field(() => [String])

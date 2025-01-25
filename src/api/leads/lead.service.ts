@@ -17,6 +17,7 @@ import {
   checkRecordExistence,
   formatCitiesForConnection,
   getCreatorUuid,
+  validatePropertyDetailsUpdate,
 } from '@/shared/utils';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
@@ -56,6 +57,8 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
+      await this.ensureLeadIsCreatable(data);
+
       const createData = await this.prepareCreatePayload(data, user);
 
       const response = await prisma.entity.create({
@@ -132,7 +135,10 @@ export class LeadService {
           return Promise.all([
             prisma.propertyDetail.update({
               where: { id: interest.interestDetails.id },
-              data: { deletedAt },
+              data: {
+                deletedAt,
+                residentialDetails: { update: { data: { deletedAt } } },
+              },
             }),
             prisma.entityInterestCity.updateMany({
               where: { entityInterestId: interest.id },
@@ -147,12 +153,42 @@ export class LeadService {
         where,
         data: {
           deletedAt,
+          address: {
+            update: {
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          interests: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          connections: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
         },
         select,
       });
 
       return response;
     });
+  }
+
+  private async ensureLeadIsCreatable(data: LeadCreateInput): Promise<void> {
+    validatePropertyDetailsUpdate(
+      data.interests.interestDetails,
+      data.interests.propertyUses,
+    );
   }
 
   public async ensureLeadIsUpdatable(
@@ -193,6 +229,9 @@ export class LeadService {
     const createData: Prisma.EntityCreateInput = {
       ...leadData,
       type: EntityType.LEAD,
+      address: {
+        create: leadData.address,
+      },
       createdBy: {
         connect: {
           uuid: creatorUuid,
@@ -205,6 +244,14 @@ export class LeadService {
           interestDetails: {
             create: {
               ...interestDetails,
+              address: {
+                create: interestDetails.address,
+              },
+              residentialDetails: interestDetails.residentialDetails
+                ? {
+                    create: interestDetails.residentialDetails,
+                  }
+                : {},
             },
           },
           cities: {
@@ -224,7 +271,12 @@ export class LeadService {
   private async prepareUpdatePayload(
     data: LeadUpdateInput,
   ): Promise<Prisma.EntityUpdateInput> {
-    const updateData: Prisma.EntityUpdateInput = data;
+    const updateData: Prisma.EntityUpdateInput = {
+      ...data,
+      address: {
+        update: data.address,
+      },
+    };
 
     // TODO: use lead updated ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(

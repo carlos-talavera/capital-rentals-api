@@ -1,11 +1,11 @@
-import { City } from '@/api/cities/models';
 import { Entity } from '@/api/entities/models';
 import { PropertyAccess } from '@/api/property-accesses/models';
 import { PropertyDetail } from '@/api/property-details/models';
+import { PropertyFolio } from '@/api/property-folios/models';
 import { PropertyMedia } from '@/api/property-media/models';
 import { Transaction } from '@/api/transactions/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { PropertyPurpose } from '@prisma/client';
+import { PropertyUse } from '@prisma/client';
 
 @ObjectType()
 export class Property {
@@ -18,8 +18,23 @@ export class Property {
   @Field(() => String)
   code?: string;
 
-  @Field(() => [PropertyPurpose])
-  purposes?: PropertyPurpose[];
+  @Field(() => [PropertyUse])
+  uses?: PropertyUse[];
+
+  @Field(() => String, { nullable: true })
+  cadastralPlanUrl?: string;
+
+  @Field(() => String, { nullable: true })
+  cadastralNumber?: string;
+
+  @Field(() => String, { nullable: true })
+  parcelNumber?: string;
+
+  @Field(() => Boolean, { nullable: true })
+  mortgageLien?: boolean;
+
+  @Field(() => String, { nullable: true })
+  lienHolder?: string;
 
   @Field(() => Entity)
   owner?: Entity;
@@ -27,8 +42,8 @@ export class Property {
   @Field(() => [PropertyMedia])
   media?: PropertyMedia[];
 
-  @Field(() => City)
-  city?: City;
+  @Field(() => [PropertyFolio])
+  folios?: PropertyFolio[];
 
   @Field(() => PropertyDetail)
   details?: PropertyDetail;

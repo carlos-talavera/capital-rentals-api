@@ -1,3 +1,4 @@
+import { Address } from '@/api/addresses/models';
 import { EntityConnection } from '@/api/entity-connections/models';
 import { LeadInterest } from '@/api/lead-interests/models';
 import { Profession } from '@/api/professions/models';
@@ -33,11 +34,17 @@ export class Entity {
   @Field(() => String, { nullable: true })
   avatar?: string;
 
+  @Field(() => String)
+  identityNumber?: string;
+
   @Field(() => Entity, { nullable: true })
   createdBy?: Entity;
 
   @Field(() => [Entity])
   entities?: Entity[];
+
+  @Field(() => Address)
+  address?: Address;
 
   @Field(() => Profession)
   profession?: Profession;

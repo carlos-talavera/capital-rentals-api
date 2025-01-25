@@ -150,6 +150,9 @@ export class AgencyService {
         create: {
           ...entity,
           type: EntityType.AGENT,
+          address: {
+            create: entity.address,
+          },
           profession: {
             connect: {
               uuid: realtorProfessionUuid,
@@ -215,6 +218,9 @@ export class AgencyService {
     return {
       ...data,
       type: EntityType.AGENCY,
+      address: {
+        create: data.address,
+      },
       profession: {
         connect: {
           uuid: realtorProfessionUuid,
@@ -257,6 +263,13 @@ export class AgencyService {
   private async prepareUpdatePayload(
     data: AgencyUpdateInput,
   ): Promise<Prisma.EntityUpdateInput> {
+    const updateData: Prisma.EntityUpdateInput = {
+      ...data,
+      address: {
+        update: data.address,
+      },
+    };
+
     // TODO: use Agency updated ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(
       data.avatar,
@@ -264,9 +277,9 @@ export class AgencyService {
     );
 
     if (uploadedAvatarUrl) {
-      data.avatar = uploadedAvatarUrl;
+      updateData.avatar = uploadedAvatarUrl;
     }
 
-    return data;
+    return updateData;
   }
 }

@@ -1,3 +1,4 @@
+import { Address } from '@/api/addresses/models';
 import { Entity } from '@/api/entities/models';
 import { EntityConnection } from '@/api/entity-connections/models';
 import { Profession } from '@/api/professions/models';
@@ -31,8 +32,14 @@ export class PropertyOwner {
   @Field(() => String, { nullable: true })
   avatar?: string;
 
+  @Field(() => String)
+  identityNumber?: string;
+
   @Field(() => Entity, { nullable: true })
   createdBy?: Entity;
+
+  @Field(() => Address)
+  address?: Address;
 
   @Field(() => Profession)
   profession?: Profession;

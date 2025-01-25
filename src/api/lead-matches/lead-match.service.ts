@@ -102,7 +102,7 @@ export class LeadMatchService {
 
     return {
       transactionType: transaction.type,
-      city: { uuid: transaction.property.city.uuid },
+      city: { uuid: transaction.property.details.address.city.uuid },
       price: latestOffer.amount,
       currency: latestOffer.currency,
     };

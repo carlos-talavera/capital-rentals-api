@@ -10,7 +10,7 @@ export type PathTypeMap = {
   entityOf: Entity;
   owner: Entity;
   offers: Offer;
-  'property.city': City;
+  'property.details.address.city': City;
   'entity.profession': Profession;
   'property.details': PropertyDetail;
   'entity.createdBy': Entity;

@@ -1,4 +1,7 @@
-import { PROPERTY_MEDIA_KEY_PREFIX } from '@/shared/constants';
+import {
+  CADASTRAL_PLAN_KEY_PREFIX,
+  PROPERTY_MEDIA_KEY_PREFIX,
+} from '@/shared/constants';
 import { FileService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
@@ -8,16 +11,31 @@ export class PropertyMediaService {
   constructor(private readonly fileService: FileService) {}
 
   public async upload(
-    mediaToAdd: GraphQLUpload[],
+    files: GraphQLUpload[],
     propertyId: number,
   ): Promise<string[]> {
-    if (!mediaToAdd || mediaToAdd.length === 0) {
+    if (!files || files.length === 0) {
       return [];
     }
     // TODO: use property ID to generate the key prefix
     return this.fileService.uploadMany(
-      mediaToAdd,
+      files,
       `${PROPERTY_MEDIA_KEY_PREFIX}/${propertyId}`,
+    );
+  }
+
+  public async uploadCadastralPlan(
+    file: GraphQLUpload,
+    propertyId: number,
+  ): Promise<string> {
+    if (!file) {
+      return '';
+    }
+
+    // TODO: use property ID to generate the key prefix
+    return this.fileService.uploadOne(
+      file,
+      `${CADASTRAL_PLAN_KEY_PREFIX}/${propertyId}`,
     );
   }
 }
