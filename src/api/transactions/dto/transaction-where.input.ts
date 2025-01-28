@@ -1,11 +1,6 @@
 import { OfferListRelationFilter } from '@/api/offers/dto';
 import { ParticipantListRelationFilter } from '@/api/participants/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-  StringFilterOrStringScalar,
-} from '@/shared/modules';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { TransactionStatus, TransactionType } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -18,7 +13,7 @@ export class TransactionWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()

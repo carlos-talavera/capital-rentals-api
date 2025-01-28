@@ -4,12 +4,7 @@ import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { PropertyFolioListRelationFilter } from '@/api/property-folios/dto';
 import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
 import { PropertyOwnerWhereInput } from '@/api/property-owners/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-  StringFilterOrStringScalar,
-} from '@/shared/modules';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
@@ -29,7 +24,7 @@ export class PropertyWhereInput {
   uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   code?: StringFilter | string;
 
   @IsOptional()

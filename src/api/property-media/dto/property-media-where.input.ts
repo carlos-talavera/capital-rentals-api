@@ -1,9 +1,4 @@
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-  StringFilterOrStringScalar,
-} from '@/shared/modules';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
 
@@ -14,11 +9,11 @@ export class PropertyMediaWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   url?: StringFilter | string;
 
   @IsOptional()

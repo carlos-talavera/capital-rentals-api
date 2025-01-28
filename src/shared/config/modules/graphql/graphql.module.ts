@@ -22,7 +22,6 @@ import {
   UserModule,
 } from '@/api';
 import { GraphQLError } from '@/shared/config/modules/graphql/models/context.interface';
-import { StringFilterOrStringScalar } from '@/shared/config/modules/graphql/scalars/string-filter-or-string.scalar';
 import { registerGraphQLEnums } from '@/shared/config/modules/graphql/setup/register-graphql-enums';
 import { ConfigService, PrismaModule } from '@/shared/modules';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
@@ -48,7 +47,6 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
     LeadMatchModule,
     OfferModule,
     PublicUserModule,
-    StringFilterOrStringScalar,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({

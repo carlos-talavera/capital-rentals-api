@@ -3,7 +3,6 @@ import {
   DateTimeFilter,
   NumberFilter,
   StringFilter,
-  StringFilterOrStringScalar,
 } from '@/shared/modules';
 import { Field, GraphQLISODateTime, InputType } from '@nestjs/graphql';
 import { ResidentialPropertyType } from '@prisma/client';
@@ -16,7 +15,7 @@ export class ResidentialPropertyDetailWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()
@@ -48,7 +47,7 @@ export class ResidentialPropertyDetailWhereInput {
   stories?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   floor?: StringFilter | string;
 
   @IsOptional()

@@ -1,9 +1,5 @@
 import { PropertyWhereInput } from '@/api/properties/dto';
-import {
-  NumberFilter,
-  StringFilter,
-  StringFilterOrStringScalar,
-} from '@/shared/modules';
+import { NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, GraphQLISODateTime, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
@@ -15,11 +11,11 @@ export class PropertyFolioWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   folio?: StringFilter | string;
 
   @IsOptional()

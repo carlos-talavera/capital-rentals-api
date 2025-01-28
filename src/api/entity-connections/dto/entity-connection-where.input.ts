@@ -1,10 +1,5 @@
 import { EntityWhereInput } from '@/api/entities/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-  StringFilterOrStringScalar,
-} from '@/shared/modules';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { ConnectionType, InviteStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -17,7 +12,7 @@ export class EntityConnectionWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()

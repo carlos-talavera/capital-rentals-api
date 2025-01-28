@@ -10,4 +10,3 @@ export * from './files/file.module';
 export * from './files/file.service';
 
 export * from '@/shared/config/modules/graphql/graphql.module';
-export * from '@/shared/config/modules/graphql/scalars';

@@ -1,11 +1,6 @@
 import { EntityWhereInput } from '@/api/entities/dto';
 import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-  StringFilterOrStringScalar,
-} from '@/shared/modules';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Currency, OfferStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -23,7 +18,7 @@ export class OfferWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()

@@ -4,7 +4,6 @@ import {
   DateTimeFilter,
   NumberFilter,
   StringFilter,
-  StringFilterOrStringScalar,
 } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Language } from '@prisma/client';
@@ -18,15 +17,15 @@ export class UserWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   username?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   email?: StringFilter | string;
 
   @IsOptional()

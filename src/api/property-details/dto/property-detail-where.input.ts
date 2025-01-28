@@ -1,11 +1,6 @@
 import { AddressWhereInput } from '@/api/addresses/dto';
 import { ResidentialPropertyDetailWhereInput } from '@/api/residential-property-details/dto';
-import {
-  DateTimeFilter,
-  NumberFilter,
-  StringFilter,
-  StringFilterOrStringScalar,
-} from '@/shared/modules';
+import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
@@ -21,7 +16,7 @@ export class PropertyDetailWhereInput {
   uuid?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => StringFilterOrStringScalar, { nullable: true })
+  @Field(() => StringFilter, { nullable: true })
   description?: StringFilter | string;
 
   @IsOptional()
