@@ -103,7 +103,7 @@ export class PropertyService {
       const response = await prisma.property.update({
         where,
         data: {
-          deletedAt: null,
+          deletedAt,
           media: {
             updateMany: {
               where: {},
@@ -238,7 +238,7 @@ export class PropertyService {
         },
       },
       folios: {
-        create: data.folios.map((folio) => ({
+        create: data.folios?.map((folio) => ({
           folio,
         })),
       },
