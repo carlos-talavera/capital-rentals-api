@@ -265,7 +265,7 @@ export class PropertyOwnerService {
       properties: {
         create: {
           ...property,
-          cadastralPlanUrl: uploadedCadastralPlanUrl
+          cadastralPlan: uploadedCadastralPlanUrl
             ? uploadedCadastralPlanUrl
             : undefined,
           accesses: {

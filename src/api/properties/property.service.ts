@@ -265,7 +265,7 @@ export class PropertyService {
     }
 
     if (uploadedCadastralPlanUrl) {
-      createData.cadastralPlanUrl = uploadedCadastralPlanUrl;
+      createData.cadastralPlan = uploadedCadastralPlanUrl;
     }
 
     return createData;
@@ -316,7 +316,7 @@ export class PropertyService {
     }
 
     if (uploadedCadastralPlanUrl) {
-      updateData.cadastralPlanUrl = uploadedCadastralPlanUrl;
+      updateData.cadastralPlan = uploadedCadastralPlanUrl;
     }
 
     if (uploadedMediaUrls.length > 0) {

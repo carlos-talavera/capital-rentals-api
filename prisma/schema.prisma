@@ -183,7 +183,7 @@ model Property {
   propertyDetailsId Int @unique @map("property_details_id")
   code String? @unique @db.VarChar(7)
   uses PropertyUse[]
-  cadastralPlanUrl String? @db.VarChar(255) @map("cadastral_plan_url")
+  cadastralPlan String? @db.VarChar(255) @map("cadastral_plan")
   cadastralNumber String? @db.VarChar(30) @map("cadastral_number")
   parcelNumber String? @db.VarChar(50) @map("parcel_number")
   mortgageLien Boolean? @map("mortgage_lien")
