@@ -274,7 +274,14 @@ export class PropertyService {
   private async prepareUpdatePayload(
     data: PropertyUpdateInput,
   ): Promise<Prisma.PropertyUpdateInput> {
-    const { mediaToAdd, cadastralPlan, ...propertyData } = data;
+    const {
+      mediaToAdd,
+      mediaToRemove,
+      foliosToAdd,
+      foliosToRemove,
+      cadastralPlan,
+      ...propertyData
+    } = data;
 
     // TODO: use property updated ID to generate the key prefix
     const uploadedMediaUrls = await this.propertyMediaService.upload(
@@ -318,7 +325,7 @@ export class PropertyService {
       }));
     }
 
-    if (data.mediaToRemove && data.mediaToRemove.length > 0) {
+    if (mediaToRemove && mediaToRemove.length > 0) {
       updateData.media.updateMany = {
         where: {
           uuid: {
@@ -331,7 +338,7 @@ export class PropertyService {
       };
     }
 
-    if (data.foliosToAdd && data.foliosToAdd.length > 0) {
+    if (foliosToAdd && foliosToAdd.length > 0) {
       updateData.folios = {
         create: data.foliosToAdd.map((folio) => ({
           folio,
@@ -339,7 +346,7 @@ export class PropertyService {
       };
     }
 
-    if (data.foliosToRemove && data.foliosToRemove.length > 0) {
+    if (foliosToRemove && foliosToRemove.length > 0) {
       updateData.folios = {
         updateMany: {
           where: {
