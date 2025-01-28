@@ -89,19 +89,25 @@ export class EntityQuery extends BaseQuery<
   }
 
   private filterByNonDeletedConnections(): this {
-    this.addNestedCondition('connections', 'every', { deletedAt: null });
+    this.select.connections.where = {
+      deletedAt: null,
+    };
 
     return this;
   }
 
   private filterByNonDeletedConnectionOf(): this {
-    this.addNestedCondition('connectionOf', 'every', { deletedAt: null });
+    this.select.connectionOf.where = {
+      deletedAt: null,
+    };
 
     return this;
   }
 
   private filterByNonDeletedEntities(): this {
-    this.addNestedCondition('entities', 'every', { deletedAt: null });
+    this.select.entities.where = {
+      deletedAt: null,
+    };
 
     return this;
   }

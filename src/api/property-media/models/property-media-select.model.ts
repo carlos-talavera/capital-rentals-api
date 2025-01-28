@@ -1,3 +1,5 @@
+import type { PropertyMediaWhereInput } from '@/api/property-media/dto';
+
 interface PropertyMediaPrismaSelect {
   id?: boolean;
   uuid?: boolean;
@@ -9,4 +11,5 @@ interface PropertyMediaPrismaSelect {
 
 export interface PropertyMediaSelect {
   select?: PropertyMediaPrismaSelect;
+  where: PropertyMediaWhereInput;
 }

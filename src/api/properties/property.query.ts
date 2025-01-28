@@ -52,7 +52,9 @@ export class PropertyQuery extends BaseQuery<
   }
 
   private filterByNonDeletedMedia(): this {
-    this.addNestedCondition('media', 'every', { deletedAt: null });
+    this.select.media.where = {
+      deletedAt: null,
+    };
 
     return this;
   }

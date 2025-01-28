@@ -1,4 +1,5 @@
 import type { EntitySelect } from '@/api/entities/models';
+import type { ParticipantWhereInput } from '@/api/participants/dto';
 
 interface ParticipantPrismaSelect {
   id?: boolean;
@@ -14,4 +15,5 @@ interface ParticipantPrismaSelect {
 
 export interface ParticipantSelect {
   select?: ParticipantPrismaSelect;
+  where?: ParticipantWhereInput;
 }

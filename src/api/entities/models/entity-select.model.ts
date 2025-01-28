@@ -1,4 +1,5 @@
 import type { AddressSelect } from '@/api/addresses/models';
+import type { EntityWhereInput } from '@/api/entities/dto';
 import type { EntityConnectionSelect } from '@/api/entity-connections/models';
 import type { LeadInterestSelect } from '@/api/lead-interests/models';
 import type { ProfessionSelect } from '@/api/professions/models';
@@ -32,4 +33,5 @@ interface EntityPrismaSelect {
 
 export interface EntitySelect {
   select?: EntityPrismaSelect;
+  where?: EntityWhereInput;
 }

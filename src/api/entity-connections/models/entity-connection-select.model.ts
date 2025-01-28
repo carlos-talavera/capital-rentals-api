@@ -1,4 +1,5 @@
 import type { EntitySelect } from '@/api/entities/models';
+import type { EntityConnectionWhereInput } from '@/api/entity-connections/dto';
 
 interface EntityConnectionPrismaSelect {
   id?: boolean;
@@ -14,4 +15,5 @@ interface EntityConnectionPrismaSelect {
 
 export interface EntityConnectionSelect {
   select?: EntityConnectionPrismaSelect;
+  where?: EntityConnectionWhereInput;
 }

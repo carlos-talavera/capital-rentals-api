@@ -88,10 +88,10 @@ export class TransactionQuery extends BaseQuery<
   }
 
   private filterByNonDeletedParticipants(): this {
-    this.addNestedCondition('participants', 'every', {
+    this.select.participants.where = {
       deletedAt: null,
       transaction: { uuid: this.where.uuid as string },
-    });
+    };
 
     return this;
   }
