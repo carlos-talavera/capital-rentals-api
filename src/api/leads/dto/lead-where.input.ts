@@ -10,6 +10,10 @@ import { IsOptional, ValidateNested } from 'class-validator';
 @InputType()
 export class LeadWhereInput {
   @IsOptional()
+  @Field(() => [LeadWhereInput], { nullable: true })
+  OR?: LeadWhereInput[];
+
+  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
 

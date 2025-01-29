@@ -9,6 +9,10 @@ import { IsOptional, ValidateNested } from 'class-validator';
 @InputType()
 export class TransactionWhereInput {
   @IsOptional()
+  @Field(() => [TransactionWhereInput], { nullable: true })
+  OR?: TransactionWhereInput[];
+
+  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
 

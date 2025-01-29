@@ -8,6 +8,10 @@ import { IsOptional, ValidateNested } from 'class-validator';
 @InputType()
 export class EntityConnectionWhereInput {
   @IsOptional()
+  @Field(() => [EntityConnectionWhereInput], { nullable: true })
+  OR?: EntityConnectionWhereInput[];
+
+  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
 
