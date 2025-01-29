@@ -1,5 +1,6 @@
 import { OfferListRelationFilter } from '@/api/offers/dto';
 import { ParticipantListRelationFilter } from '@/api/participants/dto';
+import { PropertyWhereInput } from '@/api/properties/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { TransactionStatus, TransactionType } from '@prisma/client';
@@ -39,6 +40,12 @@ export class TransactionWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   feePercentage?: NumberFilter | number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyWhereInput)
+  @Field(() => PropertyWhereInput, { nullable: true })
+  property?: PropertyWhereInput;
 
   @IsOptional()
   @ValidateNested()
