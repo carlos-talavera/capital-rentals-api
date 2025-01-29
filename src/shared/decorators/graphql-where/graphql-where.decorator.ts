@@ -60,19 +60,21 @@ function transformFilter(filter: Record<string, any>): any {
   return prismaFilter;
 }
 
-function transformDateField(value: any, operator: string): any {
-  const parsedDate = Date.parse(value);
+function transformDateField(value: any, key: string): any {
+  if (typeof value === 'string') {
+    const parsedDate = Date.parse(value);
 
-  if (!isNaN(parsedDate)) {
-    const date = new Date(parsedDate);
+    if (!isNaN(parsedDate)) {
+      const date = new Date(parsedDate);
 
-    if (operator === 'gte' || operator === 'gt') {
-      date.setUTCHours(0, 0, 0, 0);
-    } else if (operator === 'lte' || operator === 'lt') {
-      date.setUTCHours(23, 59, 59, 999);
+      if (key === 'gte' || key === 'gt') {
+        date.setUTCHours(0, 0, 0, 0);
+      } else if (key === 'lte' || key === 'lt') {
+        date.setUTCHours(23, 59, 59, 999);
+      }
+
+      return date;
     }
-
-    return date;
   }
 
   return value;
