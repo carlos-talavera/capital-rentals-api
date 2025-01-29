@@ -21,6 +21,26 @@ export class PropertyOrderByInput {
   code?: OrderByArg;
 
   @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  cadastralPlan?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  cadastralNumber?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  parcelNumber?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  mortgageLien?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  lienHolder?: OrderByArg;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => EntityOrderByInput)
   @Field(() => EntityOrderByInput, { nullable: true })

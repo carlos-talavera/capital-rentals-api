@@ -4,7 +4,12 @@ import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { PropertyFolioListRelationFilter } from '@/api/property-folios/dto';
 import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
 import { PropertyOwnerWhereInput } from '@/api/property-owners/dto';
-import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
+import {
+  BooleanFilter,
+  DateTimeFilter,
+  NumberFilter,
+  StringFilter,
+} from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
@@ -32,6 +37,26 @@ export class PropertyWhereInput {
   @Type(() => PropertyUseNullableListFilter)
   @Field(() => PropertyUseNullableListFilter, { nullable: true })
   uses?: PropertyUseNullableListFilter;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  cadastralPlan?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  cadastralNumber?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  parcelNumber?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => BooleanFilter, { nullable: true })
+  mortgageLien?: BooleanFilter | boolean;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  lienHolder?: StringFilter | string;
 
   @IsOptional()
   @ValidateNested()

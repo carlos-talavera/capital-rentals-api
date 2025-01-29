@@ -22,7 +22,7 @@ export class Property {
   uses?: PropertyUse[];
 
   @Field(() => String, { nullable: true })
-  cadastralPlanUrl?: string;
+  cadastralPlan?: string;
 
   @Field(() => String, { nullable: true })
   cadastralNumber?: string;

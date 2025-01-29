@@ -10,6 +10,11 @@ interface PropertyPrismaSelect {
   uuid?: boolean;
   code?: boolean;
   uses?: boolean;
+  cadastralPlan?: boolean;
+  cadastralNumber?: boolean;
+  parcelNumber?: boolean;
+  mortgageLien?: boolean;
+  lienHolder?: boolean;
   owner?: EntitySelect;
   media?: PropertyMediaSelect;
   folios?: PropertyFolioSelect;
