@@ -1,3 +1,4 @@
+import { PropertyOrderByInput } from '@/api/properties/dto';
 import { OrderByArg } from '@/shared/utils';
 import { Field, InputType } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
@@ -31,6 +32,10 @@ export class TransactionOrderByInput {
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
   feePercentage?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => PropertyOrderByInput, { nullable: true })
+  property?: PropertyOrderByInput;
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
