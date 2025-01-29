@@ -37,6 +37,10 @@ export class TransactionQuery extends BaseQuery<
     if (this.select.participants) {
       this.filterByNonDeletedParticipants();
     }
+
+    if (this.select.property.select.media) {
+      this.filterByNonDeletedPropertyMedia();
+    }
   }
 
   public selectOffers(fields: (keyof Offer)[]): this {
@@ -83,6 +87,14 @@ export class TransactionQuery extends BaseQuery<
       entity: { uuid: where.uuid },
       transaction: { uuid: this.where.uuid as string },
     });
+
+    return this;
+  }
+
+  private filterByNonDeletedPropertyMedia(): this {
+    this.select.property.select.media.where = {
+      deletedAt: null,
+    };
 
     return this;
   }
