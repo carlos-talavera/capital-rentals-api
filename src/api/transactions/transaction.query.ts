@@ -38,7 +38,7 @@ export class TransactionQuery extends BaseQuery<
       this.filterByNonDeletedParticipants();
     }
 
-    if (this.select.property.select.media) {
+    if (this.select.property?.select?.media) {
       this.filterByNonDeletedPropertyMedia();
     }
   }
