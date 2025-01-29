@@ -1,5 +1,6 @@
 import {
   OfferCreateInput,
+  OffersArgs,
   OfferUpdateInput,
   OfferWhereUniqueInput,
 } from '@/api/offers/dto';
@@ -23,6 +24,16 @@ export class OfferService {
     private readonly prismaService: PrismaService,
     private readonly transactionService: TransactionService,
   ) {}
+
+  public async findAll(
+    { where, ...args }: OffersArgs,
+    { select }: OfferSelect,
+    user: AuthUser,
+  ): Promise<Offer[]> {
+    const query = new OfferQuery(select, where, user, args);
+
+    return this.prismaService.offer.findMany(query.build());
+  }
 
   public async create(
     data: OfferCreateInput,

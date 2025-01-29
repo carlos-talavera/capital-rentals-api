@@ -1,17 +1,31 @@
 import {
   OfferCreateInput,
+  OffersArgs,
   OfferUpdateInput,
   OfferWhereUniqueInput,
 } from '@/api/offers/dto';
 import { Offer, OfferSelect } from '@/api/offers/models';
 import { OfferService } from '@/api/offers/offer.service';
 import { AuthUser } from '@/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from '@/shared/decorators';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import {
+  GraphQLFields,
+  GraphQLWhere,
+  IGraphQLFields,
+} from '@/shared/decorators';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Offer)
 export class OfferResolver {
   constructor(private readonly offerService: OfferService) {}
+
+  @Query(() => [Offer])
+  public async offers(
+    @GraphQLWhere() @Args() args: OffersArgs,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<OfferSelect>,
+  ): Promise<Offer[]> {
+    return this.offerService.findAll(args, fields, user);
+  }
 
   @Mutation(() => Offer)
   public async createOffer(

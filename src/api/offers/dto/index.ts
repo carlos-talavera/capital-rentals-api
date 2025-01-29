@@ -5,3 +5,4 @@ export * from './offer-order-by.input';
 export * from './offer-update.input';
 export * from './offer-where-unique.input';
 export * from './offer-where.input';
+export * from './offers.args';
