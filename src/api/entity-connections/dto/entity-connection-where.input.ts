@@ -8,6 +8,8 @@ import { IsOptional, ValidateNested } from 'class-validator';
 @InputType()
 export class EntityConnectionWhereInput {
   @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => EntityConnectionWhereInput)
   @Field(() => [EntityConnectionWhereInput], { nullable: true })
   OR?: EntityConnectionWhereInput[];
 

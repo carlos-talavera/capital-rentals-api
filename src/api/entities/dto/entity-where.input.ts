@@ -10,6 +10,8 @@ import { IsOptional, ValidateNested } from 'class-validator';
 @InputType()
 export class EntityWhereInput {
   @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => EntityWhereInput)
   @Field(() => [EntityWhereInput], { nullable: true })
   OR?: EntityWhereInput[];
 
