@@ -109,7 +109,7 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureTransactionIsUpdatable(prisma, data, where, user);
+      await this.ensureTransactionIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(
         prisma,
@@ -121,6 +121,44 @@ export class TransactionService {
       const response = await prisma.transaction.update({
         where,
         data: updateData,
+        select,
+      });
+
+      return response;
+    });
+  }
+
+  public async delete(
+    where: TransactionWhereUniqueInput,
+    { select }: TransactionSelect,
+    user: AuthUser,
+  ): Promise<Transaction> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensureTransactionIsUpdatable(prisma, where, user);
+
+      const deletedAt = new Date();
+
+      const response = await prisma.transaction.update({
+        where,
+        data: {
+          offers: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          participants: {
+            updateMany: {
+              where: {},
+              data: {
+                deletedAt,
+              },
+            },
+          },
+          deletedAt,
+        },
         select,
       });
 
@@ -165,7 +203,6 @@ export class TransactionService {
 
   private async ensureTransactionIsUpdatable(
     prisma: PrismaTransactionClient,
-    data: TransactionUpdateInput,
     where: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {

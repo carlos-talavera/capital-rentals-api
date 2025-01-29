@@ -62,4 +62,13 @@ export class TransactionResolver {
   ): Promise<Transaction> {
     return this.transactionService.update(data, where, fields, user);
   }
+
+  @Mutation(() => Transaction)
+  public async deleteTransaction(
+    @Args('where') where: TransactionWhereUniqueInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
+  ): Promise<Transaction> {
+    return this.transactionService.delete(where, fields, user);
+  }
 }
