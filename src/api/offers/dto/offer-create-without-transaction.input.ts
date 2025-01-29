@@ -1,6 +1,6 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { Currency } from '@prisma/client';
-import { IsBoolean, IsEnum, IsInt, Min } from 'class-validator';
+import { IsBoolean, IsEnum, IsInt, IsOptional, Min } from 'class-validator';
 
 @InputType()
 export class OfferCreateWithoutTransactionInput {
@@ -13,6 +13,7 @@ export class OfferCreateWithoutTransactionInput {
   @Field(() => Currency)
   currency: Currency;
 
+  @IsOptional()
   @IsBoolean()
   @Field(() => Boolean, { nullable: true })
   override?: boolean;
