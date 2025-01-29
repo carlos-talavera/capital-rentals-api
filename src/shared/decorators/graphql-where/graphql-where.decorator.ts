@@ -2,6 +2,19 @@ import type { ExecutionContext } from '@nestjs/common';
 import { createParamDecorator } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 
+export const QUERY_FILTERS = [
+  'equals',
+  'in',
+  'contains',
+  'startsWith',
+  'endsWith',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'not',
+];
+
 function transformWhere(where: any): any {
   if (!where) return undefined;
 
@@ -10,8 +23,10 @@ function transformWhere(where: any): any {
   for (const key in where) {
     const value = where[key];
 
-    if (isPlainObject(value)) {
+    if (isFilterObject(value)) {
       prismaWhere[key] = transformFilter(value);
+    } else if (isPlainObject(value)) {
+      prismaWhere[key] = transformWhere(value);
     } else if (Array.isArray(value)) {
       prismaWhere[key] = value.map(transformWhere);
     } else {
@@ -24,6 +39,10 @@ function transformWhere(where: any): any {
 
 function isPlainObject(value: any): boolean {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isFilterObject(value: any): boolean {
+  return isPlainObject(value) && QUERY_FILTERS.includes(Object.keys(value)[0]);
 }
 
 function transformFilter(filter: Record<string, any>): any {
