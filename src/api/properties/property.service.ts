@@ -10,6 +10,7 @@ import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyAccessService } from '@/api/property-accesses/property-access.service';
 import { PropertyMediaService } from '@/api/property-media/property-media.service';
 import { PropertyOwnerService } from '@/api/property-owners/property-owner.service';
+import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
@@ -100,6 +101,43 @@ export class PropertyService {
 
       const deletedAt = new Date();
 
+      const transactionQuery = new TransactionQuery(
+        ['uuid'],
+        { property: { uuid: where.uuid } },
+        user,
+      );
+
+      const transactions = await prisma.transaction.findMany(
+        transactionQuery.build(),
+      );
+
+      for (const transaction of transactions) {
+        await prisma.transaction.update({
+          where: {
+            uuid: transaction.uuid,
+          },
+          data: {
+            offers: {
+              updateMany: {
+                where: {},
+                data: {
+                  deletedAt,
+                },
+              },
+            },
+            participants: {
+              updateMany: {
+                where: {},
+                data: {
+                  deletedAt,
+                },
+              },
+            },
+            deletedAt,
+          },
+        });
+      }
+
       const response = await prisma.property.update({
         where,
         data: {
@@ -135,14 +173,6 @@ export class PropertyService {
             },
           },
           folios: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          transactions: {
             updateMany: {
               where: {},
               data: {
