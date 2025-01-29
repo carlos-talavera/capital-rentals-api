@@ -11,12 +11,17 @@ import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 export class ParticipantsArgs {
   @Field(() => Int)
   @Min(0)
-  skip?: number;
+  skip: number;
 
   @Field(() => Int)
   @Min(1)
   @Max(50)
-  take?: number;
+  take: number;
+
+  @ValidateNested()
+  @Type(() => ParticipantWhereInput)
+  @Field(() => ParticipantWhereInput)
+  where: ParticipantWhereInput;
 
   @IsOptional()
   @ValidateNested()
@@ -29,10 +34,4 @@ export class ParticipantsArgs {
   @Type(() => ParticipantOrderByInput)
   @Field(() => [ParticipantOrderByInput], { nullable: true })
   orderBy?: ParticipantOrderByInput[];
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => ParticipantWhereInput)
-  @Field(() => ParticipantWhereInput, { nullable: true })
-  where?: ParticipantWhereInput;
 }
