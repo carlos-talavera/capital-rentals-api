@@ -14,6 +14,12 @@ export class ParticipantWhereInput {
   transaction: TransactionWhereUniqueInput;
 
   @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ParticipantWhereInput)
+  @Field(() => [ParticipantWhereInput], { nullable: true })
+  OR?: ParticipantWhereInput[];
+
+  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
 

@@ -14,6 +14,12 @@ export class OfferWhereInput {
   transaction: TransactionWhereUniqueInput;
 
   @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => OfferWhereInput)
+  @Field(() => [OfferWhereInput], { nullable: true })
+  OR?: OfferWhereInput[];
+
+  @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
 
