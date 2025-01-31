@@ -22,6 +22,7 @@ import {
   Prisma,
   TransactionStatus,
 } from '@prisma/client';
+import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class TransactionService {
@@ -64,6 +65,12 @@ export class TransactionService {
           'Cannot create a transaction for a property that does not exist',
         );
       }
+
+      await this.ensureTransactionIsCreatable(
+        prisma,
+        data.property.connect,
+        user,
+      );
 
       // TODO: create CRON Job to check if the transaction has expired, or create expireTransactions method
       const { offer, expireAt, ...transactionData } = data;
@@ -199,6 +206,26 @@ export class TransactionService {
     query.selectOwner(['uuid']);
 
     return prisma.property.findFirst(query.build());
+  }
+
+  private async ensureTransactionIsCreatable(
+    prisma: PrismaTransactionClient,
+    property: PropertyWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<void> {
+    const query = new TransactionQuery(['uuid'], { property }, user);
+
+    query.filterByActive();
+
+    const transaction = await prisma.transaction.findFirst(query.build());
+
+    if (transaction) {
+      throw new GraphQLError('Cannot have two active transactions', {
+        extensions: {
+          code: 'ACTIVE_TRANSACTION_ALREADY_EXISTS',
+        },
+      });
+    }
   }
 
   private async ensureTransactionIsUpdatable(
