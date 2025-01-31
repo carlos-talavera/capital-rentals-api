@@ -17,9 +17,10 @@ export class OfferUpdateInput {
   @Field(() => TransactionUpdateOneWithoutOffersInput)
   transaction: TransactionUpdateOneWithoutOffersInput;
 
+  @IsOptional()
   @IsEnum(OfferStatus)
-  @Field(() => OfferStatus)
-  status: OfferStatus;
+  @Field(() => OfferStatus, { nullable: true })
+  status?: OfferStatus;
 
   @IsOptional()
   @IsInt()
