@@ -8,6 +8,7 @@ import {
   IsEnum,
   IsInt,
   IsOptional,
+  Max,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -30,6 +31,7 @@ export class TransactionCreateInput {
 
   @IsInt()
   @Min(1)
+  @Max(100)
   @Field(() => Int)
   feePercentage: number;
 
