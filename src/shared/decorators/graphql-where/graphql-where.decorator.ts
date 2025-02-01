@@ -13,6 +13,7 @@ export const QUERY_FILTERS = [
   'lt',
   'lte',
   'not',
+  'notIn',
 ];
 
 function transformWhere(where: any): any {

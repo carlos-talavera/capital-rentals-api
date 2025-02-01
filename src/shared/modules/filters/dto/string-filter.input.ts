@@ -12,6 +12,10 @@ export class StringFilter {
   in?: string[];
 
   @IsOptional()
+  @Field(() => [String], { nullable: true })
+  notIn?: string[];
+
+  @IsOptional()
   @Field(() => String, { nullable: true })
   contains?: string;
 
