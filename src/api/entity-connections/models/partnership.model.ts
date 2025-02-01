@@ -1,0 +1,30 @@
+import { Entity } from '@/api/entities/models';
+import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { ConnectionType, InviteStatus } from '@prisma/client';
+
+@ObjectType()
+export class Partnership {
+  @Field(() => Int)
+  id?: number;
+
+  @Field(() => String)
+  uuid?: string;
+
+  @Field(() => InviteStatus)
+  status?: InviteStatus;
+
+  @Field(() => ConnectionType)
+  type?: ConnectionType;
+
+  @Field(() => Entity)
+  entity?: Entity;
+
+  @Field(() => GraphQLISODateTime)
+  createdAt?: Date;
+
+  @Field(() => GraphQLISODateTime)
+  updatedAt?: Date;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  deletedAt?: Date;
+}

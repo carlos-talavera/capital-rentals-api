@@ -5,17 +5,21 @@ import {
   EntityConnectionCreateForEmploymentInput,
   EntityConnectionCreateForPartnershipInput,
   EntityConnectionsArgs,
+  PartnershipsArgs,
 } from '@/api/entity-connections/dto';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import {
   EntityConnection,
   EntityConnectionSelect,
+  Partnership,
+  PartnershipSelect,
 } from '@/api/entity-connections/models';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import {
   checkRecordExistence,
+  convertSelectToFields,
   getCreatorUuid,
   getRealtorProfessionUuid,
 } from '@/shared/utils';
@@ -51,6 +55,36 @@ export class EntityConnectionService {
     const query = new EntityConnectionQuery(select, where, user, args);
 
     return this.prismaService.entityConnection.findMany(query.build());
+  }
+
+  public async getPartnerships(
+    args: PartnershipsArgs,
+    { select }: PartnershipSelect,
+    user: AuthUser,
+  ): Promise<Partnership[]> {
+    const query = new EntityConnectionQuery(select, {}, user, args);
+
+    query
+      .selectEntity(convertSelectToFields(select.entity?.select))
+      .selectEntityOf(convertSelectToFields(select.entity?.select))
+      .filterByActive()
+      .filterByPartnership();
+
+    const result = await this.prismaService.entityConnection.findMany(
+      query.build(),
+    );
+
+    return result.map((connection) => {
+      const connectionEntity =
+        connection.entity.uuid === user.entity.uuid
+          ? connection.entityOf
+          : connection.entity;
+
+      return {
+        ...connection,
+        entity: connectionEntity,
+      };
+    });
   }
 
   public async createEmployment(
