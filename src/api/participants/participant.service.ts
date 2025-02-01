@@ -10,7 +10,13 @@ import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { checkRecordExistence } from '@/shared/utils';
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { isUndefined } from 'lodash';
 
 @Injectable()
 export class ParticipantService {
@@ -29,7 +35,6 @@ export class ParticipantService {
     return this.prismaService.participant.findMany(query.build());
   }
 
-  // TODO: check fee percentages
   public async create(
     data: ParticipantCreateInput,
     { select }: ParticipantSelect,
@@ -38,8 +43,23 @@ export class ParticipantService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensureParticipantIsCreatable(prisma, data, user);
 
+      const createData = this.prepareCreatePayload(data);
+
+      for (const participantFee of data.participantFees) {
+        if (!isUndefined(participantFee.uuid)) {
+          await prisma.participant.update({
+            where: {
+              uuid: participantFee.uuid,
+            },
+            data: {
+              feePercentage: participantFee.feePercentage,
+            },
+          });
+        }
+      }
+
       const response = await prisma.participant.create({
-        data,
+        data: createData,
         select,
       });
 
@@ -69,9 +89,35 @@ export class ParticipantService {
     );
 
     if (connections.length === 0) {
-      throw new Error(
+      throw new ForbiddenException(
         'You must have an active partnership with the agent to invite them',
       );
     }
+
+    const feePercentages = data.participantFees.reduce(
+      (acc, cur) => acc + cur.feePercentage,
+      0,
+    );
+
+    if (feePercentages !== 100) {
+      throw new BadRequestException('Fee percentages must add up to 100');
+    }
+  }
+
+  private prepareCreatePayload(
+    data: ParticipantCreateInput,
+  ): Prisma.ParticipantCreateInput {
+    const { participantFees, ...participantData } = data;
+
+    const createData: Prisma.ParticipantCreateInput = {
+      ...participantData,
+      feePercentage: 0,
+    };
+
+    createData.feePercentage = participantFees.find((participantFee) =>
+      isUndefined(participantFee.uuid),
+    ).feePercentage;
+
+    return createData;
   }
 }
