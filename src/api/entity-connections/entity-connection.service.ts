@@ -58,11 +58,11 @@ export class EntityConnectionService {
   }
 
   public async getPartnerships(
-    args: PartnershipsArgs,
+    { where, ...args }: PartnershipsArgs,
     { select }: PartnershipSelect,
     user: AuthUser,
   ): Promise<Partnership[]> {
-    const query = new EntityConnectionQuery(select, {}, user, args);
+    const query = new EntityConnectionQuery(select, where, user, args);
 
     query
       .selectEntity(convertSelectToFields(select.entity?.select))
