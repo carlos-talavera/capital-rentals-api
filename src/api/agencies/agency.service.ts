@@ -85,7 +85,7 @@ export class AgencyService {
     prisma?: PrismaTransactionClient,
   ): Promise<Entity> {
     // TODO: check if the user belongs to the agency
-    const client = prisma || this.prismaService;
+    const client = prisma ?? this.prismaService;
 
     const query = new EntityConnectionQuery([], {}, user);
 
