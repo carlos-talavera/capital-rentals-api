@@ -1,3 +1,4 @@
+import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import {
   ParticipantCreateInput,
   ParticipantsArgs,
@@ -58,5 +59,19 @@ export class ParticipantService {
       data.transaction.connect,
       user,
     );
+
+    const connectionQuery = new EntityConnectionQuery(['uuid'], {}, user);
+
+    connectionQuery.filterByActive().filterByPartnership();
+
+    const connections = await prisma.entityConnection.findMany(
+      connectionQuery.build(),
+    );
+
+    if (connections.length === 0) {
+      throw new Error(
+        'You must have an active partnership with the agent to invite them',
+      );
+    }
   }
 }
