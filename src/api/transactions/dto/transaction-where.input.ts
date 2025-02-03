@@ -13,6 +13,12 @@ export class TransactionWhereInput {
   @ValidateNested({ each: true })
   @Type(() => TransactionWhereInput)
   @Field(() => [TransactionWhereInput], { nullable: true })
+  AND?: TransactionWhereInput[];
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => TransactionWhereInput)
+  @Field(() => [TransactionWhereInput], { nullable: true })
   OR?: TransactionWhereInput[];
 
   @IsOptional()
