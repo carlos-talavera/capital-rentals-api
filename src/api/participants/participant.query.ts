@@ -27,7 +27,10 @@ export class ParticipantQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
-    this.filterByTransaction(where.transaction);
+
+    if (where.transaction) {
+      this.filterByTransaction(where.transaction);
+    }
   }
 
   private filterByTransaction(where: TransactionWhereUniqueInput): this {

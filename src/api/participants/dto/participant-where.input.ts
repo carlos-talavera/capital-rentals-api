@@ -8,10 +8,11 @@ import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class ParticipantWhereInput {
+  @IsOptional()
   @ValidateNested()
   @Type(() => TransactionWhereUniqueInput)
-  @Field(() => TransactionWhereUniqueInput)
-  transaction: TransactionWhereUniqueInput;
+  @Field(() => TransactionWhereUniqueInput, { nullable: true })
+  transaction?: TransactionWhereUniqueInput;
 
   @IsOptional()
   @ValidateNested({ each: true })
