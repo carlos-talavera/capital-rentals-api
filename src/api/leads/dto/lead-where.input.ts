@@ -13,6 +13,12 @@ export class LeadWhereInput {
   @ValidateNested({ each: true })
   @Type(() => LeadWhereInput)
   @Field(() => [LeadWhereInput], { nullable: true })
+  AND?: LeadWhereInput[];
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => LeadWhereInput)
+  @Field(() => [LeadWhereInput], { nullable: true })
   OR?: LeadWhereInput[];
 
   @IsOptional()
