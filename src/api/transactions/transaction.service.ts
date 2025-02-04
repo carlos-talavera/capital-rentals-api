@@ -125,6 +125,8 @@ export class TransactionService {
         user,
       );
 
+      if (data.price) await this.cancelPreviousOwnerOffer(prisma, where, user);
+
       const response = await prisma.transaction.update({
         where,
         data: updateData,
@@ -240,22 +242,54 @@ export class TransactionService {
     await this.authorizeTransactionAccess(prisma, where, user);
   }
 
+  private async cancelPreviousOwnerOffer(
+    prisma: PrismaTransactionClient,
+    where: TransactionWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<void> {
+    const query = new OfferQuery(
+      ['uuid'],
+      { transaction: { uuid: where.uuid } },
+      user,
+    );
+    query.filterByPropertyOwnerType();
+
+    const ownerOffer = await prisma.offer.findFirst(query.build());
+
+    await prisma.transaction.update({
+      where,
+      data: {
+        offers: {
+          update: {
+            where: {
+              uuid: ownerOffer.uuid,
+            },
+            data: {
+              status: OfferStatus.CANCELED,
+              deletedAt: new Date(),
+            },
+          },
+        },
+      },
+    });
+  }
+
   private async prepareUpdatePayload(
     prisma: PrismaTransactionClient,
     data: TransactionUpdateInput,
     where: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<Prisma.TransactionUpdateInput> {
-    const { expireAt, ...transactionData } = data;
+    const { expireAt, price, ...transactionData } = data;
 
-    const query = new OfferQuery(
+    const latestOfferQuery = new OfferQuery(
       ['uuid'],
       { transaction: { uuid: where.uuid } },
       user,
     );
-    query.sortByLatest();
+    latestOfferQuery.sortByLatest();
 
-    const latestOffer = await prisma.offer.findFirst(query.build());
+    const latestOffer = await prisma.offer.findFirst(latestOfferQuery.build());
 
     const offerUpdateData: Prisma.OfferUpdateInput = {};
 
@@ -277,6 +311,26 @@ export class TransactionService {
         },
       },
     };
+
+    if (price) {
+      const ownerOfferQuery = new OfferQuery(
+        ['uuid'],
+        { transaction: { uuid: where.uuid } },
+        user,
+      );
+      ownerOfferQuery.selectEntity(['uuid']).filterByPropertyOwnerType();
+
+      const ownerOffer = await prisma.offer.findFirst(ownerOfferQuery.build());
+
+      updateData.offers.create = {
+        ...price,
+        entity: {
+          connect: {
+            uuid: ownerOffer.entity.uuid,
+          },
+        },
+      };
+    }
 
     return updateData;
   }

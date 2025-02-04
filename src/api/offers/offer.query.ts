@@ -30,6 +30,12 @@ export class OfferQuery extends BaseQuery<
     this.filterByTransaction(where.transaction);
   }
 
+  public selectEntity(fields: (keyof Entity)[]): this {
+    this.buildDeepSelect('entity', fields);
+
+    return this;
+  }
+
   public selectEntityCreatedBy(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('entity.createdBy', fields);
 

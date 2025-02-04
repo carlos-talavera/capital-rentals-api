@@ -1,5 +1,7 @@
+import { OfferUpdateForTransactionPriceInput } from '@/api/offers/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { TransactionStatus, TransactionType } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
   IsDateString,
   IsEnum,
@@ -7,6 +9,7 @@ import {
   IsNotIn,
   IsOptional,
   Min,
+  ValidateNested,
 } from 'class-validator';
 
 @InputType()
@@ -38,4 +41,10 @@ export class TransactionUpdateInput {
   @Min(1)
   @Field(() => Int, { nullable: true })
   maxTenants?: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OfferUpdateForTransactionPriceInput)
+  @Field(() => OfferUpdateForTransactionPriceInput, { nullable: true })
+  price?: OfferUpdateForTransactionPriceInput;
 }
