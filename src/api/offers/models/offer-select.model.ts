@@ -1,4 +1,5 @@
 import type { EntitySelect } from '@/api/entities/models';
+import type { OfferWhereInput } from '@/api/offers/dto';
 import type { TransactionSelect } from '@/api/transactions/models';
 
 interface OfferPrismaSelect {
@@ -16,4 +17,5 @@ interface OfferPrismaSelect {
 
 export interface OfferSelect {
   select?: OfferPrismaSelect;
+  where?: OfferWhereInput;
 }
