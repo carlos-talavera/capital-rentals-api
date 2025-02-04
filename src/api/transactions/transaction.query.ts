@@ -73,6 +73,12 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
+  public filterByExpired(): this {
+    this.addCondition({ status: TransactionStatus.EXPIRED });
+
+    return this;
+  }
+
   public filterByOffer(where: OfferWhereUniqueInput): this {
     this.addNestedCondition('offers', 'some', {
       uuid: where.uuid,

@@ -185,7 +185,11 @@ export class TransactionService {
       },
       user,
     );
-    query.or([(q) => q.filterByActive(), (q) => q.filterByReserved()]);
+    query.or([
+      (q) => q.filterByActive(),
+      (q) => q.filterByReserved(),
+      (q) => q.filterByExpired(),
+    ]);
 
     const transaction = await prisma.transaction.findFirst(query.build());
 
