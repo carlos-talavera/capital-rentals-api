@@ -9,19 +9,21 @@ import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class ParticipantsArgs {
-  @Field(() => Int)
-  @Min(0)
-  skip: number;
-
-  @Field(() => Int)
-  @Min(1)
-  @Max(50)
-  take: number;
-
   @ValidateNested()
   @Type(() => ParticipantWhereInput)
   @Field(() => ParticipantWhereInput)
   where: ParticipantWhereInput;
+
+  @IsOptional()
+  @Min(0)
+  @Field(() => Int, { nullable: true })
+  skip?: number;
+
+  @IsOptional()
+  @Min(1)
+  @Max(50)
+  @Field(() => Int, { nullable: true })
+  take?: number;
 
   @IsOptional()
   @ValidateNested()
