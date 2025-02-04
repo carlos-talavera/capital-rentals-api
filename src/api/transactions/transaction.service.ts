@@ -73,7 +73,7 @@ export class TransactionService {
       );
 
       // TODO: create CRON Job to check if the transaction has expired, or create expireTransactions method
-      const { offer, expireAt, ...transactionData } = data;
+      const { price, expireAt, ...transactionData } = data;
 
       const response = await prisma.transaction.create({
         data: {
@@ -81,7 +81,7 @@ export class TransactionService {
           expireAt: new Date(expireAt),
           offers: {
             create: {
-              ...offer,
+              ...price,
               entity: {
                 connect: {
                   uuid: property.owner.uuid,

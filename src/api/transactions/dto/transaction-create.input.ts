@@ -43,5 +43,5 @@ export class TransactionCreateInput {
   @ValidateNested()
   @Type(() => OfferCreateWithoutTransactionInput)
   @Field(() => OfferCreateWithoutTransactionInput)
-  offer: OfferCreateWithoutTransactionInput;
+  price: OfferCreateWithoutTransactionInput;
 }
