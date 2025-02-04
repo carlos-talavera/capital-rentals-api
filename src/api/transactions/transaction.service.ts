@@ -246,6 +246,8 @@ export class TransactionService {
     where: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<Prisma.TransactionUpdateInput> {
+    const { expireAt, ...transactionData } = data;
+
     const query = new OfferQuery(
       ['uuid'],
       { transaction: { uuid: where.uuid } },
@@ -257,13 +259,14 @@ export class TransactionService {
 
     const offerUpdateData: Prisma.OfferUpdateInput = {};
 
-    if (data.status === TransactionStatus.CLOSED)
+    if (transactionData.status === TransactionStatus.CLOSED)
       offerUpdateData.status = OfferStatus.CLOSED;
-    else if (data.status === TransactionStatus.CANCELED)
+    else if (transactionData.status === TransactionStatus.CANCELED)
       offerUpdateData.status = OfferStatus.CANCELED;
 
     const updateData: Prisma.TransactionUpdateInput = {
-      ...data,
+      ...transactionData,
+      expireAt: new Date(expireAt),
       offers: {
         update: {
           where: {
