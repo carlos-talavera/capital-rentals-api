@@ -1,6 +1,13 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { TransactionStatus } from '@prisma/client';
-import { IsEnum, IsInt, IsNotIn, IsOptional, Min } from 'class-validator';
+import { TransactionStatus, TransactionType } from '@prisma/client';
+import {
+  IsDateString,
+  IsEnum,
+  IsInt,
+  IsNotIn,
+  IsOptional,
+  Min,
+} from 'class-validator';
 
 @InputType()
 export class TransactionUpdateInput {
@@ -9,6 +16,16 @@ export class TransactionUpdateInput {
   @IsNotIn([TransactionStatus.RESERVED, TransactionStatus.IN_PROGRESS])
   @Field(() => TransactionStatus, { nullable: true })
   status?: TransactionStatus;
+
+  @IsOptional()
+  @IsEnum(TransactionType)
+  @Field(() => TransactionType, { nullable: true })
+  type: TransactionType;
+
+  @IsOptional()
+  @IsDateString()
+  @Field(() => String, { nullable: true })
+  expireAt: string;
 
   @IsOptional()
   @IsInt()
