@@ -1,6 +1,8 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { createParamDecorator } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
+import { endOfDay, startOfDay } from 'date-fns';
+import { fromZonedTime, toZonedTime } from 'date-fns-tz';
 
 export const QUERY_FILTERS = [
   'equals',
@@ -61,25 +63,53 @@ function transformFilter(filter: Record<string, any>): any {
   return prismaFilter;
 }
 
-function transformDateField(value: any, key: string): any {
-  if (typeof value === 'string' || value instanceof Date) {
-    const parsedDate =
-      value instanceof Date ? value.getTime() : Date.parse(value);
+export function transformDateField(
+  value: any,
+  key: string,
+  userTimezone: string = 'America/Costa_Rica',
+): any {
+  if (value instanceof Date) {
+    const isMidnightUtc =
+      value.getUTCHours() === 0 &&
+      value.getUTCMinutes() === 0 &&
+      value.getUTCSeconds() === 0 &&
+      value.getUTCMilliseconds() === 0;
 
-    if (!isNaN(parsedDate)) {
-      const date = new Date(parsedDate);
-
-      if (key === 'gte' || key === 'gt') {
-        date.setUTCHours(0, 0, 0, 0);
-      } else if (key === 'lte' || key === 'lt') {
-        date.setUTCHours(23, 59, 59, 999);
-      }
-
-      return date;
+    if (isMidnightUtc) {
+      const datePart = value.toISOString().slice(0, 10);
+      return processDatePart(datePart, key, userTimezone);
     }
+    return value;
+  }
+
+  if (typeof value === 'string' && !isNaN(Date.parse(value))) {
+    if (value.endsWith('T00:00:00.000Z')) {
+      const datePart = value.slice(0, 10);
+      return processDatePart(datePart, key, userTimezone);
+    }
+    return new Date(value);
   }
 
   return value;
+}
+
+function processDatePart(
+  datePart: string,
+  key: string,
+  userTimezone: string,
+): Date {
+  const localDate = toZonedTime(datePart, userTimezone);
+
+  let adjustedLocal: Date;
+  if (key === 'gte' || key === 'gt') {
+    adjustedLocal = startOfDay(localDate);
+  } else if (key === 'lte' || key === 'lt') {
+    adjustedLocal = endOfDay(localDate);
+  } else {
+    adjustedLocal = localDate;
+  }
+
+  return fromZonedTime(adjustedLocal, userTimezone);
 }
 
 export const GraphQLWhere: () => ParameterDecorator = createParamDecorator(
