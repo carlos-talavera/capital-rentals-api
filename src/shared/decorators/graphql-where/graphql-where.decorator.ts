@@ -62,8 +62,9 @@ function transformFilter(filter: Record<string, any>): any {
 }
 
 function transformDateField(value: any, key: string): any {
-  if (typeof value === 'string') {
-    const parsedDate = Date.parse(value);
+  if (typeof value === 'string' || value instanceof Date) {
+    const parsedDate =
+      value instanceof Date ? value.getTime() : Date.parse(value);
 
     if (!isNaN(parsedDate)) {
       const date = new Date(parsedDate);
