@@ -1,7 +1,12 @@
 import { AddressWhereInput } from '@/api/addresses/dto';
 import { EntityListRelationFilter } from '@/api/entities/dto';
 import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto';
-import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
+import {
+  DateTimeFilter,
+  EnumFilter,
+  NumberFilter,
+  StringFilter,
+} from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -40,8 +45,8 @@ export class EntityWhereInput {
   phone?: StringFilter | string;
 
   @IsOptional()
-  @Field(() => EntityType, { nullable: true })
-  type?: EntityType;
+  @Field(() => EnumFilter, { nullable: true })
+  type?: EnumFilter<EntityType> | EntityType;
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
