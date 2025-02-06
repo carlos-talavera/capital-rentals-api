@@ -1,7 +1,6 @@
 export * from './transaction-create-one-without-offers.input';
 export * from './transaction-create-one-without-participants.input';
 export * from './transaction-create.input';
-export * from './transaction-find-one-without-lead-matches.input';
 export * from './transaction-order-by.input';
 export * from './transaction-update-one-without-offers.input';
 export * from './transaction-update.input';

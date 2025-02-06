@@ -46,7 +46,7 @@ export class LeadMatchService {
     return this.prismaService.$transaction(async (prisma) => {
       const transaction = await this.getTransaction(
         prisma,
-        where.transaction.connect,
+        where.transaction,
         user,
       );
 
