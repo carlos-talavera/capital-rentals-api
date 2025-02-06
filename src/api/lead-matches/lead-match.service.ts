@@ -81,7 +81,7 @@ export class LeadMatchService {
       user,
     );
 
-    query.filterByActive().selectPropertyCity(['uuid']);
+    query.selectPropertyCity(['uuid']);
 
     return prisma.transaction.findFirst(query.build());
   }
