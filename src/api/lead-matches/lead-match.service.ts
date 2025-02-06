@@ -292,7 +292,9 @@ export class LeadMatchService {
     interests: LeadInterest[],
   ): LeadMatchInfo[] {
     return interests.map((interest) => ({
+      uuid: interest.entity.uuid,
       name: `${interest.entity.firstName} ${interest.entity.lastName}`,
+      avatar: interest.entity.avatar,
       profession: interest.entity.profession.name,
     }));
   }
@@ -303,7 +305,7 @@ export class LeadMatchService {
     propertyDetails: PropertyDetails,
   ): void {
     query
-      .selectLead(['firstName', 'lastName'])
+      .selectLead(['uuid', 'firstName', 'lastName', 'avatar'])
       .selectLeadProfession(['name'])
       .filterByLeadCreatedBy(createdByWhere)
       .filterByCity(propertyDetails.city)
