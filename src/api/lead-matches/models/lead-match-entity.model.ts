@@ -1,11 +1,8 @@
-import { Field, Int, ObjectType } from '@nestjs/graphql';
+import { Field, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
 
 @ObjectType()
 export class LeadMatchEntity {
-  @Field(() => Int)
-  id?: number;
-
   @Field(() => String)
   uuid?: string;
 

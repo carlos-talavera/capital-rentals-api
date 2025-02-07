@@ -1,5 +1,6 @@
 import { CityWhereUniqueInput } from '@/api/cities/dto';
 import { EntityWhereUniqueInput } from '@/api/entities/dto';
+import { EntityQuery } from '@/api/entities/entity.query';
 import { Entity } from '@/api/entities/models';
 import { EntityConnectionWhereInput } from '@/api/entity-connections/dto';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
@@ -24,6 +25,7 @@ import { PrismaTransactionClient } from '@/shared/types';
 import { convertSelectToFields } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
 import { Currency, TransactionType } from '@prisma/client';
+import { isEmpty } from 'lodash';
 
 interface PropertyDetails {
   transactionType: TransactionType;
@@ -188,9 +190,19 @@ export class LeadMatchService {
       partnershipWhere,
       propertyDetails,
     );
-    return leads.length > 0
-      ? this.createLeadMatch(partnershipWhere, leads)
-      : null;
+
+    if (isEmpty(leads)) return null;
+
+    const query = new EntityQuery(
+      ['uuid', 'firstName', 'lastName', 'email', 'phone', 'type', 'avatar'],
+      { uuid: partnershipWhere.uuid },
+      user,
+      { bypassDefaultFilters: true },
+    );
+
+    const partnership = await prisma.entity.findFirst(query.build());
+
+    return this.createLeadMatch(partnership, leads);
   }
 
   private async getLeadsForPartnership(
