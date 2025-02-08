@@ -282,14 +282,14 @@ export class TransactionService {
   ): Promise<Prisma.TransactionUpdateInput> {
     const { expireAt, price, ...transactionData } = data;
 
-    const latestOfferQuery = new OfferQuery(
+    const activeOffersQuery = new OfferQuery(
       ['uuid'],
       { transaction: { uuid: where.uuid } },
       user,
     );
-    latestOfferQuery.sortByLatest();
+    activeOffersQuery.filterByActive();
 
-    const latestOffer = await prisma.offer.findFirst(latestOfferQuery.build());
+    const activeOffers = await prisma.offer.findMany(activeOffersQuery.build());
 
     const offerUpdateData: Prisma.OfferUpdateInput = {};
 
@@ -301,10 +301,11 @@ export class TransactionService {
     const updateData: Prisma.TransactionUpdateInput = {
       ...transactionData,
       offers: {
-        update: {
+        updateMany: {
           where: {
-            uuid: latestOffer.uuid,
-            transaction: { uuid: where.uuid },
+            uuid: {
+              in: activeOffers.map((offer) => offer.uuid),
+            },
           },
           data: offerUpdateData,
         },
