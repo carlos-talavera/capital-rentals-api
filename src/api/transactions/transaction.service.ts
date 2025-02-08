@@ -221,7 +221,7 @@ export class TransactionService {
   ): Promise<void> {
     const query = new TransactionQuery(['uuid'], { property }, user);
 
-    query.filterByActive();
+    query.or([(q) => q.filterByActive(), (q) => q.filterByReserved()]);
 
     const transaction = await prisma.transaction.findFirst(query.build());
 
