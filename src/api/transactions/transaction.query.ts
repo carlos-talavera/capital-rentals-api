@@ -12,7 +12,7 @@ import type { TransactionSelect } from '@/api/transactions/models';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
 import type { QueryOptions } from '@/shared/types';
-import { TransactionStatus } from '@prisma/client';
+import { ParticipantStatus, TransactionStatus } from '@prisma/client';
 
 export class TransactionQuery extends BaseQuery<
   TransactionSelect['select'],
@@ -95,6 +95,7 @@ export class TransactionQuery extends BaseQuery<
   private filterByParticipantAccess(where: EntityWhereUniqueInput): this {
     this.addNestedCondition('participants', 'some', {
       entity: { uuid: where.uuid },
+      status: ParticipantStatus.ACCEPTED,
       transaction: { uuid: this.where.uuid as string },
     });
 
