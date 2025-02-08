@@ -300,7 +300,6 @@ export class TransactionService {
 
     const updateData: Prisma.TransactionUpdateInput = {
       ...transactionData,
-      expireAt: new Date(expireAt),
       offers: {
         update: {
           where: {
@@ -311,6 +310,8 @@ export class TransactionService {
         },
       },
     };
+
+    if (expireAt) updateData.expireAt = new Date(expireAt);
 
     if (price) {
       const ownerOfferQuery = new OfferQuery(
