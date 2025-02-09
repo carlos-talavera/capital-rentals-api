@@ -244,9 +244,6 @@ export class LeadService {
           interestDetails: {
             create: {
               ...interestDetails,
-              address: {
-                create: interestDetails.address,
-              },
               residentialDetails: interestDetails.residentialDetails
                 ? {
                     create: interestDetails.residentialDetails,

@@ -1,4 +1,3 @@
-import { AddressCreateInput } from '@/api/addresses/dto';
 import { ResidentialPropertyDetailCreateForLeadInput } from '@/api/residential-property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
@@ -11,12 +10,6 @@ export class PropertyDetailCreateForLeadInput {
   @Min(1)
   @Field(() => Int, { nullable: true })
   lotSquareMeters?: number;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => AddressCreateInput)
-  @Field(() => AddressCreateInput, { nullable: true })
-  address?: AddressCreateInput;
 
   @IsOptional()
   @ValidateNested()

@@ -126,9 +126,6 @@ export class LeadInterestService {
       interestDetails: {
         create: {
           ...interestDetails,
-          address: {
-            create: interestDetails.address,
-          },
           residentialDetails: {},
         },
       },
