@@ -35,16 +35,6 @@ export class ResidentialPropertyDetailCreateForPropertyOwnerInput {
   @IsInt()
   @Min(1)
   @Field(() => Int)
-  constructionSquareMeters: number;
-
-  @IsInt()
-  @Min(0)
-  @Field(() => Int)
-  parkingSquareMeters: number;
-
-  @IsInt()
-  @Min(1)
-  @Field(() => Int)
   stories: number;
 
   @IsOptional()

@@ -22,6 +22,14 @@ export class PropertyDetailOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  constructionSquareMeters?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  parkingSquareMeters?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   createdAt?: OrderByArg;
 
   @IsOptional()

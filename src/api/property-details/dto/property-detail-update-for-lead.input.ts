@@ -22,8 +22,20 @@ export class PropertyDetailUpdateForLeadInput {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Field(() => Int)
+  @Field(() => Int, { nullable: true })
   lotSquareMeters?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Field(() => Int, { nullable: true })
+  constructionSquareMeters?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Field(() => Int, { nullable: true })
+  parkingSquareMeters?: number;
 
   @IsOptional()
   @ValidateNested()

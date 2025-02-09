@@ -24,6 +24,14 @@ export class PropertyDetailWhereInput {
   lotSquareMeters?: NumberFilter | number;
 
   @IsOptional()
+  @Field(() => NumberFilter, { nullable: true })
+  constructionSquareMeters?: NumberFilter | number;
+
+  @IsOptional()
+  @Field(() => NumberFilter, { nullable: true })
+  parkingSquareMeters?: NumberFilter | number;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => AddressWhereInput)
   @Field(() => AddressWhereInput, { nullable: true })

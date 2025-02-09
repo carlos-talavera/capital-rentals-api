@@ -36,14 +36,6 @@ export class ResidentialPropertyDetailWhereInput {
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
-  constructionSquareMeters?: NumberFilter | number;
-
-  @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
-  parkingSquareMeters?: NumberFilter | number;
-
-  @IsOptional()
-  @Field(() => NumberFilter, { nullable: true })
   stories?: NumberFilter | number;
 
   @IsOptional()

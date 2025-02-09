@@ -22,12 +22,6 @@ export class ResidentialPropertyDetail {
   closets?: number;
 
   @Field(() => Int, { nullable: true })
-  constructionSquareMeters?: number;
-
-  @Field(() => Int, { nullable: true })
-  parkingSquareMeters?: number;
-
-  @Field(() => Int, { nullable: true })
   stories?: number;
 
   @Field(() => String, { nullable: true })

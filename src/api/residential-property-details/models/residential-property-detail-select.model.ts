@@ -5,8 +5,6 @@ interface ResidentialPropertyDetailPrismaSelect {
   bedrooms?: boolean;
   bathrooms?: boolean;
   closets?: boolean;
-  constructionSquareMeters?: boolean;
-  parkingSquareMeters?: boolean;
   stories?: boolean;
   floor?: boolean;
   parkingSpots?: boolean;

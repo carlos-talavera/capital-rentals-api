@@ -6,6 +6,8 @@ interface PropertyDetailPrismaSelect {
   uuid?: boolean;
   description?: boolean;
   lotSquareMeters?: boolean;
+  constructionSquareMeters?: boolean;
+  parkingSquareMeters?: boolean;
   address?: AddressSelect;
   residentialDetails?: ResidentialPropertyDetailSelect;
   createdAt?: boolean;

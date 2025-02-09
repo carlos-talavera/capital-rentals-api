@@ -16,6 +16,12 @@ export class PropertyDetail {
   @Field(() => Int, { nullable: true })
   lotSquareMeters?: number;
 
+  @Field(() => Int, { nullable: true })
+  constructionSquareMeters?: number;
+
+  @Field(() => Int, { nullable: true })
+  parkingSquareMeters?: number;
+
   @Field(() => Address, { nullable: true })
   address?: Address;
 

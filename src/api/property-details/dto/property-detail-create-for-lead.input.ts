@@ -12,6 +12,18 @@ export class PropertyDetailCreateForLeadInput {
   lotSquareMeters?: number;
 
   @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Field(() => Int, { nullable: true })
+  constructionSquareMeters?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Field(() => Int, { nullable: true })
+  parkingSquareMeters?: number;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => ResidentialPropertyDetailCreateForLeadInput)
   @Field(() => ResidentialPropertyDetailCreateForLeadInput, { nullable: true })

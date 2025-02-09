@@ -40,18 +40,6 @@ export class ResidentialPropertyDetailCreateForLeadInput {
   @IsInt()
   @Min(1)
   @Field(() => Int, { nullable: true })
-  constructionSquareMeters?: number;
-
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  @Field(() => Int, { nullable: true })
-  parkingSquareMeters?: number;
-
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Field(() => Int, { nullable: true })
   stories?: number;
 
   @IsOptional()

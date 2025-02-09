@@ -23,6 +23,16 @@ export class PropertyDetailCreateForPropertyOwnerInput {
   @Field(() => Int)
   lotSquareMeters: number;
 
+  @IsInt()
+  @Min(1)
+  @Field(() => Int)
+  constructionSquareMeters: number;
+
+  @IsInt()
+  @Min(0)
+  @Field(() => Int)
+  parkingSquareMeters: number;
+
   @ValidateNested()
   @Type(() => AddressCreateInput)
   @Field(() => AddressCreateInput)
