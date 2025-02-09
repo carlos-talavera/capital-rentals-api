@@ -262,6 +262,8 @@ model PropertyDetail {
   residentialPropertyDetailsId Int? @unique @map("residential_property_details_id")
   description String?
   lotSquareMeters Int? @db.SmallInt @map("lot_square_meters")
+  constructionSquareMeters Int? @db.SmallInt @map("construction_square_meters")
+  parkingSquareMeters Int? @db.SmallInt @map("parking_square_meters")
   address Address? @relation(fields: [addressId], references: [id])
   property Property?
   interest EntityInterest?
@@ -281,8 +283,6 @@ model ResidentialPropertyDetail {
   bedrooms Int? @db.SmallInt
   bathrooms Int? @db.SmallInt
   closets Int? @db.SmallInt
-  constructionSquareMeters Int? @db.SmallInt @map("construction_square_meters")
-  parkingSquareMeters Int? @db.SmallInt @map("parking_square_meters")
   stories Int? @db.SmallInt
   floor String? @db.VarChar(20)
   parkingSpots Int? @db.SmallInt @map("parking_spots")
