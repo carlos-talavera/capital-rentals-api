@@ -12,6 +12,7 @@ import { Entity, EntitySelect } from '@/api/entities/models';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { UserService } from '@/api/users/user.service';
 import { AuthUser } from '@/shared/auth/models';
+import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import {
@@ -201,9 +202,9 @@ export class AgencyService {
     const agencyExists = await prisma.entity.findFirst(query.build());
 
     if (agencyExists) {
-      throw new GraphQLError('Agency already exists', {
+      throw new GraphQLError(Errors.AGENCY_ALREADY_EXISTS.message, {
         extensions: {
-          code: 'USER_ALREADY_EXISTS',
+          code: Errors.AGENCY_ALREADY_EXISTS.code,
         },
       });
     }
