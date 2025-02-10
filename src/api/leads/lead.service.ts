@@ -290,18 +290,17 @@ export class LeadService {
   private async prepareUpdatePayload(
     data: LeadUpdateInput,
   ): Promise<Prisma.EntityUpdateInput> {
+    const { avatar, ...leadData } = data;
+
     const updateData: Prisma.EntityUpdateInput = {
-      ...data,
+      ...leadData,
       address: {
         update: data.address,
       },
     };
 
     // TODO: use lead updated ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
-      data.avatar,
-      0,
-    );
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
     if (uploadedAvatarUrl) {
       updateData.avatar = uploadedAvatarUrl;

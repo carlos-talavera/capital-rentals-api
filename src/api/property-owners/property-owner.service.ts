@@ -335,18 +335,17 @@ export class PropertyOwnerService {
   private async prepareUpdatePayload(
     data: PropertyOwnerUpdateInput,
   ): Promise<Prisma.EntityUpdateInput> {
+    const { avatar, ...ownerData } = data;
+
     const updateData: Prisma.EntityUpdateInput = {
-      ...data,
+      ...ownerData,
       address: {
         update: data.address,
       },
     };
 
     // TODO: use property owner updated ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
-      data.avatar,
-      0,
-    );
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
     if (uploadedAvatarUrl) {
       updateData.avatar = uploadedAvatarUrl;

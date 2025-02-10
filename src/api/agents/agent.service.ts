@@ -179,12 +179,17 @@ export class AgentService {
   private async prepareUpdatePayload(
     data: AgentUpdateInput,
   ): Promise<Prisma.UserUpdateInput> {
+    const {
+      entity: { avatar, ...entity },
+      ...agentData
+    } = data;
+
     const updateData: Prisma.UserUpdateInput = {
-      ...data,
+      ...agentData,
       entity: {
         update: {
           data: {
-            ...data.entity,
+            ...entity,
             address: {
               update: data.entity.address,
             },
@@ -194,10 +199,7 @@ export class AgentService {
     };
 
     // TODO: use agent updated ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
-      data.entity.avatar,
-      0,
-    );
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
     if (uploadedAvatarUrl) {
       updateData.entity.update.avatar = uploadedAvatarUrl;
