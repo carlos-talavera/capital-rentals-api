@@ -11,4 +11,8 @@ export const Errors = {
     code: 'ACTIVE_TRANSACTION_ALREADY_EXISTS',
     message: 'Cannot have two active transactions',
   },
+  EMAIL_PHONE_ALREADY_EXISTS: {
+    code: 'EMAIL_PHONE_ALREADY_EXISTS',
+    message: 'Email or phone already exists',
+  },
 };
