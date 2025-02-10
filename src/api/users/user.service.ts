@@ -7,6 +7,7 @@ import {
 import { User, UserSelect } from '@/api/users/models';
 import { UserQuery } from '@/api/users/user.query';
 import { AuthUser } from '@/shared/auth/models';
+import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { checkRecordExistence } from '@/shared/utils';
@@ -51,9 +52,9 @@ export class UserService {
     const userExists = await prisma.user.findFirst(query.build());
 
     if (userExists) {
-      throw new GraphQLError('User already exists', {
+      throw new GraphQLError(Errors.USER_ALREADY_EXISTS.message, {
         extensions: {
-          code: 'USER_ALREADY_EXISTS',
+          code: Errors.USER_ALREADY_EXISTS.code,
         },
       });
     }
