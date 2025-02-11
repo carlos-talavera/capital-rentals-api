@@ -194,7 +194,7 @@ export class LeadMatchService {
     if (isEmpty(leads)) return null;
 
     const query = new EntityQuery(
-      ['uuid', 'firstName', 'lastName', 'email', 'phone', 'type', 'avatar'],
+      ['uuid', 'firstName', 'lastName', 'type', 'avatar'],
       { uuid: partnershipWhere.uuid },
       user,
       { bypassDefaultFilters: true },
