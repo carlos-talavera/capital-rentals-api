@@ -46,7 +46,9 @@ export class ParticipantService {
       const createData = this.prepareCreatePayload(data);
 
       for (const participantFee of data.participantFees) {
-        if (!isUndefined(participantFee.uuid)) {
+        const existingParticipant = !isUndefined(participantFee.uuid);
+
+        if (existingParticipant) {
           await prisma.participant.update({
             where: {
               uuid: participantFee.uuid,
