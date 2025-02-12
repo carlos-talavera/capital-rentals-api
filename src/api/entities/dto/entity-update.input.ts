@@ -1,4 +1,4 @@
-import { AddressUpdateInput } from '@/api/addresses/dto';
+import { AddressUpdateForEntitiesInput } from '@/api/addresses/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import {
@@ -47,7 +47,7 @@ export class EntityUpdateInput {
   @IsString()
   @IsNotEmpty()
   @Length(9, 20)
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   identityNumber?: string;
 
   @IsOptional()
@@ -56,7 +56,7 @@ export class EntityUpdateInput {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => AddressUpdateInput)
-  @Field(() => AddressUpdateInput)
-  address?: AddressUpdateInput;
+  @Type(() => AddressUpdateForEntitiesInput)
+  @Field(() => AddressUpdateForEntitiesInput, { nullable: true })
+  address?: AddressUpdateForEntitiesInput;
 }
