@@ -2,6 +2,7 @@ import {
   UserArgs,
   UserCreateInput,
   UsersArgs,
+  UserUpdateInput,
   UserWhereUniqueInput,
 } from '@/api/users/dto';
 import { User, UserSelect } from '@/api/users/models';
@@ -46,18 +47,7 @@ export class UserService {
     prisma: PrismaTransactionClient,
     data: UserCreateInput,
   ): Promise<void> {
-    const query = new UserQuery(['uuid'], {}, null);
-    query.filterByUnique(data);
-
-    const userExists = await prisma.user.findFirst(query.build());
-
-    if (userExists) {
-      throw new GraphQLError(Errors.USER_ALREADY_EXISTS.message, {
-        extensions: {
-          code: Errors.USER_ALREADY_EXISTS.code,
-        },
-      });
-    }
+    await this.checkUserUniqueness(prisma, data);
 
     if (!data.invitedBy) return;
 
@@ -75,11 +65,33 @@ export class UserService {
     prisma: PrismaTransactionClient,
     where: UserWhereUniqueInput,
     user: AuthUser,
+    data: UserUpdateInput,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'user', where.uuid);
 
     if (user.entity.uuid !== where.uuid) {
       throw new ForbiddenException('You cannot update this user');
+    }
+
+    await this.checkUserUniqueness(prisma, data);
+  }
+
+  private async checkUserUniqueness(
+    prisma: PrismaTransactionClient,
+    data: UserCreateInput | UserUpdateInput,
+  ): Promise<void> {
+    const query = new UserQuery(['uuid'], {}, null);
+
+    query.filterByUnique(data);
+
+    const userExists = await prisma.user.findFirst(query.build());
+
+    if (userExists) {
+      throw new GraphQLError(Errors.USER_ALREADY_EXISTS.message, {
+        extensions: {
+          code: Errors.USER_ALREADY_EXISTS.code,
+        },
+      });
     }
   }
 }
