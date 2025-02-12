@@ -197,7 +197,7 @@ export class AgencyService {
     const query = new EntityQuery(['uuid'], { deletedAt: null }, null, {
       bypassDefaultFilters: true,
     });
-    query.filterByUniqueForCreation(data);
+    query.filterByUnique(data);
 
     const agencyExists = await prisma.entity.findFirst(query.build());
 

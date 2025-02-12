@@ -47,7 +47,7 @@ export class UserService {
     data: UserCreateInput,
   ): Promise<void> {
     const query = new UserQuery(['uuid'], {}, null);
-    query.filterByUniqueForCreation(data);
+    query.filterByUnique(data);
 
     const userExists = await prisma.user.findFirst(query.build());
 

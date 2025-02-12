@@ -61,7 +61,7 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  public filterByUniqueForCreation(data: EntityCreateInput): this {
+  public filterByUnique(data: EntityCreateInput): this {
     this.or([
       (q) => q.filterByEmail(data.email),
       (q) => q.filterByPhone(data.phone),

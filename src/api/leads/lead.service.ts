@@ -200,7 +200,7 @@ export class LeadService {
       bypassDefaultFilters: true,
     });
 
-    query.filterByUniqueForCreation(data);
+    query.filterByUnique(data);
 
     const entity = await prisma.entity.findFirst(query.build());
 

@@ -34,12 +34,12 @@ export class UserQuery extends BaseQuery<
     return this;
   }
 
-  public filterByUniqueForCreation(data: UserCreateInput): this {
+  public filterByUnique(data: UserCreateInput): this {
     this.or([
       (q) => q.filterByUsername(data.username),
       (q) => q.filterByEmail(data.email),
     ]);
-    this.filterByUniqueEntityForCreation(data.entity);
+    this.filterByUniqueEntity(data.entity);
 
     return this;
   }
@@ -56,7 +56,7 @@ export class UserQuery extends BaseQuery<
     return this;
   }
 
-  private filterByUniqueEntityForCreation(data: EntityCreateInput): this {
+  private filterByUniqueEntity(data: EntityCreateInput): this {
     this.or([
       (q) => q.filterByEntityEmail(data.email),
       (q) => q.filterByEntityPhone(data.phone),
