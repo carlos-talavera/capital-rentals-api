@@ -1,6 +1,7 @@
 import type {
   EntityCreateInput,
   EntityOrderByInput,
+  EntityUpdateInput,
   EntityWhereInput,
   EntityWhereUniqueInput,
 } from '@/api/entities/dto';
@@ -61,7 +62,7 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  public filterByUnique(data: EntityCreateInput): this {
+  public filterByUnique(data: EntityCreateInput | EntityUpdateInput): this {
     this.or([
       (q) => q.filterByEmail(data.email),
       (q) => q.filterByPhone(data.phone),

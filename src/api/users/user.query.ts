@@ -1,8 +1,9 @@
-import type { EntityCreateInput } from '@/api/entities/dto';
+import type { EntityUpdateInput } from '@/api/entities/dto';
 import type { Entity } from '@/api/entities/models';
 import type {
   UserCreateInput,
   UserOrderByInput,
+  UserUpdateInput,
   UserWhereInput,
   UserWhereUniqueInput,
 } from '@/api/users/dto';
@@ -34,12 +35,13 @@ export class UserQuery extends BaseQuery<
     return this;
   }
 
-  public filterByUnique(data: UserCreateInput): this {
+  public filterByUnique(data: UserCreateInput | UserUpdateInput): this {
     this.or([
       (q) => q.filterByUsername(data.username),
       (q) => q.filterByEmail(data.email),
     ]);
-    this.filterByUniqueEntity(data.entity);
+
+    if (data.entity) this.filterByUniqueEntity(data.entity);
 
     return this;
   }
@@ -56,7 +58,7 @@ export class UserQuery extends BaseQuery<
     return this;
   }
 
-  private filterByUniqueEntity(data: EntityCreateInput): this {
+  private filterByUniqueEntity(data: EntityUpdateInput): this {
     this.or([
       (q) => q.filterByEntityEmail(data.email),
       (q) => q.filterByEntityPhone(data.phone),
