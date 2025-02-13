@@ -32,7 +32,7 @@ export class EntityQuery extends BaseQuery<
     this.filterByNonDeleted();
 
     if (user.agency) {
-      this.filterByCreatedBy(user.agency.connect);
+      this.filterByCreatedBy(user.agency);
     } else {
       this.filterByCreatedBy(user.entity);
     }

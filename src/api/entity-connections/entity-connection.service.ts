@@ -143,7 +143,7 @@ export class EntityConnectionService {
           },
           entityOf: {
             connect: {
-              uuid: user.agency.connect.uuid,
+              uuid: user.agency.uuid,
             },
           },
         },

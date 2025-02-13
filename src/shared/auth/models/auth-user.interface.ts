@@ -10,14 +10,10 @@ interface IAuthEntity {
   type: EntityType;
 }
 
-interface IAuthAgency {
-  connect: AgencyWhereUniqueInput;
-}
-
 interface IAuthUser {
   uuid: string;
   entity: IAuthEntity;
-  agency?: IAuthAgency;
+  agency?: AgencyWhereUniqueInput;
 }
 
 @InputType()
@@ -30,12 +26,6 @@ class AuthEntity implements IAuthEntity {
 }
 
 @InputType()
-class AuthAgency implements IAuthAgency {
-  @Field(() => AgencyWhereUniqueInput)
-  connect: AgencyWhereUniqueInput;
-}
-
-@InputType()
 export class AuthUser implements IAuthUser {
   @Field(() => String)
   uuid: string;
@@ -43,6 +33,6 @@ export class AuthUser implements IAuthUser {
   @Field(() => AuthEntity)
   entity: AuthEntity;
 
-  @Field(() => AuthAgency, { nullable: true })
-  agency?: AuthAgency;
+  @Field(() => AgencyWhereUniqueInput, { nullable: true })
+  agency?: AgencyWhereUniqueInput;
 }

@@ -253,7 +253,7 @@ export class LeadMatchService {
   }
 
   private determineCreatedByWhere(user: AuthUser): EntityWhereUniqueInput {
-    return user.agency ? user.agency.connect : { uuid: user.entity.uuid };
+    return user.agency ? user.agency : { uuid: user.entity.uuid };
   }
 
   private mergeAndSortLeadMatches(

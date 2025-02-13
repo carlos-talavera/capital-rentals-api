@@ -10,5 +10,5 @@ export * from './queries/select.util';
 export * from './validations/property-detail-validation.util';
 
 export const getCreatorUuid = (user: AuthUser) => {
-  return user.agency ? user.agency.connect.uuid : user.entity.uuid;
+  return user.agency ? user.agency.uuid : user.entity.uuid;
 };
