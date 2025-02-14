@@ -5,14 +5,16 @@ import {
   EntityConnectionCreateForEmploymentInput,
   EntityConnectionCreateForPartnershipInput,
   EntityConnectionsArgs,
-  PartnershipsArgs,
+  EntityConnectionWhereInput,
+  ProcessedConnectionsArgs,
+  ProcessedConnectionWhereInput,
 } from '@/api/entity-connections/dto';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import {
   EntityConnection,
   EntityConnectionSelect,
-  Partnership,
-  PartnershipSelect,
+  ProcessedConnection,
+  ProcessedConnectionSelect,
 } from '@/api/entity-connections/models';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
@@ -57,18 +59,24 @@ export class EntityConnectionService {
     return this.prismaService.entityConnection.findMany(query.build());
   }
 
-  public async getPartnerships(
-    { where, ...args }: PartnershipsArgs,
-    { select }: PartnershipSelect,
+  public async getProcessedConnections(
+    { where, ...args }: ProcessedConnectionsArgs,
+    { select }: ProcessedConnectionSelect,
     user: AuthUser,
-  ): Promise<Partnership[]> {
-    const query = new EntityConnectionQuery(select, where, user, args);
+  ): Promise<ProcessedConnection[]> {
+    const transformedWhere = this.transformEntityConditions(where);
+
+    const query = new EntityConnectionQuery(
+      select,
+      transformedWhere,
+      user,
+      args,
+    );
 
     query
       .selectEntity(convertSelectToFields(select.entity?.select))
       .selectEntityOf(convertSelectToFields(select.entity?.select))
-      .filterByActive()
-      .filterByPartnership();
+      .filterByActive();
 
     const result = await this.prismaService.entityConnection.findMany(
       query.build(),
@@ -212,5 +220,51 @@ export class EntityConnectionService {
     if (entity.type !== EntityType.AGENT) {
       throw new NotFoundException('Agent not found');
     }
+  }
+
+  private transformEntityConditions(
+    where: ProcessedConnectionWhereInput,
+  ): EntityConnectionWhereInput {
+    if (!where || typeof where !== 'object') {
+      return where;
+    }
+
+    const transformedConditions = [];
+
+    if (where.AND) {
+      const andConditions = where.AND.map((condition: any) =>
+        this.transformEntityConditions(condition),
+      );
+      return { AND: andConditions };
+    }
+
+    if (where.OR) {
+      const orConditions = where.OR.map((condition: any) =>
+        this.transformEntityConditions(condition),
+      );
+      return { OR: orConditions };
+    }
+
+    const entityCondition = where.entity;
+
+    if (entityCondition) {
+      transformedConditions.push({ entity: entityCondition });
+      transformedConditions.push({ entityOf: entityCondition });
+    }
+
+    Object.entries(where).forEach(([key, value]) => {
+      if (key !== 'entity' && key !== 'entityOf') {
+        const transformed = this.transformEntityConditions(value);
+        if (transformed) {
+          transformedConditions.push({ [key]: transformed });
+        }
+      }
+    });
+
+    if (transformedConditions.length > 0) {
+      return { OR: transformedConditions };
+    }
+
+    return where;
   }
 }

@@ -11,6 +11,12 @@ export class EntityConnectionWhereInput {
   @ValidateNested({ each: true })
   @Type(() => EntityConnectionWhereInput)
   @Field(() => [EntityConnectionWhereInput], { nullable: true })
+  AND?: EntityConnectionWhereInput[];
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => EntityConnectionWhereInput)
+  @Field(() => [EntityConnectionWhereInput], { nullable: true })
   OR?: EntityConnectionWhereInput[];
 
   @IsOptional()

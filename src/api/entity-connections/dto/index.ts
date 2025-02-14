@@ -6,5 +6,5 @@ export * from './entity-connection-where-unique.input';
 export * from './entity-connection-where.input';
 export * from './entity-connection.args';
 export * from './entity-connections.args';
-export * from './partnership-where.input';
-export * from './partnerships.args';
+export * from './processed-connection-where.input';
+export * from './processed-connections.args';

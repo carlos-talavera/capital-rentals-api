@@ -1,6 +1,6 @@
 import type { EntitySelect } from '@/api/entities/models';
 
-interface PartnershipPrismaSelect {
+interface ProcessedConnectionPrismaSelect {
   id?: boolean;
   uuid?: boolean;
   status?: boolean;
@@ -11,6 +11,6 @@ interface PartnershipPrismaSelect {
   deletedAt?: boolean;
 }
 
-export interface PartnershipSelect {
-  select?: PartnershipPrismaSelect;
+export interface ProcessedConnectionSelect {
+  select?: ProcessedConnectionPrismaSelect;
 }

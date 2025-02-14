@@ -3,7 +3,7 @@ import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { ConnectionType, InviteStatus } from '@prisma/client';
 
 @ObjectType()
-export class Partnership {
+export class ProcessedConnection {
   @Field(() => Int)
   id?: number;
 

@@ -3,14 +3,14 @@ import {
   EntityConnectionCreateForEmploymentInput,
   EntityConnectionCreateForPartnershipInput,
   EntityConnectionsArgs,
-  PartnershipsArgs,
+  ProcessedConnectionsArgs,
 } from '@/api/entity-connections/dto';
 import { EntityConnectionService } from '@/api/entity-connections/entity-connection.service';
 import {
   EntityConnection,
   EntityConnectionSelect,
-  Partnership,
-  PartnershipSelect,
+  ProcessedConnection,
+  ProcessedConnectionSelect,
 } from '@/api/entity-connections/models';
 import { AuthUser } from '@/shared/auth/models';
 import {
@@ -55,13 +55,17 @@ export class EntityConnectionResolver {
     return this.entityConnectionService.findAll(args, fields, user);
   }
 
-  @Query(() => [Partnership])
-  public async partnerships(
-    @GraphQLWhere() @Args() args: PartnershipsArgs,
+  @Query(() => [ProcessedConnection])
+  public async processedConnections(
+    @GraphQLWhere() @Args() args: ProcessedConnectionsArgs,
     @Args('user') user: AuthUser,
-    @GraphQLFields() { fields }: IGraphQLFields<PartnershipSelect>,
-  ): Promise<Partnership[]> {
-    return this.entityConnectionService.getPartnerships(args, fields, user);
+    @GraphQLFields() { fields }: IGraphQLFields<ProcessedConnectionSelect>,
+  ): Promise<ProcessedConnection[]> {
+    return this.entityConnectionService.getProcessedConnections(
+      args,
+      fields,
+      user,
+    );
   }
 
   @Mutation(() => EntityConnection)

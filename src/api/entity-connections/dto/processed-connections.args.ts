@@ -1,14 +1,14 @@
 import {
   EntityConnectionOrderByInput,
   EntityConnectionWhereUniqueInput,
-  PartnershipWhereInput,
+  ProcessedConnectionWhereInput,
 } from '@/api/entity-connections/dto';
 import { ArgsType, Field, Int } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
-export class PartnershipsArgs {
+export class ProcessedConnectionsArgs {
   @Field(() => Int)
   @Min(0)
   skip?: number;
@@ -32,7 +32,7 @@ export class PartnershipsArgs {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => PartnershipWhereInput)
-  @Field(() => PartnershipWhereInput, { nullable: true })
-  where?: PartnershipWhereInput;
+  @Type(() => ProcessedConnectionWhereInput)
+  @Field(() => ProcessedConnectionWhereInput, { nullable: true })
+  where?: ProcessedConnectionWhereInput;
 }

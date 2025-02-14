@@ -6,12 +6,18 @@ import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
-export class PartnershipWhereInput {
+export class ProcessedConnectionWhereInput {
   @IsOptional()
   @ValidateNested({ each: true })
-  @Type(() => PartnershipWhereInput)
-  @Field(() => [PartnershipWhereInput], { nullable: true })
-  OR?: PartnershipWhereInput[];
+  @Type(() => ProcessedConnectionWhereInput)
+  @Field(() => [ProcessedConnectionWhereInput], { nullable: true })
+  AND?: ProcessedConnectionWhereInput[];
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProcessedConnectionWhereInput)
+  @Field(() => [ProcessedConnectionWhereInput], { nullable: true })
+  OR?: ProcessedConnectionWhereInput[];
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
