@@ -26,9 +26,10 @@ export abstract class BaseQuery<
   protected user: AuthUser;
   public options?: QueryOptions<TOrderByInput, TWhereUniqueInput>;
 
-  private orMode: boolean = false;
-  private andMode: boolean = false;
-  private conditionalGroup: TWhereInput = {} as TWhereInput;
+  private groupStack: Array<{
+    operator: 'AND' | 'OR';
+    conditions: TWhereInput[];
+  }> = [];
 
   constructor(
     select: TSelect | (keyof TSelect)[],
@@ -67,47 +68,54 @@ export abstract class BaseQuery<
 
   public sortByLatest(): this {
     this.addOrderBy('createdAt' as any, OrderByArg.DESC);
-
     return this;
   }
 
   public sortByOldest(): this {
     this.addOrderBy('createdAt' as any, OrderByArg.ASC);
-
     return this;
   }
 
-  public or(queries: ((q: this) => this)[]): void {
-    this.beginOr();
-    this.applyLogicalConditions('OR', queries);
-    this.endOr();
+  public or(queries: ((q: this) => this)[]): this {
+    this.groupStack.push({ operator: 'OR', conditions: [] });
+    queries.forEach((query) => {
+      query(this);
+    });
+    const group = this.groupStack.pop();
+    if (group) {
+      const condition = { OR: group.conditions } as TWhereInput;
+      this.addCondition(condition);
+    }
+    return this;
   }
 
-  public and(queries: ((q: this) => this)[]): void {
-    this.beginAnd();
-    this.applyLogicalConditions('AND', queries);
-    this.endAnd();
+  public and(queries: ((q: this) => this)[]): this {
+    this.groupStack.push({ operator: 'AND', conditions: [] });
+    queries.forEach((query) => {
+      query(this);
+    });
+
+    const group = this.groupStack.pop();
+
+    if (group) {
+      const condition = { AND: group.conditions } as TWhereInput;
+      this.addCondition(condition);
+    }
+
+    return this;
   }
 
   protected filterByNonDeleted(): this {
     this.addCondition({ deletedAt: null } as any);
-
     return this;
   }
 
   protected addCondition(condition: TWhereInput): void {
-    if (this.orMode || this.andMode) {
-      this.conditionalGroup = {
-        ...this.conditionalGroup,
-        ...condition,
-      };
-      return;
+    if (this.groupStack.length > 0) {
+      this.groupStack[this.groupStack.length - 1].conditions.push(condition);
+    } else {
+      this.where = deepMerge(this.where, condition);
     }
-
-    this.where = {
-      ...this.where,
-      ...condition,
-    };
   }
 
   protected addOrderBy(key: keyof TSelect, orderBy: OrderByArg): void {
@@ -116,7 +124,6 @@ export abstract class BaseQuery<
         ? [this.options.orderBy]
         : ([] as any);
     }
-
     this.options.orderBy.push({ [key]: orderBy });
   }
 
@@ -125,11 +132,17 @@ export abstract class BaseQuery<
     K2 extends keyof TWhereInput[K1],
     V extends TWhereInput[K1][K2],
   >(key1: K1, key2: K2, value: V): void {
-    if (this.orMode || this.andMode) {
-      updateNestedConditions(this.conditionalGroup, key1, key2, value);
+    if (this.groupStack.length > 0) {
+      const currentGroup = this.groupStack[this.groupStack.length - 1];
+      let lastCondition =
+        currentGroup.conditions[currentGroup.conditions.length - 1];
+      if (!lastCondition || typeof lastCondition !== 'object') {
+        lastCondition = {} as TWhereInput;
+        currentGroup.conditions.push(lastCondition);
+      }
+      updateNestedConditions(lastCondition, key1, key2, value);
       return;
     }
-
     updateNestedConditions(this.where, key1, key2, value);
   }
 
@@ -162,62 +175,5 @@ export abstract class BaseQuery<
       ...this.select,
       ...fields,
     };
-  }
-
-  private beginOr(): this {
-    if (this.orMode || this.andMode) {
-      throw new Error('Nested clauses are not supported');
-    }
-
-    this.orMode = true;
-
-    return this;
-  }
-
-  private endOr(): this {
-    if (!this.orMode) {
-      throw new Error(
-        'Cannot end an or clause without a corresponding beginOr',
-      );
-    }
-
-    this.orMode = false;
-
-    return this;
-  }
-
-  private beginAnd(): this {
-    if (this.orMode || this.andMode) {
-      throw new Error('Nested clauses are not supported');
-    }
-
-    this.andMode = true;
-
-    return this;
-  }
-
-  private endAnd(): this {
-    if (!this.andMode) {
-      throw new Error(
-        'Cannot end an and clause without a corresponding beginAnd',
-      );
-    }
-
-    this.andMode = false;
-
-    return this;
-  }
-
-  private applyLogicalConditions(
-    key: keyof BaseWhereInput<TWhereInput>,
-    queries: ((q: this) => this)[],
-  ): void {
-    queries.forEach((query) => {
-      query(this);
-      this.where = deepMerge(this.where, {
-        [key]: [this.conditionalGroup],
-      } as TWhereInput);
-      this.conditionalGroup = {} as TWhereInput;
-    });
   }
 }
