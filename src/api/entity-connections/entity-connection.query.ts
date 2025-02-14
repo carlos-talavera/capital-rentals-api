@@ -82,7 +82,13 @@ export class EntityConnectionQuery extends BaseQuery<
   }
 
   private filterByEntityOrEntityOf(where: EntityWhereUniqueInput): this {
-    this.or([(q) => q.filterByEntity(where), (q) => q.filterByEntityOf(where)]);
+    this.and([
+      (q) =>
+        q.or([
+          (q) => q.filterByEntity(where),
+          (q) => q.filterByEntityOf(where),
+        ]),
+    ]);
 
     return this;
   }
