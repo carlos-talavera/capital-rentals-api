@@ -69,7 +69,7 @@ export class UserService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'user', where.uuid);
 
-    if (user.entity.uuid !== where.uuid) {
+    if (user.uuid !== where.uuid) {
       throw new ForbiddenException('You cannot update this user');
     }
 
