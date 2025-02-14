@@ -1,3 +1,4 @@
+import type { Entity } from '@/api/entities/models';
 import type {
   ParticipantOrderByInput,
   ParticipantWhereInput,
@@ -31,6 +32,12 @@ export class ParticipantQuery extends BaseQuery<
     if (where.transaction) {
       this.filterByTransaction(where.transaction);
     }
+  }
+
+  public selectEntity(fields: (keyof Entity)[]): this {
+    this.buildDeepSelect('entity', fields);
+
+    return this;
   }
 
   private filterByTransaction(where: TransactionWhereUniqueInput): this {

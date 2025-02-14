@@ -104,6 +104,8 @@ export class ParticipantService {
     if (feePercentages !== 100) {
       throw new BadRequestException('Fee percentages must add up to 100');
     }
+
+    await this.validateExistingParticipantFees(prisma, data, user);
   }
 
   private prepareCreatePayload(
@@ -121,5 +123,45 @@ export class ParticipantService {
     ).feePercentage;
 
     return createData;
+  }
+
+  private async validateExistingParticipantFees(
+    prisma: PrismaTransactionClient,
+    data: ParticipantCreateInput,
+    user: AuthUser,
+  ): Promise<void> {
+    const existingParticipantQuery = new ParticipantQuery(
+      ['uuid', 'feePercentage'],
+      { transaction: { uuid: data.transaction.connect.uuid } },
+      user,
+    );
+
+    existingParticipantQuery.selectEntity(['uuid']);
+
+    const existingParticipants = await prisma.participant.findMany(
+      existingParticipantQuery.build(),
+    );
+
+    for (const participant of existingParticipants) {
+      const oldFeePercentage = participant.feePercentage;
+      const newFeePercentage = data.participantFees.find(
+        (participantFee) => participantFee.uuid === participant.uuid,
+      ).feePercentage;
+
+      if (
+        newFeePercentage !== oldFeePercentage &&
+        participant.entity.uuid !== user.entity.uuid
+      ) {
+        throw new ForbiddenException(
+          'You cannot change the fee percentage of another participant',
+        );
+      }
+
+      if (newFeePercentage > oldFeePercentage) {
+        throw new BadRequestException(
+          'The new fee percentage must be less than or equal to the old fee percentage',
+        );
+      }
+    }
   }
 }
