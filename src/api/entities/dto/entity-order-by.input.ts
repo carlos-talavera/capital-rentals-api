@@ -22,6 +22,10 @@ export class EntityOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  fullName?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   email?: OrderByArg;
 
   @IsOptional()

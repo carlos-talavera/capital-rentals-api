@@ -23,6 +23,9 @@ export class Entity {
   lastName?: string;
 
   @Field(() => String)
+  fullName?: string;
+
+  @Field(() => String)
   email?: string;
 
   @Field(() => String)

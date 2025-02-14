@@ -38,6 +38,10 @@ export class EntityWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
+  fullName?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
   email?: StringFilter | string;
 
   @IsOptional()

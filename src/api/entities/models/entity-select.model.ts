@@ -12,6 +12,7 @@ interface EntityPrismaSelect {
   uuid?: boolean;
   firstName?: boolean;
   lastName?: boolean;
+  fullName?: boolean;
   email?: boolean;
   phone?: boolean;
   type?: boolean;

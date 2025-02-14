@@ -60,6 +60,7 @@ model Entity {
   createdById Int? @map("created_by_id")
   firstName String @db.VarChar(50) @map("first_name")
   lastName String @db.VarChar(30) @map("last_name")
+  fullName String? @db.VarChar(80) @map("full_name")
   email String @unique @db.VarChar(255)
   phone String @unique @db.VarChar(13)
   type EntityType

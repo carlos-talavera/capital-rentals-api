@@ -20,6 +20,11 @@ async function setupDatabase(prisma: PrismaClient) {
   const sqlFiles = [
     path.join(__dirname, './procedures/generate_unique_code.sql'),
     path.join(__dirname, './triggers/generate_code_before_insert.sql'),
+    path.join(__dirname, './procedures/generate_full_name.sql'),
+    path.join(
+      __dirname,
+      './triggers/generate_full_name_before_insert_or_update.sql',
+    ),
   ];
 
   for (const filePath of sqlFiles) {
