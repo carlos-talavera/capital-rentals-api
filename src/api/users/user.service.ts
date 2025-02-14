@@ -3,6 +3,7 @@ import {
   UserCreateInput,
   UsersArgs,
   UserUpdateInput,
+  UserWhereInput,
   UserWhereUniqueInput,
 } from '@/api/users/dto';
 import { User, UserSelect } from '@/api/users/models';
@@ -73,14 +74,17 @@ export class UserService {
       throw new ForbiddenException('You cannot update this user');
     }
 
-    await this.checkUserUniqueness(prisma, data);
+    await this.checkUserUniqueness(prisma, data, user);
   }
 
   private async checkUserUniqueness(
     prisma: PrismaTransactionClient,
     data: UserCreateInput | UserUpdateInput,
+    user?: AuthUser,
   ): Promise<void> {
-    const query = new UserQuery(['uuid'], {}, null);
+    const where: UserWhereInput = user ? { uuid: { not: user.uuid } } : {};
+
+    const query = new UserQuery(['uuid'], where, null);
 
     query.filterByUnique(data);
 
