@@ -8,6 +8,10 @@ export class StringFilter {
   equals?: string;
 
   @IsOptional()
+  @Field(() => String, { nullable: true })
+  not?: string;
+
+  @IsOptional()
   @Field(() => [String], { nullable: true })
   in?: string[];
 
