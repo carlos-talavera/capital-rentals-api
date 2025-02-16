@@ -1,5 +1,5 @@
-import { EntityWhereInput } from '@/api/entities/dto';
 import { LeadInterestCityListRelationFilter } from '@/api/lead-interest-cities/dto';
+import { LeadWhereInput } from '@/api/leads/dto';
 import { PropertyUseNullableListFilter } from '@/api/properties/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
@@ -14,6 +14,12 @@ import { IsOptional, ValidateNested } from 'class-validator';
 
 @InputType()
 export class LeadInterestWhereInput {
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => LeadInterestWhereInput)
+  @Field(() => [LeadInterestWhereInput], { nullable: true })
+  OR?: LeadInterestWhereInput[];
+
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   id?: NumberFilter | number;
@@ -54,9 +60,9 @@ export class LeadInterestWhereInput {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => EntityWhereInput)
-  @Field(() => EntityWhereInput, { nullable: true })
-  entity?: EntityWhereInput;
+  @Type(() => LeadWhereInput)
+  @Field(() => LeadWhereInput, { nullable: true })
+  entity?: LeadWhereInput;
 
   @IsOptional()
   @ValidateNested()
