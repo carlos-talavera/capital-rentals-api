@@ -61,13 +61,49 @@ export class LeadInterestService {
     user: AuthUser,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsUpdatable(prisma, data, where, user);
+      await this.ensureLeadInterestIsUpdatable(prisma, where, user, data);
 
       const updateData = this.prepareUpdatePayload(data);
 
       const response = await prisma.entityInterest.update({
         where,
         data: updateData,
+        select,
+      });
+
+      return response;
+    });
+  }
+
+  public async delete(
+    where: LeadInterestWhereUniqueInput,
+    { select }: LeadInterestSelect,
+    user: AuthUser,
+  ): Promise<LeadInterest> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensureLeadInterestIsUpdatable(prisma, where, user);
+
+      const deletedAt = new Date();
+
+      const response = await prisma.entityInterest.update({
+        where,
+        data: {
+          deletedAt,
+          interestDetails: {
+            update: {
+              data: {
+                deletedAt,
+                residentialDetails: { update: { data: { deletedAt } } },
+              },
+            },
+          },
+          cities: {
+            updateMany: {
+              where: {},
+              data: { deletedAt },
+            },
+          },
+        },
         select,
       });
 
@@ -91,9 +127,9 @@ export class LeadInterestService {
 
   private async ensureLeadInterestIsUpdatable(
     prisma: PrismaTransactionClient,
-    data: LeadInterestUpdateInput,
     where: LeadInterestWhereUniqueInput,
     user: AuthUser,
+    data?: LeadInterestUpdateInput,
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entityInterest', where.uuid);
 
@@ -108,6 +144,8 @@ export class LeadInterestService {
     if (!leadInterest) {
       throw new NotFoundException('Lead interest not found');
     }
+
+    if (!data) return;
 
     validatePropertyDetailsUpdate(
       data.interestDetails,

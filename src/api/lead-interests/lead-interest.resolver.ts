@@ -45,4 +45,13 @@ export class LeadInterestResolver {
   ): Promise<LeadInterest> {
     return this.leadInterestService.update(data, where, fields, user);
   }
+
+  @Mutation(() => LeadInterest)
+  public async deleteLeadInterest(
+    @Args('where') where: LeadInterestWhereUniqueInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
+  ): Promise<LeadInterest> {
+    return this.leadInterestService.delete(where, fields, user);
+  }
 }
