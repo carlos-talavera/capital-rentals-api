@@ -344,8 +344,8 @@ export class LeadMatchService {
       .selectLeadProfession(['name'])
       .filterByLeadCreatedBy(createdByWhere)
       .filterByCity(propertyDetails.city)
-      .filterByMinBudgetLessThanOrEqualTo(propertyDetails.price)
-      .filterByMaxBudgetGreaterThanOrEqualTo(propertyDetails.price)
+      .filterByMinBudgetLte(propertyDetails.price)
+      .filterByMaxBudgetGte(propertyDetails.price)
       .filterByBudgetCurrency(propertyDetails.currency)
       .filterByDeal(propertyDetails.transactionType);
   }

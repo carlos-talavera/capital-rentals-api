@@ -83,13 +83,13 @@ export class LeadInterestQuery extends BaseQuery<
     return this;
   }
 
-  public filterByMinBudgetLessThanOrEqualTo(price: number): this {
+  public filterByMinBudgetLte(price: number): this {
     this.addCondition({ minBudget: { lte: price } });
 
     return this;
   }
 
-  public filterByMaxBudgetGreaterThanOrEqualTo(price: number): this {
+  public filterByMaxBudgetGte(price: number): this {
     this.addCondition({ maxBudget: { gte: price } });
 
     return this;
