@@ -26,7 +26,7 @@ export class LeadWhereInput {
   id?: NumberFilter | number;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
+  @Field(() => String, { nullable: true })
   uuid?: StringFilter | string;
 
   @IsOptional()
