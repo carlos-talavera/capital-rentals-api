@@ -16,6 +16,7 @@ import {
   LeadMatchSelect,
 } from '@/api/lead-matches/models';
 import { OfferQuery } from '@/api/offers/offer.query';
+import { ParticipantQuery } from '@/api/participants/participant.query';
 import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
 import { Transaction } from '@/api/transactions/models';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
@@ -40,6 +41,8 @@ type LeadMatchContext = [PrismaTransactionClient, AuthUser];
 export class LeadMatchService {
   constructor(private readonly prismaService: PrismaService) {}
 
+  private transaction: TransactionWhereUniqueInput;
+
   public async findAll(
     { where }: LeadMatchesArgs,
     { select: { entity } }: LeadMatchSelect,
@@ -53,6 +56,8 @@ export class LeadMatchService {
       );
 
       if (!transaction) return [];
+
+      this.transaction = where.transaction;
 
       const context: LeadMatchContext = [prisma, user];
 
@@ -185,6 +190,24 @@ export class LeadMatchService {
     propertyDetails: PropertyDetails,
   ): Promise<LeadMatch> {
     const context: LeadMatchContext = [prisma, user];
+
+    const participantQuery = new ParticipantQuery(
+      ['uuid'],
+      {
+        entity: { uuid: partnershipWhere.uuid },
+        transaction: this.transaction,
+      },
+      user,
+    );
+
+    const isExistingParticipant = await prisma.participant.findFirst(
+      participantQuery.build(),
+    );
+
+    if (isExistingParticipant) {
+      return null;
+    }
+
     const leads = await this.getLeadsForPartnership(
       ...context,
       partnershipWhere,
@@ -193,14 +216,14 @@ export class LeadMatchService {
 
     if (isEmpty(leads)) return null;
 
-    const query = new EntityQuery(
+    const partnershipQuery = new EntityQuery(
       ['uuid', 'firstName', 'lastName', 'type', 'avatar'],
       { uuid: partnershipWhere.uuid },
       user,
       { bypassDefaultFilters: true },
     );
 
-    const partnership = await prisma.entity.findFirst(query.build());
+    const partnership = await prisma.entity.findFirst(partnershipQuery.build());
 
     return this.createLeadMatch(partnership, leads);
   }
