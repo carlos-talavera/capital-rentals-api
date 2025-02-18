@@ -13,7 +13,6 @@ import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
 import type { QueryOptions } from '@/shared/types';
 import type { Currency, TransactionType } from '@prisma/client';
-import { EntityInterestStatus } from '@prisma/client';
 
 export class LeadInterestQuery extends BaseQuery<
   LeadInterestSelect['select'],
@@ -66,7 +65,7 @@ export class LeadInterestQuery extends BaseQuery<
   }
 
   public filterByActive(): this {
-    this.addCondition({ status: EntityInterestStatus.IN_PROGRESS });
+    this.addCondition({ moveInDate: { lt: new Date() } });
 
     return this;
   }

@@ -36,10 +36,6 @@ export class LeadInterestOrderByInput {
   deal?: OrderByArg;
 
   @IsOptional()
-  @Field(() => OrderByArg, { nullable: true })
-  status?: OrderByArg;
-
-  @IsOptional()
   @ValidateNested()
   @Type(() => LeadInterestCityOrderByInput)
   @Field(() => LeadInterestCityOrderByInput, { nullable: true })

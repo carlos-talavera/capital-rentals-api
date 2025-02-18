@@ -4,11 +4,7 @@ import { PropertyUseNullableListFilter } from '@/api/properties/dto';
 import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
-import {
-  Currency,
-  EntityInterestStatus,
-  TransactionType,
-} from '@prisma/client';
+import { Currency, TransactionType } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
 
@@ -47,10 +43,6 @@ export class LeadInterestWhereInput {
   @IsOptional()
   @Field(() => TransactionType, { nullable: true })
   deal?: TransactionType;
-
-  @IsOptional()
-  @Field(() => EntityInterestStatus, { nullable: true })
-  status?: EntityInterestStatus;
 
   @IsOptional()
   @ValidateNested()

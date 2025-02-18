@@ -4,7 +4,6 @@ import {
   Action,
   ConnectionType,
   Currency,
-  EntityInterestStatus,
   EntityType,
   InviteStatus,
   Language,
@@ -57,10 +56,6 @@ function registerGraphQLEnums() {
 
   registerEnumType(ConnectionType, {
     name: 'ConnectionType',
-  });
-
-  registerEnumType(EntityInterestStatus, {
-    name: 'EntityInterestStatus',
   });
 
   registerEnumType(ModelType, {
