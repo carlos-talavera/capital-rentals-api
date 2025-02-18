@@ -144,7 +144,6 @@ model EntityInterest {
   budgetCurrency Currency @map("budget_currency")
   moveInDate DateTime @db.Date @map("move_in_date")
   deal TransactionType
-  status EntityInterestStatus @default(IN_PROGRESS)
   propertyUses PropertyUse[]
   entity Entity @relation(fields: [entityId], references: [id])
   interestDetails PropertyDetail @relation(fields: [propertyDetailId], references: [id])
@@ -155,12 +154,6 @@ model EntityInterest {
 
   @@map("entity_interests")
   @@index([deletedAt])
-}
-
-enum EntityInterestStatus {
-  IN_PROGRESS
-  ARCHIVED
-  CLOSED
 }
 
 model EntityInterestCity {
