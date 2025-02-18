@@ -1,6 +1,6 @@
 import { EntityCreateOneWithoutParticipantsInput } from '@/api/entities/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { ParticipantAccessLevel } from '@prisma/client';
+import { ParticipantAccessLevel, ParticipantStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -32,6 +32,11 @@ export class ParticipantCreateWithoutTransactionInput {
   @IsEnum(ParticipantAccessLevel)
   @Field(() => ParticipantAccessLevel)
   accessLevel: ParticipantAccessLevel;
+
+  @IsOptional()
+  @IsEnum(ParticipantStatus)
+  @Field(() => ParticipantStatus, { nullable: true })
+  status?: ParticipantStatus;
 
   @IsArray()
   @ValidateNested({ each: true })

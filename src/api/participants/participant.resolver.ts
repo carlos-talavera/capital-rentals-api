@@ -1,6 +1,8 @@
 import {
   ParticipantCreateInput,
   ParticipantsArgs,
+  ParticipantUpdateInput,
+  ParticipantWhereUniqueInput,
 } from '@/api/participants/dto';
 import { Participant, ParticipantSelect } from '@/api/participants/models';
 import { ParticipantService } from '@/api/participants/participant.service';
@@ -32,5 +34,15 @@ export class ParticipantResolver {
     @GraphQLFields() { fields }: IGraphQLFields<ParticipantSelect>,
   ): Promise<Participant> {
     return this.participantService.create(data, fields, user);
+  }
+
+  @Mutation(() => Participant)
+  public async updateParticipant(
+    @Args('data') data: ParticipantUpdateInput,
+    @Args('where') where: ParticipantWhereUniqueInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<ParticipantSelect>,
+  ): Promise<Participant> {
+    return this.participantService.update(data, where, fields, user);
   }
 }

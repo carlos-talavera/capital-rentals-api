@@ -2,6 +2,8 @@ import { EntityConnectionQuery } from '@/api/entity-connections/entity-connectio
 import {
   ParticipantCreateInput,
   ParticipantsArgs,
+  ParticipantUpdateInput,
+  ParticipantWhereUniqueInput,
 } from '@/api/participants/dto';
 import { Participant, ParticipantSelect } from '@/api/participants/models';
 import { ParticipantQuery } from '@/api/participants/participant.query';
@@ -15,8 +17,8 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
-import { isUndefined } from 'lodash';
+import { ParticipantStatus, Prisma } from '@prisma/client';
+import { isUndefined, omit } from 'lodash';
 
 @Injectable()
 export class ParticipantService {
@@ -69,6 +71,27 @@ export class ParticipantService {
     });
   }
 
+  public async update(
+    data: ParticipantUpdateInput,
+    where: ParticipantWhereUniqueInput,
+    { select }: ParticipantSelect,
+    user: AuthUser,
+  ): Promise<Participant> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensureParticipantIsUpdatable(prisma, where, user, data);
+
+      const updateData = this.prepareUpdatePayload(data);
+
+      const response = await prisma.participant.update({
+        where,
+        data: updateData,
+        select,
+      });
+
+      return response;
+    });
+  }
+
   private async ensureParticipantIsCreatable(
     prisma: PrismaTransactionClient,
     data: ParticipantCreateInput,
@@ -108,6 +131,38 @@ export class ParticipantService {
     await this.validateExistingParticipantFees(prisma, data, user);
   }
 
+  private async ensureParticipantIsUpdatable(
+    prisma: PrismaTransactionClient,
+    where: ParticipantWhereUniqueInput,
+    user: AuthUser,
+    data: ParticipantUpdateInput,
+  ): Promise<void> {
+    await checkRecordExistence(prisma, 'participant', where.uuid);
+
+    await this.transactionService.authorizeTransactionAccess(
+      prisma,
+      data.transaction.connect,
+      user,
+    );
+
+    const query = new ParticipantQuery(
+      ['status'],
+      {
+        uuid: where.uuid,
+        transaction: { uuid: data.transaction.connect.uuid },
+      },
+      user,
+    );
+
+    const participant = await prisma.participant.findFirst(query.build());
+
+    if (participant.status !== ParticipantStatus.REQUESTED) {
+      throw new ForbiddenException(
+        'Cannot update a participant that is not requested',
+      );
+    }
+  }
+
   private prepareCreatePayload(
     data: ParticipantCreateInput,
   ): Prisma.ParticipantCreateInput {
@@ -123,6 +178,16 @@ export class ParticipantService {
     ).feePercentage;
 
     return createData;
+  }
+
+  private prepareUpdatePayload(
+    data: ParticipantUpdateInput,
+  ): Prisma.ParticipantUpdateInput {
+    const participantData = omit(data, ['transaction']);
+
+    const updateData: Prisma.ParticipantUpdateInput = participantData;
+
+    return updateData;
   }
 
   private async validateExistingParticipantFees(
