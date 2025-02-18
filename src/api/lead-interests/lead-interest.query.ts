@@ -65,7 +65,7 @@ export class LeadInterestQuery extends BaseQuery<
   }
 
   public filterByActive(): this {
-    this.addCondition({ moveInDate: { lt: new Date() } });
+    this.addCondition({ moveInDate: { gt: new Date() } });
 
     return this;
   }
