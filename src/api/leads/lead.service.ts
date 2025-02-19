@@ -14,12 +14,7 @@ import { AuthUser } from '@/shared/auth/models';
 import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import {
-  checkRecordExistence,
-  formatCitiesForConnection,
-  getCreatorUuid,
-  validatePropertyDetailsUpdate,
-} from '@/shared/utils';
+import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
 import { GraphQLError } from 'graphql';
@@ -191,11 +186,6 @@ export class LeadService {
     data: LeadCreateInput,
     user: AuthUser,
   ): Promise<void> {
-    validatePropertyDetailsUpdate(
-      data.interests.interestDetails,
-      data.interests.propertyUses,
-    );
-
     const query = new EntityQuery(['uuid'], {}, user, {
       bypassDefaultFilters: true,
     });
@@ -240,8 +230,7 @@ export class LeadService {
     data: LeadCreateInput,
     user: AuthUser,
   ): Promise<Prisma.EntityCreateInput> {
-    const { interests, avatar, ...leadData } = data;
-    const { interestDetails, cities, moveInDate, ...interestData } = interests;
+    const { avatar, ...leadData } = data;
 
     // TODO: use lead created ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
@@ -257,25 +246,6 @@ export class LeadService {
       createdBy: {
         connect: {
           uuid: creatorUuid,
-        },
-      },
-      interests: {
-        create: {
-          ...interestData,
-          moveInDate: new Date(moveInDate),
-          interestDetails: {
-            create: {
-              ...interestDetails,
-              residentialDetails: interestDetails.residentialDetails
-                ? {
-                    create: interestDetails.residentialDetails,
-                  }
-                : {},
-            },
-          },
-          cities: {
-            create: formatCitiesForConnection(cities),
-          },
         },
       },
     };
