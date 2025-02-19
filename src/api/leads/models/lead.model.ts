@@ -2,6 +2,7 @@ import { Address } from '@/api/addresses/models';
 import { Entity } from '@/api/entities/models';
 import { EntityConnection } from '@/api/entity-connections/models';
 import { LeadInterest } from '@/api/lead-interests/models';
+import { Offer } from '@/api/offers/models';
 import { Profession } from '@/api/professions/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
@@ -49,6 +50,9 @@ export class Lead {
 
   @Field(() => [LeadInterest])
   interests?: LeadInterest[];
+
+  @Field(() => [Offer])
+  offers?: Offer[];
 
   @Field(() => [EntityConnection])
   connections?: EntityConnection[];

@@ -1,6 +1,7 @@
 import { AddressWhereInput } from '@/api/addresses/dto';
 import { EntityWhereInput } from '@/api/entities/dto';
 import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto';
+import { OfferListRelationFilter } from '@/api/offers/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { EntityType } from '@prisma/client';
@@ -70,6 +71,12 @@ export class LeadWhereInput {
   @IsOptional()
   @Field(() => AddressWhereInput, { nullable: true })
   address?: AddressWhereInput;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OfferListRelationFilter)
+  @Field(() => OfferListRelationFilter, { nullable: true })
+  offers?: OfferListRelationFilter;
 
   @IsOptional()
   @ValidateNested()

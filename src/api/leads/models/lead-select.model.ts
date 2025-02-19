@@ -2,6 +2,7 @@ import type { AddressSelect } from '@/api/addresses/models';
 import type { EntitySelect } from '@/api/entities/models';
 import type { EntityConnectionSelect } from '@/api/entity-connections/models';
 import type { LeadInterestSelect } from '@/api/lead-interests/models';
+import type { OfferSelect } from '@/api/offers/models';
 import type { ProfessionSelect } from '@/api/professions/models';
 
 interface LeadPrismaSelect {
@@ -19,6 +20,7 @@ interface LeadPrismaSelect {
   address: AddressSelect;
   profession?: ProfessionSelect;
   interests?: LeadInterestSelect;
+  offers?: OfferSelect;
   connections?: EntityConnectionSelect;
   connectionOf?: EntityConnectionSelect;
   createdAt?: boolean;
