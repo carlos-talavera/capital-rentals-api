@@ -27,7 +27,10 @@ export class OfferQuery extends BaseQuery<
     super(select, where, user, options);
 
     this.filterByNonDeleted();
-    this.filterByTransaction(where.transaction);
+
+    if (where.transaction) {
+      this.filterByTransaction(where.transaction);
+    }
   }
 
   public selectEntity(fields: (keyof Entity)[]): this {
@@ -43,19 +46,19 @@ export class OfferQuery extends BaseQuery<
   }
 
   public filterByActive(): this {
-    this.addCondition({ ...this.where, status: OfferStatus.IN_PROGRESS });
+    this.addCondition({ status: OfferStatus.IN_PROGRESS });
 
     return this;
   }
 
   public filterByPropertyOwnerType(): this {
-    this.addCondition({ ...this.where, entity: { type: EntityType.OWNER } });
+    this.addCondition({ entity: { type: EntityType.OWNER } });
 
     return this;
   }
 
   public filterByEntity(where: EntityWhereUniqueInput): this {
-    this.addCondition({ ...this.where, entity: { uuid: where.uuid } });
+    this.addCondition({ entity: { uuid: where.uuid } });
 
     return this;
   }
