@@ -337,9 +337,7 @@ export class TransactionService {
 
     const offerUpdateData: Prisma.OfferUpdateInput = {};
 
-    if (transactionData.status === TransactionStatus.CLOSED)
-      offerUpdateData.status = OfferStatus.CLOSED;
-    else if (transactionData.status === TransactionStatus.CANCELED)
+    if (transactionData.status === TransactionStatus.CANCELED)
       offerUpdateData.status = OfferStatus.CANCELED;
 
     const updateData: Prisma.TransactionUpdateInput = {
