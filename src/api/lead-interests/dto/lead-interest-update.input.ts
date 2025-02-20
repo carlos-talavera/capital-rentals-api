@@ -1,6 +1,6 @@
 import { PropertyDetailUpdateForLeadInput } from '@/api/property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { PropertyUse } from '@prisma/client';
+import { Currency, PropertyUse, TransactionType } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsDateString,
@@ -22,6 +22,15 @@ export class LeadInterestUpdateInput {
   @Min(100)
   @Field(() => Int, { nullable: true })
   maxBudget?: number;
+
+  @IsOptional()
+  @IsEnum(Currency)
+  @Field(() => Currency, { nullable: true })
+  budgetCurrency?: Currency;
+
+  @IsEnum(TransactionType)
+  @Field(() => TransactionType)
+  deal: TransactionType;
 
   @IsOptional()
   @IsDateString()

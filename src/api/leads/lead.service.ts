@@ -14,7 +14,11 @@ import { AuthUser } from '@/shared/auth/models';
 import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
+import {
+  checkRecordExistence,
+  formatCitiesForConnection,
+  getCreatorUuid,
+} from '@/shared/utils';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
 import { GraphQLError } from 'graphql';
@@ -76,7 +80,7 @@ export class LeadService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensureLeadIsUpdatable(prisma, where, user);
 
-      const updateData = await this.prepareUpdatePayload(data);
+      const updateData = await this.prepareUpdatePayload(data, where, user);
 
       const response = await prisma.entity.update({
         where,
@@ -259,15 +263,78 @@ export class LeadService {
 
   private async prepareUpdatePayload(
     data: LeadUpdateInput,
+    where: LeadWhereUniqueInput,
+    user: AuthUser,
   ): Promise<Prisma.EntityUpdateInput> {
-    const { avatar, ...leadData } = data;
+    const { interests, avatar, ...leadData } = data;
+
+    const activeInterestQuery = new LeadInterestQuery(
+      ['uuid'],
+      {
+        entity: where,
+        moveInDate: {
+          gt: new Date(),
+        },
+      },
+      user,
+    );
+
+    const activeInterest = await this.prismaService.entityInterest.findFirst(
+      activeInterestQuery.build(),
+    );
+
+    const {
+      interestDetails,
+      citiesToAdd,
+      citiesToRemove,
+      moveInDate,
+      ...interestData
+    } = interests;
 
     const updateData: Prisma.EntityUpdateInput = {
       ...leadData,
       address: {
         update: data.address,
       },
+      interests: {},
     };
+
+    const updateInterestData: Prisma.EntityInterestUpdateInput = {
+      ...interestData,
+      moveInDate: new Date(moveInDate),
+      interestDetails: {
+        update: {
+          data: {
+            ...interestDetails,
+            address: {
+              update: interestDetails.address,
+            },
+            residentialDetails: {},
+          },
+        },
+      },
+      cities: {
+        deleteMany: {
+          cityId: {
+            in: citiesToRemove,
+          },
+        },
+        create: formatCitiesForConnection(citiesToAdd),
+      },
+    };
+
+    if (interestDetails.residentialDetails) {
+      updateInterestData.interestDetails.update.data.residentialDetails = {
+        update: interestDetails.residentialDetails,
+      };
+    }
+
+    if (updateInterestData) {
+      updateData.interests.update = {
+        where: { uuid: activeInterest.uuid },
+        data: updateInterestData,
+      };
+    }
 
     // TODO: use lead updated ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
