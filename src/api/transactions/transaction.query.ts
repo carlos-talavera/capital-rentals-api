@@ -92,6 +92,14 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
+  public filterByPropertyOwnerCreator(where: EntityWhereUniqueInput): this {
+    this.addNestedCondition('property', 'owner', {
+      createdBy: { uuid: where.uuid },
+    });
+
+    return this;
+  }
+
   private filterByParticipantAccess(where: EntityWhereUniqueInput): this {
     this.addNestedCondition('participants', 'some', {
       entity: { uuid: where.uuid },
