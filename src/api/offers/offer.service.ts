@@ -72,6 +72,13 @@ export class OfferService {
         user,
       );
 
+      if (data.status === OfferStatus.ACCEPTED) {
+        await Promise.all([
+          this.rejectActiveOffers(prisma, data.transaction.connect, user),
+          this.acceptOwnerOffer(prisma, data.transaction.connect, user),
+        ]);
+      }
+
       const updateData = this.prepareUpdatePayload(data);
 
       const response = await prisma.offer.update({
@@ -119,11 +126,16 @@ export class OfferService {
       { uuid: offerWhere.uuid, transaction: { uuid: transactionWhere.uuid } },
       user,
     );
+
     query.selectEntityCreatedBy(['uuid']);
 
     const offer = (await prisma.offer.findFirst(query.build())) as Offer;
 
-    if (!offer || offer.entity.createdBy.uuid !== user.entity.uuid) {
+    if (
+      !offer ||
+      (offer.entity.createdBy.uuid !== user.entity.uuid &&
+        offer.status === OfferStatus.CANCELED)
+    ) {
       throw new NotFoundException('Offer not found');
     }
 
@@ -161,14 +173,67 @@ export class OfferService {
     }
   }
 
+  private async rejectActiveOffers(
+    prisma: PrismaTransactionClient,
+    transaction: TransactionWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<void> {
+    const activeOffersQuery = new OfferQuery(
+      ['uuid'],
+      { transaction: { uuid: transaction.uuid } },
+      user,
+    );
+
+    activeOffersQuery.filterByLeadType().filterByActive();
+
+    const activeOffers = await prisma.offer.findMany(activeOffersQuery.build());
+
+    if (activeOffers) {
+      await prisma.offer.updateMany({
+        where: {
+          uuid: {
+            in: activeOffers.map((activeOffer) => activeOffer.uuid),
+          },
+        },
+        data: {
+          status: OfferStatus.REJECTED,
+        },
+      });
+    }
+  }
+
+  private async acceptOwnerOffer(
+    prisma: PrismaTransactionClient,
+    transaction: TransactionWhereUniqueInput,
+    user: AuthUser,
+  ): Promise<void> {
+    const ownerOfferQuery = new OfferQuery(
+      ['uuid'],
+      { transaction: { uuid: transaction.uuid } },
+      user,
+    );
+    ownerOfferQuery.filterByPropertyOwnerType().filterByActive();
+
+    const ownerOffer = await prisma.offer.findFirst(ownerOfferQuery.build());
+
+    await prisma.offer.update({
+      where: {
+        uuid: ownerOffer.uuid,
+      },
+      data: {
+        status: OfferStatus.ACCEPTED,
+      },
+    });
+  }
+
   private async getLatestOffer(
     prisma: PrismaTransactionClient,
-    transactionWhere: TransactionWhereUniqueInput,
+    transaction: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<Offer> {
     const query = new OfferQuery(
       ['uuid', 'status'],
-      { transaction: { uuid: transactionWhere.uuid } },
+      { transaction: { uuid: transaction.uuid } },
       user,
     );
     query.sortByLatest();

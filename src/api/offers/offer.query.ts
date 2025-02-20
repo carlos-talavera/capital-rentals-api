@@ -51,6 +51,12 @@ export class OfferQuery extends BaseQuery<
     return this;
   }
 
+  public filterByLeadType(): this {
+    this.addCondition({ entity: { type: EntityType.LEAD } });
+
+    return this;
+  }
+
   public filterByPropertyOwnerType(): this {
     this.addCondition({ entity: { type: EntityType.OWNER } });
 
