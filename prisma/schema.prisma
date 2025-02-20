@@ -424,7 +424,6 @@ enum OfferStatus {
   ACCEPTED
   REJECTED
   CANCELED
-  CLOSED
 }
 
 model Participant {
