@@ -283,14 +283,6 @@ export class LeadService {
       activeInterestQuery.build(),
     );
 
-    const {
-      interestDetails,
-      citiesToAdd,
-      citiesToRemove,
-      moveInDate,
-      ...interestData
-    } = interests;
-
     const updateData: Prisma.EntityUpdateInput = {
       ...leadData,
       address: {
@@ -299,37 +291,45 @@ export class LeadService {
       interests: {},
     };
 
-    const updateInterestData: Prisma.EntityInterestUpdateInput = {
-      ...interestData,
-      moveInDate: new Date(moveInDate),
-      interestDetails: {
-        update: {
-          data: {
-            ...interestDetails,
-            address: {
-              update: interestDetails.address,
+    if (interests) {
+      const {
+        interestDetails,
+        citiesToAdd,
+        citiesToRemove,
+        moveInDate,
+        ...interestData
+      } = interests;
+
+      const updateInterestData: Prisma.EntityInterestUpdateInput = {
+        ...interestData,
+        moveInDate: new Date(moveInDate),
+        interestDetails: {
+          update: {
+            data: {
+              ...interestDetails,
+              address: {
+                update: interestDetails.address,
+              },
+              residentialDetails: {},
             },
-            residentialDetails: {},
           },
         },
-      },
-      cities: {
-        deleteMany: {
-          cityId: {
-            in: citiesToRemove,
+        cities: {
+          deleteMany: {
+            cityId: {
+              in: citiesToRemove,
+            },
           },
+          create: formatCitiesForConnection(citiesToAdd),
         },
-        create: formatCitiesForConnection(citiesToAdd),
-      },
-    };
-
-    if (interestDetails.residentialDetails) {
-      updateInterestData.interestDetails.update.data.residentialDetails = {
-        update: interestDetails.residentialDetails,
       };
-    }
 
-    if (updateInterestData) {
+      if (interestDetails.residentialDetails) {
+        updateInterestData.interestDetails.update.data.residentialDetails = {
+          update: interestDetails.residentialDetails,
+        };
+      }
+
       updateData.interests.update = {
         where: { uuid: activeInterest.uuid },
         data: updateInterestData,

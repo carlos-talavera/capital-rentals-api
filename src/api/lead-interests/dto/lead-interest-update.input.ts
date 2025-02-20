@@ -28,8 +28,9 @@ export class LeadInterestUpdateInput {
   @Field(() => Currency, { nullable: true })
   budgetCurrency?: Currency;
 
+  @IsOptional()
   @IsEnum(TransactionType)
-  @Field(() => TransactionType)
+  @Field(() => TransactionType, { nullable: true })
   deal: TransactionType;
 
   @IsOptional()
@@ -44,12 +45,12 @@ export class LeadInterestUpdateInput {
 
   @IsOptional()
   @IsUUID(null, { each: true })
-  @Field(() => [String])
+  @Field(() => [String], { nullable: true })
   citiesToAdd?: string[];
 
   @IsOptional()
   @Min(1, { each: true })
-  @Field(() => [Int])
+  @Field(() => [Int], { nullable: true })
   citiesToRemove?: number[];
 
   @IsOptional()
