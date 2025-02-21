@@ -37,6 +37,10 @@ export class EntityQuery extends BaseQuery<
       this.filterByCreatedBy(user.entity);
     }
 
+    if (this.select.interests) {
+      this.filterByNonDeletedInterests();
+    }
+
     if (this.select.connections) {
       this.filterByNonDeletedConnections();
     }
@@ -85,6 +89,14 @@ export class EntityQuery extends BaseQuery<
 
   private filterByCreatedBy(where: EntityWhereUniqueInput): this {
     this.addCondition({ createdBy: { uuid: where.uuid } });
+
+    return this;
+  }
+
+  private filterByNonDeletedInterests(): this {
+    this.select.interests.where = {
+      deletedAt: null,
+    };
 
     return this;
   }
