@@ -389,6 +389,7 @@ enum TransactionType {
 }
 
 enum TransactionStatus {
+  DRAFT
   IN_PROGRESS
   EXPIRED
   RESERVED
