@@ -1,6 +1,7 @@
 import { AddressWhereInput } from '@/api/addresses/dto';
 import { EntityWhereInput } from '@/api/entities/dto';
 import { EntityConnectionListRelationFilter } from '@/api/entity-connections/dto';
+import { LeadInterestListRelationFilter } from '@/api/lead-interests/dto';
 import { OfferListRelationFilter } from '@/api/offers/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
@@ -77,6 +78,12 @@ export class LeadWhereInput {
   @Type(() => OfferListRelationFilter)
   @Field(() => OfferListRelationFilter, { nullable: true })
   offers?: OfferListRelationFilter;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => LeadInterestListRelationFilter)
+  @Field(() => LeadInterestListRelationFilter, { nullable: true })
+  interests?: LeadInterestListRelationFilter;
 
   @IsOptional()
   @ValidateNested()
