@@ -35,13 +35,13 @@ enum Language {
 model Address {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  cityId Int @map("city_id")
-  street String @db.VarChar(70)
-  streetNumber String @db.VarChar(20) @map("street_number")
+  cityId Int? @map("city_id")
+  street String? @db.VarChar(70)
+  streetNumber String? @db.VarChar(20) @map("street_number")
   unitNumber String? @db.VarChar(20) @map("unit_number")
-  neighborhood String @db.VarChar(30)
-  zipCode String @db.VarChar(5) @map("zip_code")
-  city City @relation(fields: [cityId], references: [id])
+  neighborhood String? @db.VarChar(30)
+  zipCode String? @db.VarChar(5) @map("zip_code")
+  city City? @relation(fields: [cityId], references: [id])
   entities Entity[]
   propertyDetails PropertyDetail?
   createdAt DateTime @default(now()) @map("created_at")
