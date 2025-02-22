@@ -1,7 +1,6 @@
 export * from './entities.args';
 export * from './entity-create-one-for-employment.input';
 export * from './entity-create-one-for-partnership.input';
-export * from './entity-create-one-without-interests.input';
 export * from './entity-create-one-without-offers.input';
 export * from './entity-create-one-without-participants.input';
 export * from './entity-create.input';
