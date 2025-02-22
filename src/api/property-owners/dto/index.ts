@@ -1,3 +1,4 @@
+export * from './property-owner-create-one-without-properties.input';
 export * from './property-owner-create.input';
 export * from './property-owner-order-by.input';
 export * from './property-owner-update.input';

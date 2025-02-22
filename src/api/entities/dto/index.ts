@@ -4,7 +4,6 @@ export * from './entity-create-one-for-partnership.input';
 export * from './entity-create-one-without-interests.input';
 export * from './entity-create-one-without-offers.input';
 export * from './entity-create-one-without-participants.input';
-export * from './entity-create-one-without-properties.input';
 export * from './entity-create.input';
 export * from './entity-list-relation-filter.input';
 export * from './entity-order-by.input';
