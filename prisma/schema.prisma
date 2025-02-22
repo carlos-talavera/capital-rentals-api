@@ -367,7 +367,7 @@ model Transaction {
   uuid String @unique @db.Uuid @default(uuid())
   propertyId Int @map("property_id")
   type TransactionType
-  status TransactionStatus @default(IN_PROGRESS)
+  status TransactionStatus @default(DRAFT)
   expireAt DateTime @db.Date @map("expire_at")
   maxTenants Int? @db.SmallInt @map("max_tenants")
   feePercentage Int @db.SmallInt @map("fee_percentage")
