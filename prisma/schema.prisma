@@ -174,7 +174,7 @@ model Property {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   ownerId Int @map("owner_id")
-  propertyDetailsId Int @unique @map("property_details_id")
+  propertyDetailsId Int? @unique @map("property_details_id")
   code String? @unique @db.VarChar(7)
   uses PropertyUse[]
   cadastralPlan String? @db.VarChar(255) @map("cadastral_plan")
@@ -184,7 +184,7 @@ model Property {
   lienHolder String? @db.VarChar(50) @map("lien_holder")
   owner Entity @relation(fields: [ownerId], references: [id])
   media PropertyMedia[]
-  details PropertyDetail @relation(fields: [propertyDetailsId], references: [id])
+  details PropertyDetail? @relation(fields: [propertyDetailsId], references: [id])
   folios PropertyFolio[]
   accesses PropertyAccess[]
   transactions Transaction[]
