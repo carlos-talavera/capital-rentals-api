@@ -1,9 +1,11 @@
 import { OfferQuery } from '@/api/offers/offer.query';
 import { PropertyWhereUniqueInput } from '@/api/properties/dto';
-import { Property } from '@/api/properties/models';
 import { PropertyQuery } from '@/api/properties/property.query';
+import { PropertyOwnerWhereUniqueInput } from '@/api/property-owners/dto';
+import { PropertyOwner } from '@/api/property-owners/models';
 import {
   TransactionArgs,
+  TransactionCompleteDataInput,
   TransactionCreateInput,
   TransactionsArgs,
   TransactionUpdateInput,
@@ -53,17 +55,11 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      const property = await this.findAccessibleProperty(
+      const propertyOwner = await this.validateAndGetPropertyOwner(
         prisma,
         data.property.connect,
         user,
       );
-
-      if (!property) {
-        throw new ForbiddenException(
-          'Cannot create a transaction for a property that does not exist',
-        );
-      }
 
       await this.ensureTransactionIsCreatable(
         prisma,
@@ -83,7 +79,7 @@ export class TransactionService {
               ...price,
               entity: {
                 connect: {
-                  uuid: property.owner.uuid,
+                  uuid: propertyOwner.uuid,
                 },
               },
             },
@@ -101,6 +97,35 @@ export class TransactionService {
             },
           },
         },
+        select,
+      });
+
+      return response;
+    });
+  }
+
+  public async completeData(
+    data: TransactionCompleteDataInput,
+    where: TransactionWhereUniqueInput,
+    { select }: TransactionSelect,
+    user: AuthUser,
+  ): Promise<Transaction> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.ensureTransactionIsUpdatable(prisma, where, user);
+
+      const propertyOwner = await this.validateAndGetPropertyOwner(
+        prisma,
+        data.property.connect,
+        user,
+      );
+
+      const completeData = await this.prepareCompleteDataPayload(data, {
+        uuid: propertyOwner.uuid,
+      });
+
+      const response = await prisma.transaction.update({
+        where,
+        data: completeData,
         select,
       });
 
@@ -179,14 +204,10 @@ export class TransactionService {
     where: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    const query = new TransactionQuery(
-      ['uuid'],
-      {
-        uuid: where.uuid,
-      },
-      user,
-    );
+    const query = new TransactionQuery(['uuid'], where, user);
+
     query.or([
+      (q) => q.filterByDraft(),
       (q) => q.filterByActive(),
       (q) => q.filterByReserved(),
       (q) => q.filterByExpired(),
@@ -201,16 +222,24 @@ export class TransactionService {
     }
   }
 
-  private async findAccessibleProperty(
+  private async validateAndGetPropertyOwner(
     prisma: PrismaTransactionClient,
-    propertyWhere: PropertyWhereUniqueInput,
+    where: PropertyWhereUniqueInput,
     user: AuthUser,
-  ): Promise<Property> {
-    const query = new PropertyQuery([], { uuid: propertyWhere.uuid }, user);
+  ): Promise<PropertyOwner> {
+    const query = new PropertyQuery([], where, user);
 
     query.selectOwner(['uuid']);
 
-    return prisma.property.findFirst(query.build());
+    const property = await prisma.property.findFirst(query.build());
+
+    if (!property) {
+      throw new ForbiddenException(
+        'Cannot create a transaction for a property that does not exist',
+      );
+    }
+
+    return property.owner;
   }
 
   private async ensureTransactionIsCreatable(
@@ -318,13 +347,38 @@ export class TransactionService {
     });
   }
 
+  private async prepareCompleteDataPayload(
+    data: TransactionCompleteDataInput,
+    owner: PropertyOwnerWhereUniqueInput,
+  ): Promise<Prisma.TransactionUpdateInput> {
+    const { price, expireAt, ...transactionData } = data;
+
+    const completeData: Prisma.TransactionUpdateInput = {
+      ...transactionData,
+      status: TransactionStatus.IN_PROGRESS,
+      expireAt: new Date(expireAt),
+      offers: {
+        create: {
+          ...price,
+          entity: {
+            connect: {
+              uuid: owner.uuid,
+            },
+          },
+        },
+      },
+    };
+
+    return completeData;
+  }
+
   private async prepareUpdatePayload(
     prisma: PrismaTransactionClient,
     data: TransactionUpdateInput,
     where: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<Prisma.TransactionUpdateInput> {
-    const { expireAt, price, ...transactionData } = data;
+    const { price, expireAt, ...transactionData } = data;
 
     const activeOffersQuery = new OfferQuery(
       ['uuid'],
