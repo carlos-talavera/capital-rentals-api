@@ -65,6 +65,12 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
+  public filterByDraft(): this {
+    this.addCondition({ status: TransactionStatus.DRAFT });
+
+    return this;
+  }
+
   public filterByActive(): this {
     this.addCondition({ status: TransactionStatus.IN_PROGRESS });
 

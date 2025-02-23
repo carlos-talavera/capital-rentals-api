@@ -12,7 +12,6 @@ import {
 import { Transaction, TransactionSelect } from '@/api/transactions/models';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { AuthUser } from '@/shared/auth/models';
-import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
@@ -23,7 +22,6 @@ import {
   Prisma,
   TransactionStatus,
 } from '@prisma/client';
-import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class TransactionService {
@@ -222,16 +220,18 @@ export class TransactionService {
   ): Promise<void> {
     const query = new TransactionQuery(['uuid'], { property }, user);
 
-    query.or([(q) => q.filterByActive(), (q) => q.filterByReserved()]);
+    query.or([
+      (q) => q.filterByDraft(),
+      (q) => q.filterByActive(),
+      (q) => q.filterByReserved(),
+    ]);
 
     const transaction = await prisma.transaction.findFirst(query.build());
 
     if (transaction) {
-      throw new GraphQLError(Errors.ACTIVE_TRANSACTION_ALREADY_EXISTS.message, {
-        extensions: {
-          code: Errors.ACTIVE_TRANSACTION_ALREADY_EXISTS.code,
-        },
-      });
+      throw new ForbiddenException(
+        'You cannot create a transaction for a property that already has an active transaction.',
+      );
     }
   }
 
