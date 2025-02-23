@@ -11,22 +11,22 @@ export class Address {
   @Field(() => String)
   uuid?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   street?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   streetNumber?: string;
 
   @Field(() => String, { nullable: true })
   unitNumber?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   neighborhood?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   zipCode?: string;
 
-  @Field(() => City)
+  @Field(() => City, { nullable: true })
   city?: City;
 
   @Field(() => [Entity])

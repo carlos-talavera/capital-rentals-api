@@ -1,6 +1,5 @@
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
-import { Entity, EntitySelect } from '@/api/entities/models';
 import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyMediaService } from '@/api/property-media/property-media.service';
 import {
@@ -18,11 +17,7 @@ import { AuthUser } from '@/shared/auth/models';
 import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import {
-  checkRecordExistence,
-  getCreatorUuid,
-  validatePropertyDetailsUpdate,
-} from '@/shared/utils';
+import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 import { GraphQLError } from 'graphql';
@@ -59,9 +54,9 @@ export class PropertyOwnerService {
 
   public async create(
     data: PropertyOwnerCreateInput,
-    { select }: EntitySelect,
+    { select }: PropertyOwnerSelect,
     user: AuthUser,
-  ): Promise<Entity> {
+  ): Promise<PropertyOwner> {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensurePropertyOwnerIsCreatable(prisma, data, user);
 
@@ -79,9 +74,9 @@ export class PropertyOwnerService {
   public async update(
     data: PropertyOwnerUpdateInput,
     where: PropertyOwnerWhereUniqueInput,
-    { select }: EntitySelect,
+    { select }: PropertyOwnerSelect,
     user: AuthUser,
-  ): Promise<Entity> {
+  ): Promise<PropertyOwner> {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensurePropertyOwnerIsUpdatable(prisma, where, user);
 
@@ -205,8 +200,6 @@ export class PropertyOwnerService {
     data: PropertyOwnerCreateInput,
     user: AuthUser,
   ): Promise<void> {
-    validatePropertyDetailsUpdate(data.property.details, data.property.uses);
-
     const query = new EntityQuery(['uuid'], {}, user, {
       bypassDefaultFilters: true,
     });
@@ -259,13 +252,6 @@ export class PropertyOwnerService {
       0,
     );
 
-    // TODO: use property updated ID to generate the key prefix
-    const uploadedCadastralPlanUrl =
-      await this.propertyMediaService.uploadCadastralPlan(
-        property.cadastralPlan,
-        0,
-      );
-
     // TODO: use property owner created ID to generate the key prefix
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
 
@@ -285,9 +271,6 @@ export class PropertyOwnerService {
       properties: {
         create: {
           ...property,
-          cadastralPlan: uploadedCadastralPlanUrl
-            ? uploadedCadastralPlanUrl
-            : undefined,
           accesses: {
             create: {
               status: InviteStatus.ACCEPTED,
@@ -298,32 +281,29 @@ export class PropertyOwnerService {
               },
             },
           },
-          folios: {
-            create: property.folios?.map((folio) => ({
-              folio,
-            })),
-          },
           media: {
             create: uploadedMediaUrls.map((url) => ({
               url,
             })),
           },
-          details: {
-            create: {
-              ...property.details,
-              address: {
-                create: property.details.address,
-              },
-              residentialDetails: property.details.residentialDetails
-                ? {
-                    create: property.details.residentialDetails,
-                  }
-                : {},
-            },
-          },
+          details: {},
         },
       },
     };
+
+    if (data.property.details) {
+      createData.properties.create = {
+        ...(createData.properties.create as Prisma.PropertyCreateInput),
+        details: {
+          create: {
+            ...property.details,
+            address: {
+              create: property.details.address,
+            },
+          },
+        },
+      };
+    }
 
     if (uploadedAvatarUrl) {
       createData.avatar = uploadedAvatarUrl;

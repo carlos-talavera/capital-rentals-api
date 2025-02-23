@@ -1,3 +1,4 @@
+import type { Address } from '@/api/addresses/models';
 import type { AgentWhereUniqueInput } from '@/api/agents/dto';
 import type { Entity } from '@/api/entities/models';
 import type {
@@ -39,6 +40,12 @@ export class PropertyQuery extends BaseQuery<
 
   public selectOwner(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('owner', fields);
+
+    return this;
+  }
+
+  public selectDetailsAddress(fields: (keyof Address)[]): this {
+    this.buildDeepSelect('details.address', fields);
 
     return this;
   }

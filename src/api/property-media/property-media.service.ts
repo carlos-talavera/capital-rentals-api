@@ -11,12 +11,17 @@ export class PropertyMediaService {
   constructor(private readonly fileService: FileService) {}
 
   public async upload(
-    files: GraphQLUpload[],
+    files: GraphQLUpload | GraphQLUpload[],
     propertyId: number,
   ): Promise<string[]> {
-    if (!files || files.length === 0) {
+    if (!files || (Array.isArray(files) && files.length === 0)) {
       return [];
     }
+
+    if (!Array.isArray(files)) {
+      files = [files];
+    }
+
     // TODO: use property ID to generate the key prefix
     return this.fileService.uploadMany(
       files,
