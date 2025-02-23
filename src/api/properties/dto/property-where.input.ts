@@ -4,6 +4,7 @@ import { PropertyDetailWhereInput } from '@/api/property-details/dto';
 import { PropertyFolioListRelationFilter } from '@/api/property-folios/dto';
 import { PropertyMediaListRelationFilter } from '@/api/property-media/dto';
 import { PropertyOwnerWhereInput } from '@/api/property-owners/dto';
+import { TransactionListRelationFilter } from '@/api/transactions/dto';
 import {
   BooleanFilter,
   DateTimeFilter,
@@ -89,6 +90,12 @@ export class PropertyWhereInput {
   @Type(() => PropertyAccessListRelationFilter)
   @Field(() => PropertyAccessListRelationFilter, { nullable: true })
   accesses?: PropertyAccessListRelationFilter;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TransactionListRelationFilter)
+  @Field(() => TransactionListRelationFilter, { nullable: true })
+  transactions?: TransactionListRelationFilter;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
