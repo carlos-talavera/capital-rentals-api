@@ -9,7 +9,7 @@ import { Agent, AgentSelect } from '@/api/agents/models';
 import { EntityService } from '@/api/entities/entity.service';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { UserQuery } from '@/api/users/user.query';
-import { UserService } from '@/api/users/user.service';
+import { UserValidator } from '@/api/users/user.validator';
 import { Workspace, WorkspaceSelect } from '@/api/workspaces/models';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
@@ -25,7 +25,7 @@ import { EntityType, Prisma } from '@prisma/client';
 export class AgentService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly userService: UserService,
+    private readonly userValidator: UserValidator,
     private readonly entityService: EntityService,
   ) {}
 
@@ -44,7 +44,7 @@ export class AgentService {
     { select }: AgentSelect,
   ): Promise<Agent> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.userService.ensureUserIsCreatable(prisma, data);
+      await this.userValidator.ensureIsCreatable(prisma, data);
 
       const createData = await this.prepareCreatePayload(prisma, data);
 
@@ -64,7 +64,7 @@ export class AgentService {
     user: AuthUser,
   ): Promise<Agent> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.userService.ensureUserIsUpdatable(prisma, where, user, data);
+      await this.userValidator.ensureIsUpdatable(prisma, where, user, data);
 
       const updateData = await this.prepareUpdatePayload(data);
 

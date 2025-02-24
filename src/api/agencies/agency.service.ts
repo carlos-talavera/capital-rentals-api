@@ -10,7 +10,7 @@ import { EntityCreateInput } from '@/api/entities/dto';
 import { EntityService } from '@/api/entities/entity.service';
 import { Entity, EntitySelect } from '@/api/entities/models';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
-import { UserService } from '@/api/users/user.service';
+import { UserValidator } from '@/api/users/user.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
@@ -31,7 +31,7 @@ import {
 export class AgencyService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly userService: UserService,
+    private readonly userValidator: UserValidator,
     private readonly entityService: EntityService,
     private readonly agencyValidator: AgencyValidator,
   ) {}
@@ -108,7 +108,7 @@ export class AgencyService {
     prisma: PrismaTransactionClient,
     data: AgentCreateInput,
   ): Promise<AgentWhereUniqueInput> {
-    await this.userService.ensureUserIsCreatable(prisma, data);
+    await this.userValidator.ensureIsCreatable(prisma, data);
 
     const createData = await this.prepareOwnerAgentCreatePayload(prisma, data);
 
@@ -226,6 +226,7 @@ export class AgencyService {
     });
   }
 
+  // TODO: move this to AgencyValidator when AgencyHooks are implemented
   private async ensureAgencyIsUpdatable(
     prisma: PrismaTransactionClient,
     where: AgencyWhereUniqueInput,
