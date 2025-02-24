@@ -140,7 +140,7 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureTransactionIsUpdatable(prisma, where, user, data);
+      await this.ensureTransactionIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(
         prisma,
@@ -167,7 +167,7 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureTransactionIsDeletable(prisma, where, user);
+      await this.ensureTransactionIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
 
@@ -265,22 +265,6 @@ export class TransactionService {
   }
 
   private async ensureTransactionIsUpdatable(
-    prisma: PrismaTransactionClient,
-    where: TransactionWhereUniqueInput,
-    user: AuthUser,
-    data?: TransactionUpdateInput,
-  ): Promise<void> {
-    await this.authorizeTransactionAccess(prisma, where, user);
-
-    if (
-      data.status === TransactionStatus.CANCELED ||
-      data.status === TransactionStatus.CLOSED
-    ) {
-      await this.validateTransactionCreator(prisma, where, user);
-    }
-  }
-
-  private async ensureTransactionIsDeletable(
     prisma: PrismaTransactionClient,
     where: TransactionWhereUniqueInput,
     user: AuthUser,
