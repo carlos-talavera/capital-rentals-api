@@ -13,14 +13,12 @@ import {
   PropertyOwner,
   PropertyOwnerSelect,
 } from '@/api/property-owners/models';
+import { PropertyOwnerValidator } from '@/api/property-owners/property-owner.validator';
 import { AuthUser } from '@/shared/auth/models';
-import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
-import { PrismaTransactionClient } from '@/shared/types';
-import { checkRecordExistence, getCreatorUuid } from '@/shared/utils';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { getCreatorUuid } from '@/shared/utils';
+import { Injectable } from '@nestjs/common';
 import { EntityType, InviteStatus, Prisma } from '@prisma/client';
-import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class PropertyOwnerService {
@@ -28,6 +26,7 @@ export class PropertyOwnerService {
     private readonly prismaService: PrismaService,
     private readonly entityService: EntityService,
     private readonly propertyMediaService: PropertyMediaService,
+    private readonly propertyOwnerValidator: PropertyOwnerValidator,
   ) {}
 
   public async findOne(
@@ -58,7 +57,7 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<PropertyOwner> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyOwnerIsCreatable(prisma, data, user);
+      await this.propertyOwnerValidator.ensureIsCreatable(prisma, data, user);
 
       const createData = await this.prepareCreatePayload(data, user);
 
@@ -78,7 +77,7 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<PropertyOwner> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyOwnerIsUpdatable(prisma, where, user);
+      await this.propertyOwnerValidator.ensureIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -98,7 +97,7 @@ export class PropertyOwnerService {
     user: AuthUser,
   ): Promise<PropertyOwner> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyOwnerIsUpdatable(prisma, where, user);
+      await this.propertyOwnerValidator.ensureIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
 
@@ -193,51 +192,6 @@ export class PropertyOwnerService {
 
       return response;
     });
-  }
-
-  private async ensurePropertyOwnerIsCreatable(
-    prisma: PrismaTransactionClient,
-    data: PropertyOwnerCreateInput,
-    user: AuthUser,
-  ): Promise<void> {
-    const query = new EntityQuery(['uuid'], {}, user, {
-      bypassDefaultFilters: true,
-    });
-
-    query.filterByUnique(data);
-
-    const entity = await prisma.entity.findFirst(query.build());
-
-    if (entity) {
-      throw new GraphQLError(Errors.EMAIL_PHONE_ALREADY_EXISTS.message, {
-        extensions: {
-          code: Errors.EMAIL_PHONE_ALREADY_EXISTS.code,
-        },
-      });
-    }
-  }
-
-  public async ensurePropertyOwnerIsUpdatable(
-    prisma: PrismaTransactionClient,
-    where: PropertyOwnerWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', where.uuid);
-
-    const query = new EntityQuery(
-      ['uuid'],
-      {
-        uuid: where.uuid,
-      },
-      user,
-    );
-    query.filterByPropertyOwnerType();
-
-    const owner = await prisma.entity.findFirst(query.build());
-
-    if (!owner) {
-      throw new NotFoundException('Owner not found');
-    }
   }
 
   private async prepareCreatePayload(

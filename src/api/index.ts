@@ -11,7 +11,6 @@ export * from './offers/offer.module';
 export * from './participants/participant.module';
 export * from './professions/profession.module';
 export * from './properties/property.module';
-export * from './property-accesses/property-access.module';
 export * from './property-media/property-media.module';
 export * from './property-owners/property-owner.module';
 export * from './public-users/public-user.module';

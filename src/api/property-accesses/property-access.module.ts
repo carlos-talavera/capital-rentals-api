@@ -1,10 +1,10 @@
 import { AgentModule } from '@/api/agents/agent.module';
-import { PropertyAccessService } from '@/api/property-accesses/property-access.service';
+import { PropertyAccessValidator } from '@/api/property-accesses/property-access.validator';
 import { Module } from '@nestjs/common';
 
 @Module({
   imports: [AgentModule],
-  providers: [PropertyAccessService],
-  exports: [PropertyAccessService],
+  providers: [PropertyAccessValidator],
+  exports: [PropertyAccessValidator],
 })
 export class PropertyAccessModule {}

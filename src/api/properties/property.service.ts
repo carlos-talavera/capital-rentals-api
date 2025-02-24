@@ -8,19 +8,13 @@ import {
 } from '@/api/properties/dto';
 import { Property, PropertySelect } from '@/api/properties/models';
 import { PropertyQuery } from '@/api/properties/property.query';
-import { PropertyAccessService } from '@/api/property-accesses/property-access.service';
+import { PropertyValidator } from '@/api/properties/property.validator';
 import { PropertyMediaService } from '@/api/property-media/property-media.service';
-import { PropertyOwnerService } from '@/api/property-owners/property-owner.service';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import {
-  checkRecordExistence,
-  deepMerge,
-  getCreatorUuid,
-  validatePropertyDetailsUpdate,
-} from '@/shared/utils';
+import { deepMerge, getCreatorUuid } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
 import {
   InviteStatus,
@@ -37,8 +31,7 @@ export class PropertyService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly propertyMediaService: PropertyMediaService,
-    private readonly propertyOwnerService: PropertyOwnerService,
-    private readonly propertyAccessService: PropertyAccessService,
+    private readonly propertyValidator: PropertyValidator,
   ) {}
 
   public async findOne(
@@ -67,7 +60,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsCreatable(prisma, data, user);
+      await this.propertyValidator.ensureIsCreatable(prisma, data, user);
 
       const createData = await this.prepareCreatePayload(data, user);
 
@@ -87,7 +80,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsUpdatable(prisma, where, user);
+      await this.propertyValidator.ensureIsUpdatable(prisma, where, user);
 
       const completeData = await this.prepareCompleteDataPayload(
         prisma,
@@ -138,7 +131,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsUpdatable(prisma, where, user, data);
+      await this.propertyValidator.ensureIsUpdatable(prisma, where, user, data);
 
       const updateData = await this.prepareUpdatePayload(data);
 
@@ -158,7 +151,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePropertyIsUpdatable(prisma, where, user);
+      await this.propertyValidator.ensureIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
 
@@ -247,60 +240,6 @@ export class PropertyService {
 
       return response;
     });
-  }
-
-  private async ensurePropertyIsCreatable(
-    prisma: PrismaTransactionClient,
-    data: PropertyCreateInput,
-    user: AuthUser,
-  ): Promise<void> {
-    if (!isEmpty(data.details) && !isEmpty(data.details.address)) {
-      await checkRecordExistence(
-        prisma,
-        'city',
-        data.details.address.city.connect.uuid,
-      );
-    }
-
-    await this.propertyOwnerService.ensurePropertyOwnerIsUpdatable(
-      prisma,
-      data.owner.connect,
-      user,
-    );
-
-    // TODO: remove this when role guards are implemented
-    // if (owner.type === EntityType.LEAD) {
-    //   throw new ForbiddenException('Leads cannot have properties.');
-    // }
-  }
-
-  private async ensurePropertyIsUpdatable(
-    prisma: PrismaTransactionClient,
-    where: PropertyWhereUniqueInput,
-    user: AuthUser,
-    data?: PropertyUpdateInput,
-  ): Promise<void> {
-    await checkRecordExistence(prisma, 'property', where.uuid);
-
-    await this.propertyAccessService.authorizePropertyAccess(
-      prisma,
-      where,
-      user,
-    );
-
-    if (!data) return;
-
-    const query = new PropertyQuery(
-      ['uses'],
-      {
-        uuid: where.uuid,
-      },
-      user,
-    );
-
-    const property = await prisma.property.findFirst(query.build());
-
-    validatePropertyDetailsUpdate(data.details, property.uses);
   }
 
   private async prepareMediaForUpdatePayload(
