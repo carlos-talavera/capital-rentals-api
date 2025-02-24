@@ -1,5 +1,4 @@
 import { AgencyService } from '@/api/agencies/agency.service';
-import { EntityQuery } from '@/api/entities/entity.query';
 import {
   EntityConnectionArgs,
   EntityConnectionCreateForEmploymentInput,
@@ -10,6 +9,7 @@ import {
   ProcessedConnectionWhereInput,
 } from '@/api/entity-connections/dto';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
+import { EntityConnectionValidator } from '@/api/entity-connections/entity-connection.validator';
 import {
   EntityConnection,
   EntityConnectionSelect,
@@ -18,18 +18,12 @@ import {
 } from '@/api/entity-connections/models';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { PrismaTransactionClient } from '@/shared/types';
 import {
-  checkRecordExistence,
   convertSelectToFields,
   getCreatorUuid,
   getRealtorProfessionUuid,
 } from '@/shared/utils';
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ConnectionType, EntityType } from '@prisma/client';
 
 @Injectable()
@@ -37,6 +31,7 @@ export class EntityConnectionService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly agencyService: AgencyService,
+    private readonly entityConnectionValidator: EntityConnectionValidator,
   ) {}
 
   public async findOne(
@@ -101,7 +96,7 @@ export class EntityConnectionService {
     user: AuthUser,
   ): Promise<EntityConnection> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureEmploymentConnectionIsCreatable(data);
+      await this.entityConnectionValidator.ensureEmploymentIsCreatable(data);
 
       const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
 
@@ -168,7 +163,11 @@ export class EntityConnectionService {
     user: AuthUser,
   ): Promise<EntityConnection> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensurePartnershipConnectionIsCreatable(prisma, data, user);
+      await this.entityConnectionValidator.ensurePartnershipIsCreatable(
+        prisma,
+        data,
+        user,
+      );
 
       const creatorUuid = getCreatorUuid(user);
 
@@ -191,35 +190,6 @@ export class EntityConnectionService {
 
       return response;
     });
-  }
-
-  private async ensureEmploymentConnectionIsCreatable(
-    data: EntityConnectionCreateForEmploymentInput,
-  ): Promise<void> {
-    if (data.entity.connect) {
-      throw new ForbiddenException('Cannot connect to an agent');
-    }
-  }
-
-  private async ensurePartnershipConnectionIsCreatable(
-    prisma: PrismaTransactionClient,
-    data: EntityConnectionCreateForPartnershipInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
-
-    const query = new EntityQuery(
-      ['type'],
-      { uuid: data.entity.connect.uuid, deletedAt: null },
-      user,
-      { bypassDefaultFilters: true },
-    );
-
-    const entity = await prisma.entity.findFirst(query.build());
-
-    if (entity.type !== EntityType.AGENT) {
-      throw new NotFoundException('Agent not found');
-    }
   }
 
   private transformEntityConditions(
