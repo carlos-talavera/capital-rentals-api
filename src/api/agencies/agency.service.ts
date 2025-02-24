@@ -1,3 +1,4 @@
+import { AgencyValidator } from '@/api/agencies/agency.validator';
 import {
   AgencyCreateInput,
   AgencyUpdateInput,
@@ -6,13 +7,11 @@ import {
 import { Agency, AgencySelect } from '@/api/agencies/models';
 import { AgentCreateInput, AgentWhereUniqueInput } from '@/api/agents/dto';
 import { EntityCreateInput } from '@/api/entities/dto';
-import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
 import { Entity, EntitySelect } from '@/api/entities/models';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { UserService } from '@/api/users/user.service';
 import { AuthUser } from '@/shared/auth/models';
-import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import {
@@ -27,7 +26,6 @@ import {
   InviteStatus,
   Prisma,
 } from '@prisma/client';
-import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class AgencyService {
@@ -35,6 +33,7 @@ export class AgencyService {
     private readonly prismaService: PrismaService,
     private readonly userService: UserService,
     private readonly entityService: EntityService,
+    private readonly agencyValidator: AgencyValidator,
   ) {}
 
   public async create(
@@ -174,7 +173,7 @@ export class AgencyService {
     prisma: PrismaTransactionClient,
     data: EntityCreateInput,
   ): Promise<AgencyWhereUniqueInput> {
-    await this.ensureAgencyIsCreatable(prisma, data);
+    await this.agencyValidator.ensureIsCreatable(prisma, data);
 
     const agencyEntityData = await this.prepareAgencyCreatePayload(
       prisma,
@@ -188,26 +187,6 @@ export class AgencyService {
     return {
       uuid: agencyEntity.uuid,
     };
-  }
-
-  private async ensureAgencyIsCreatable(
-    prisma: PrismaTransactionClient,
-    data: EntityCreateInput,
-  ): Promise<void> {
-    const query = new EntityQuery(['uuid'], { deletedAt: null }, null, {
-      bypassDefaultFilters: true,
-    });
-    query.filterByUnique(data);
-
-    const agencyExists = await prisma.entity.findFirst(query.build());
-
-    if (agencyExists) {
-      throw new GraphQLError(Errors.AGENCY_ALREADY_EXISTS.message, {
-        extensions: {
-          code: Errors.AGENCY_ALREADY_EXISTS.code,
-        },
-      });
-    }
   }
 
   private async prepareAgencyCreatePayload(
