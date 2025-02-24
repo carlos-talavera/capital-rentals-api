@@ -6,16 +6,13 @@ import {
 } from '@/api/offers/dto';
 import { Offer, OfferSelect } from '@/api/offers/models';
 import { OfferQuery } from '@/api/offers/offer.query';
+import { OfferValidator } from '@/api/offers/offer.validator';
 import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
 import { TransactionService } from '@/api/transactions/transaction.service';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { OfferStatus, Prisma, TransactionStatus } from '@prisma/client';
 
 @Injectable()
@@ -23,6 +20,7 @@ export class OfferService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly transactionService: TransactionService,
+    private readonly offerValidator: OfferValidator,
   ) {}
 
   public async findAll(
@@ -65,7 +63,7 @@ export class OfferService {
     user: AuthUser,
   ): Promise<Offer> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureOfferIsUpdatable(
+      await this.offerValidator.ensureIsUpdatable(
         prisma,
         where,
         data.transaction.connect,
@@ -88,7 +86,8 @@ export class OfferService {
     });
   }
 
-  private async ensureOfferIsCreatable(
+  // TODO: move it to OfferValidator when OfferHooks is implemented
+  public async ensureOfferIsCreatable(
     prisma: PrismaTransactionClient,
     transaction: TransactionWhereUniqueInput,
     user: AuthUser,
@@ -103,41 +102,6 @@ export class OfferService {
 
     if (latestOffer.status === OfferStatus.ACCEPTED) {
       throw new ForbiddenException('Cannot create an offer after acceptance');
-    }
-  }
-
-  private async ensureOfferIsUpdatable(
-    prisma: PrismaTransactionClient,
-    offerWhere: OfferWhereUniqueInput,
-    transactionWhere: TransactionWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await this.transactionService.authorizeTransactionAccess(
-      prisma,
-      transactionWhere,
-      user,
-    );
-
-    const query = new OfferQuery(
-      ['status'],
-      { uuid: offerWhere.uuid, transaction: { uuid: transactionWhere.uuid } },
-      user,
-    );
-
-    query.selectEntityCreatedBy(['uuid']);
-
-    const offer = (await prisma.offer.findFirst(query.build())) as Offer;
-
-    if (
-      !offer ||
-      (offer.entity.createdBy.uuid !== user.entity.uuid &&
-        offer.status === OfferStatus.CANCELED)
-    ) {
-      throw new NotFoundException('Offer not found');
-    }
-
-    if (offer.status !== OfferStatus.IN_PROGRESS) {
-      throw new ForbiddenException('Cannot update an offer that is not active');
     }
   }
 
