@@ -4,7 +4,7 @@ import {
   LeadInterestWhereUniqueInput,
 } from '@/api/lead-interests/dto';
 import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
-import { LeadService } from '@/api/leads/lead.service';
+import { LeadValidator } from '@/api/leads/lead.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaTransactionClient } from '@/shared/types';
 import {
@@ -15,14 +15,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class LeadInterestValidator {
-  constructor(private readonly leadService: LeadService) {}
+  constructor(private readonly leadValidator: LeadValidator) {}
 
   public async ensureIsCreatable(
     prisma: PrismaTransactionClient,
     data: LeadInterestCreateInput,
     user: AuthUser,
   ): Promise<void> {
-    await this.leadService.ensureLeadIsUpdatable(
+    await this.leadValidator.ensureIsUpdatable(
       prisma,
       data.entity.connect,
       user,

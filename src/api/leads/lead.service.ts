@@ -9,25 +9,20 @@ import {
   LeadUpdateInput,
   LeadWhereUniqueInput,
 } from '@/api/leads/dto';
+import { LeadValidator } from '@/api/leads/lead.validator';
 import { Lead, LeadSelect } from '@/api/leads/models';
 import { AuthUser } from '@/shared/auth/models';
-import { Errors } from '@/shared/constants';
 import { PrismaService } from '@/shared/modules';
-import { PrismaTransactionClient } from '@/shared/types';
-import {
-  checkRecordExistence,
-  formatCitiesForConnection,
-  getCreatorUuid,
-} from '@/shared/utils';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { formatCitiesForConnection, getCreatorUuid } from '@/shared/utils';
+import { Injectable } from '@nestjs/common';
 import { EntityType, Prisma } from '@prisma/client';
-import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class LeadService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly entityService: EntityService,
+    private readonly leadValidator: LeadValidator,
   ) {}
 
   public async findOne(
@@ -58,7 +53,7 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadIsCreatable(prisma, data, user);
+      await this.leadValidator.ensureIsCreatable(prisma, data, user);
 
       const createData = await this.prepareCreatePayload(data, user);
 
@@ -78,7 +73,7 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Entity> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadIsUpdatable(prisma, where, user);
+      await this.leadValidator.ensureIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(data, where, user);
 
@@ -98,7 +93,7 @@ export class LeadService {
     user: AuthUser,
   ): Promise<Lead> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadIsUpdatable(prisma, where, user);
+      await this.leadValidator.ensureIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
 
@@ -183,51 +178,6 @@ export class LeadService {
 
       return response;
     });
-  }
-
-  private async ensureLeadIsCreatable(
-    prisma: PrismaTransactionClient,
-    data: LeadCreateInput,
-    user: AuthUser,
-  ): Promise<void> {
-    const query = new EntityQuery(['uuid'], {}, user, {
-      bypassDefaultFilters: true,
-    });
-
-    query.filterByUnique(data);
-
-    const entity = await prisma.entity.findFirst(query.build());
-
-    if (entity) {
-      throw new GraphQLError(Errors.EMAIL_PHONE_ALREADY_EXISTS.message, {
-        extensions: {
-          code: Errors.EMAIL_PHONE_ALREADY_EXISTS.code,
-        },
-      });
-    }
-  }
-
-  public async ensureLeadIsUpdatable(
-    prisma: PrismaTransactionClient,
-    where: LeadWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await checkRecordExistence(prisma, 'entity', where.uuid);
-
-    const query = new EntityQuery(
-      ['uuid'],
-      {
-        uuid: where.uuid,
-      },
-      user,
-    );
-    query.filterByLeadType();
-
-    const lead = await prisma.entity.findFirst(query.build());
-
-    if (!lead) {
-      throw new NotFoundException('Lead not found');
-    }
   }
 
   private async prepareCreatePayload(
