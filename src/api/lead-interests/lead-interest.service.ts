@@ -5,24 +5,19 @@ import {
   LeadInterestWhereUniqueInput,
 } from '@/api/lead-interests/dto';
 import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
+import { LeadInterestValidator } from '@/api/lead-interests/lead-interest.validator';
 import { LeadInterest, LeadInterestSelect } from '@/api/lead-interests/models';
-import { LeadService } from '@/api/leads/lead.service';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { PrismaTransactionClient } from '@/shared/types';
-import {
-  checkRecordExistence,
-  formatCitiesForConnection,
-  validatePropertyDetailsUpdate,
-} from '@/shared/utils';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { formatCitiesForConnection } from '@/shared/utils';
+import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class LeadInterestService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly leadService: LeadService,
+    private readonly leadInterestValidator: LeadInterestValidator,
   ) {}
 
   public async findAll(
@@ -41,7 +36,7 @@ export class LeadInterestService {
     user: AuthUser,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsCreatable(prisma, data, user);
+      await this.leadInterestValidator.ensureIsCreatable(prisma, data, user);
 
       const createData = this.prepareCreatePayload(data);
 
@@ -61,7 +56,12 @@ export class LeadInterestService {
     user: AuthUser,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsUpdatable(prisma, where, user, data);
+      await this.leadInterestValidator.ensureIsUpdatable(
+        prisma,
+        where,
+        user,
+        data,
+      );
 
       const updateData = this.prepareUpdatePayload(data);
 
@@ -81,7 +81,7 @@ export class LeadInterestService {
     user: AuthUser,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureLeadInterestIsUpdatable(prisma, where, user);
+      await this.leadInterestValidator.ensureIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
 
@@ -109,48 +109,6 @@ export class LeadInterestService {
 
       return response;
     });
-  }
-
-  private async ensureLeadInterestIsCreatable(
-    prisma: PrismaTransactionClient,
-    data: LeadInterestCreateInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await this.leadService.ensureLeadIsUpdatable(
-      prisma,
-      data.entity.connect,
-      user,
-    );
-
-    validatePropertyDetailsUpdate(data.interestDetails, data.propertyUses);
-  }
-
-  private async ensureLeadInterestIsUpdatable(
-    prisma: PrismaTransactionClient,
-    where: LeadInterestWhereUniqueInput,
-    user: AuthUser,
-    data?: LeadInterestUpdateInput,
-  ): Promise<void> {
-    await checkRecordExistence(prisma, 'entityInterest', where.uuid);
-
-    const query = new LeadInterestQuery(
-      ['uuid', 'propertyUses'],
-      { uuid: where.uuid },
-      user,
-    );
-
-    const leadInterest = await prisma.entityInterest.findFirst(query.build());
-
-    if (!leadInterest) {
-      throw new NotFoundException('Lead interest not found');
-    }
-
-    if (!data) return;
-
-    validatePropertyDetailsUpdate(
-      data.interestDetails,
-      leadInterest.propertyUses,
-    );
   }
 
   private prepareCreatePayload(
