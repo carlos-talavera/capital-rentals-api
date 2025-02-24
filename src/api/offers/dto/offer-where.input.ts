@@ -1,5 +1,5 @@
 import { EntityWhereInput } from '@/api/entities/dto';
-import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
+import { TransactionWhereInput } from '@/api/transactions/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
 import { Currency, OfferStatus } from '@prisma/client';
@@ -10,9 +10,9 @@ import { IsOptional, ValidateNested } from 'class-validator';
 export class OfferWhereInput {
   @IsOptional()
   @ValidateNested()
-  @Type(() => TransactionWhereUniqueInput)
-  @Field(() => TransactionWhereUniqueInput, { nullable: true })
-  transaction?: TransactionWhereUniqueInput;
+  @Type(() => TransactionWhereInput)
+  @Field(() => TransactionWhereInput, { nullable: true })
+  transaction?: TransactionWhereInput;
 
   @IsOptional()
   @ValidateNested({ each: true })

@@ -28,8 +28,8 @@ export class OfferQuery extends BaseQuery<
 
     this.filterByNonDeleted();
 
-    if (where.transaction) {
-      this.filterByTransaction(where.transaction);
+    if (where.transaction?.uuid) {
+      this.filterByTransaction({ uuid: where.transaction.uuid as string });
     }
   }
 
