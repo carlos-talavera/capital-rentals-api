@@ -13,6 +13,7 @@ import {
 } from '@/api/transactions/dto';
 import { Transaction, TransactionSelect } from '@/api/transactions/models';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
+import { TransactionValidator } from '@/api/transactions/transaction.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
@@ -27,7 +28,10 @@ import {
 
 @Injectable()
 export class TransactionService {
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly transactionValidator: TransactionValidator,
+  ) {}
 
   public async findOne(
     { where }: TransactionArgs,
@@ -61,7 +65,7 @@ export class TransactionService {
         user,
       );
 
-      await this.ensureTransactionIsCreatable(
+      await this.transactionValidator.ensureIsCreatable(
         prisma,
         data.property.connect,
         user,
@@ -111,7 +115,7 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureTransactionIsUpdatable(prisma, where, user);
+      await this.transactionValidator.ensureIsUpdatable(prisma, where, user);
 
       const propertyOwner = await this.validateAndGetPropertyOwner(
         prisma,
@@ -140,7 +144,7 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureTransactionIsUpdatable(prisma, where, user);
+      await this.transactionValidator.ensureIsUpdatable(prisma, where, user);
 
       const updateData = await this.prepareUpdatePayload(
         prisma,
@@ -167,7 +171,7 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.ensureTransactionIsUpdatable(prisma, where, user);
+      await this.transactionValidator.ensureIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
 
@@ -199,29 +203,6 @@ export class TransactionService {
     });
   }
 
-  public async authorizeTransactionAccess(
-    prisma: PrismaTransactionClient,
-    where: TransactionWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    const query = new TransactionQuery(['uuid'], where, user);
-
-    query.or([
-      (q) => q.filterByDraft(),
-      (q) => q.filterByActive(),
-      (q) => q.filterByReserved(),
-      (q) => q.filterByExpired(),
-    ]);
-
-    const transaction = await prisma.transaction.findFirst(query.build());
-
-    if (!transaction) {
-      throw new ForbiddenException(
-        'You do not have access to this transaction.',
-      );
-    }
-  }
-
   private async validateAndGetPropertyOwner(
     prisma: PrismaTransactionClient,
     where: PropertyWhereUniqueInput,
@@ -240,63 +221,6 @@ export class TransactionService {
     }
 
     return property.owner;
-  }
-
-  private async ensureTransactionIsCreatable(
-    prisma: PrismaTransactionClient,
-    property: PropertyWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    const query = new TransactionQuery(['uuid'], { property }, user);
-
-    query.or([
-      (q) => q.filterByDraft(),
-      (q) => q.filterByActive(),
-      (q) => q.filterByReserved(),
-    ]);
-
-    const transaction = await prisma.transaction.findFirst(query.build());
-
-    if (transaction) {
-      throw new ForbiddenException(
-        'You cannot create a transaction for a property that already has an active transaction.',
-      );
-    }
-  }
-
-  private async ensureTransactionIsUpdatable(
-    prisma: PrismaTransactionClient,
-    where: TransactionWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    await this.authorizeTransactionAccess(prisma, where, user);
-    await this.validateTransactionCreator(prisma, where, user);
-  }
-
-  private async validateTransactionCreator(
-    prisma: PrismaTransactionClient,
-    where: TransactionWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<void> {
-    const transactionCreatorQuery = new TransactionQuery(
-      ['uuid'],
-      { uuid: where.uuid },
-      user,
-    );
-
-    transactionCreatorQuery.filterByPropertyOwnerCreator({
-      uuid: user.entity.uuid,
-    });
-
-    const transactionCreator = await prisma.transaction.findFirst(
-      transactionCreatorQuery.build(),
-    );
-
-    if (!transactionCreator) {
-      throw new ForbiddenException(
-        'You do not have access to close or cancel this transaction.',
-      );
-    }
   }
 
   private async cancelPreviousOwnerOffer(

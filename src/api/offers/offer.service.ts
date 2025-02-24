@@ -8,7 +8,7 @@ import { Offer, OfferSelect } from '@/api/offers/models';
 import { OfferQuery } from '@/api/offers/offer.query';
 import { OfferValidator } from '@/api/offers/offer.validator';
 import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
-import { TransactionService } from '@/api/transactions/transaction.service';
+import { TransactionValidator } from '@/api/transactions/transaction.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
@@ -19,8 +19,8 @@ import { OfferStatus, Prisma, TransactionStatus } from '@prisma/client';
 export class OfferService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly transactionService: TransactionService,
     private readonly offerValidator: OfferValidator,
+    private readonly transactionValidator: TransactionValidator,
   ) {}
 
   public async findAll(
@@ -92,11 +92,7 @@ export class OfferService {
     transaction: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await this.transactionService.authorizeTransactionAccess(
-      prisma,
-      transaction,
-      user,
-    );
+    await this.transactionValidator.authorizeAccess(prisma, transaction, user);
 
     const latestOffer = await this.getLatestOffer(prisma, transaction, user);
 

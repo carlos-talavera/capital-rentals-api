@@ -2,7 +2,7 @@ import { OfferWhereUniqueInput } from '@/api/offers/dto';
 import { Offer } from '@/api/offers/models';
 import { OfferQuery } from '@/api/offers/offer.query';
 import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
-import { TransactionService } from '@/api/transactions/transaction.service';
+import { TransactionValidator } from '@/api/transactions/transaction.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaTransactionClient } from '@/shared/types';
 import {
@@ -14,7 +14,7 @@ import { OfferStatus } from '@prisma/client';
 
 @Injectable()
 export class OfferValidator {
-  constructor(private readonly transactionService: TransactionService) {}
+  constructor(private readonly transactionValidator: TransactionValidator) {}
 
   public async ensureIsUpdatable(
     prisma: PrismaTransactionClient,
@@ -22,7 +22,7 @@ export class OfferValidator {
     transactionWhere: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
-    await this.transactionService.authorizeTransactionAccess(
+    await this.transactionValidator.authorizeAccess(
       prisma,
       transactionWhere,
       user,

@@ -7,7 +7,7 @@ import {
 } from '@/api/participants/dto';
 import { Participant, ParticipantSelect } from '@/api/participants/models';
 import { ParticipantQuery } from '@/api/participants/participant.query';
-import { TransactionService } from '@/api/transactions/transaction.service';
+import { TransactionValidator } from '@/api/transactions/transaction.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
@@ -24,7 +24,7 @@ import { isUndefined, omit } from 'lodash';
 export class ParticipantService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly transactionService: TransactionService,
+    private readonly transactionValidator: TransactionValidator,
   ) {}
 
   public async findAll(
@@ -99,7 +99,7 @@ export class ParticipantService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', data.entity.connect.uuid);
 
-    await this.transactionService.authorizeTransactionAccess(
+    await this.transactionValidator.authorizeAccess(
       prisma,
       data.transaction.connect,
       user,
@@ -139,7 +139,7 @@ export class ParticipantService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'participant', where.uuid);
 
-    await this.transactionService.authorizeTransactionAccess(
+    await this.transactionValidator.authorizeAccess(
       prisma,
       data.transaction.connect,
       user,
