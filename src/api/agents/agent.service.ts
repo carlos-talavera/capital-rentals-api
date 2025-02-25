@@ -8,6 +8,7 @@ import {
 import { Agent, AgentSelect } from '@/api/agents/models';
 import { EntityService } from '@/api/entities/entity.service';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
+import { UserCreateMutation, UserUpdateMutation } from '@/api/users/mutations';
 import { UserQuery } from '@/api/users/user.query';
 import { UserValidator } from '@/api/users/user.validator';
 import { Workspace, WorkspaceSelect } from '@/api/workspaces/models';
@@ -19,7 +20,7 @@ import {
   getRealtorProfessionUuid,
 } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { EntityType, Prisma } from '@prisma/client';
+import { EntityType } from '@prisma/client';
 
 @Injectable()
 export class AgentService {
@@ -46,14 +47,51 @@ export class AgentService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.userValidator.ensureIsCreatable(prisma, data);
 
-      const createData = await this.prepareCreatePayload(prisma, data);
+      const {
+        entity: { avatar, ...entity },
+        ...createData
+      } = data;
 
-      const response = await prisma.user.create({
-        data: createData,
-        select,
+      const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
+
+      const preCreateMutation = new UserCreateMutation(prisma, {
+        ...createData,
+        profession: {
+          connect: {
+            uuid: realtorProfessionUuid,
+          },
+        },
       });
 
-      return response;
+      preCreateMutation.setEntity(entity);
+
+      const responseBeforeAvatarUpload = await prisma.user.create({
+        ...preCreateMutation.build(),
+        select: {
+          uuid: true,
+          entity: {
+            select: {
+              id: true,
+            },
+          },
+        },
+      });
+
+      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+        avatar,
+        responseBeforeAvatarUpload.entity.id,
+      );
+
+      const postCreateMutation = new UserUpdateMutation(prisma, {}, select);
+
+      postCreateMutation.setEntityAvatar(uploadedAvatarUrl);
+
+      const responseAfterAvatarUpload = await prisma.user.update({
+        ...postCreateMutation.build(),
+        where: { uuid: responseBeforeAvatarUpload.uuid },
+      });
+
+      return responseAfterAvatarUpload;
     });
   }
 
@@ -66,15 +104,43 @@ export class AgentService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.userValidator.ensureIsUpdatable(prisma, where, user, data);
 
-      const updateData = await this.prepareUpdatePayload(data);
+      const {
+        entity: { avatar, ...entity },
+        ...updateData
+      } = data;
 
-      const response = await prisma.user.update({
+      const preUpdateMutation = new UserUpdateMutation(prisma, updateData);
+
+      preUpdateMutation.setEntity(entity);
+
+      const responseBeforeAvatarUpload = await prisma.user.update({
+        ...preUpdateMutation.build(),
         where,
-        data: updateData,
-        select,
+        select: {
+          uuid: true,
+          entity: {
+            select: {
+              id: true,
+            },
+          },
+        },
       });
 
-      return response;
+      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+        avatar,
+        responseBeforeAvatarUpload.entity.id,
+      );
+
+      const postUpdateMutation = new UserUpdateMutation(prisma, {}, select);
+
+      postUpdateMutation.setEntityAvatar(uploadedAvatarUrl);
+
+      const responseAfterAvatarUpload = await prisma.user.update({
+        ...postUpdateMutation.build(),
+        where: { uuid: responseBeforeAvatarUpload.uuid },
+      });
+
+      return responseAfterAvatarUpload;
     });
   }
 
@@ -133,78 +199,5 @@ export class AgentService {
     const connection = await client.entityConnection.findFirst(query.build());
 
     return connection?.entityOf;
-  }
-
-  private async prepareCreatePayload(
-    prisma: PrismaTransactionClient,
-    data: AgentCreateInput,
-  ): Promise<Prisma.UserCreateInput> {
-    const { entity, email, ...userData } = data;
-
-    // TODO: use agent created ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
-      entity.avatar,
-      0,
-    );
-
-    const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
-
-    const createData: Prisma.UserCreateInput = {
-      ...userData,
-      email,
-      isVerified: true, // TODO: change this when we have a verification process
-      entity: {
-        create: {
-          ...entity,
-          type: EntityType.AGENT,
-          address: {
-            create: entity.address,
-          },
-          profession: {
-            connect: {
-              uuid: realtorProfessionUuid,
-            },
-          },
-        },
-      },
-    };
-
-    if (uploadedAvatarUrl) {
-      createData.entity.create.avatar = uploadedAvatarUrl;
-    }
-
-    return createData;
-  }
-
-  private async prepareUpdatePayload(
-    data: AgentUpdateInput,
-  ): Promise<Prisma.UserUpdateInput> {
-    const {
-      entity: { avatar, ...entity },
-      ...agentData
-    } = data;
-
-    const updateData: Prisma.UserUpdateInput = {
-      ...agentData,
-      entity: {
-        update: {
-          data: {
-            ...entity,
-            address: {
-              update: data.entity.address,
-            },
-          },
-        },
-      },
-    };
-
-    // TODO: use agent updated ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
-
-    if (uploadedAvatarUrl) {
-      updateData.entity.update.avatar = uploadedAvatarUrl;
-    }
-
-    return updateData;
   }
 }
