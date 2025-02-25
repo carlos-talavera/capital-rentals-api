@@ -17,7 +17,7 @@ import { PrismaTransactionClient } from '@/shared/types';
 import {
   checkRecordExistence,
   convertSelectToFields,
-  getRealtorProfessionUuid,
+  getRealtorProfession,
 } from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
@@ -140,7 +140,7 @@ export class AgencyService {
       0,
     );
 
-    const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
+    const realtorProfession = await getRealtorProfession(prisma);
 
     const createData: Prisma.UserCreateInput = {
       ...userData,
@@ -153,11 +153,7 @@ export class AgencyService {
           address: {
             create: entity.address,
           },
-          profession: {
-            connect: {
-              uuid: realtorProfessionUuid,
-            },
-          },
+          profession: realtorProfession,
         },
       },
     };
@@ -193,7 +189,7 @@ export class AgencyService {
     prisma: PrismaTransactionClient,
     data: EntityCreateInput,
   ): Promise<Prisma.EntityCreateInput> {
-    const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
+    const realtorProfession = await getRealtorProfession(prisma);
 
     return {
       ...data,
@@ -201,11 +197,7 @@ export class AgencyService {
       address: {
         create: data.address,
       },
-      profession: {
-        connect: {
-          uuid: realtorProfessionUuid,
-        },
-      },
+      profession: realtorProfession,
     };
   }
 

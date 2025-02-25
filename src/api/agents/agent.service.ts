@@ -15,10 +15,7 @@ import { Workspace, WorkspaceSelect } from '@/api/workspaces/models';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
-import {
-  convertSelectToFields,
-  getRealtorProfessionUuid,
-} from '@/shared/utils';
+import { convertSelectToFields, getRealtorProfession } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
 import { EntityType } from '@prisma/client';
 
@@ -52,15 +49,11 @@ export class AgentService {
         ...createData
       } = data;
 
-      const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
+      const realtorProfession = await getRealtorProfession(prisma);
 
       const preCreateMutation = new UserCreateMutation(prisma, {
         ...createData,
-        profession: {
-          connect: {
-            uuid: realtorProfessionUuid,
-          },
-        },
+        profession: realtorProfession,
       });
 
       preCreateMutation.setEntity(entity);

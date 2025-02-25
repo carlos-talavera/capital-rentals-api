@@ -21,7 +21,7 @@ import { PrismaService } from '@/shared/modules';
 import {
   convertSelectToFields,
   getCreatorUuid,
-  getRealtorProfessionUuid,
+  getRealtorProfession,
 } from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ConnectionType, EntityType } from '@prisma/client';
@@ -98,7 +98,7 @@ export class EntityConnectionService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.entityConnectionValidator.ensureEmploymentIsCreatable(data);
 
-      const realtorProfessionUuid = await getRealtorProfessionUuid(prisma);
+      const realtorProfession = await getRealtorProfession(prisma);
 
       if (!user.agency) {
         throw new ForbiddenException(
@@ -131,11 +131,7 @@ export class EntityConnectionService {
               address: {
                 create: entity.address,
               },
-              profession: {
-                connect: {
-                  uuid: realtorProfessionUuid,
-                },
-              },
+              profession: realtorProfession,
               user: {
                 create: {
                   ...userData,
