@@ -7,16 +7,12 @@ export class PropertyDeleteMutation extends BaseMutation<
   Prisma.PropertyUpdateInput,
   PropertySelect['select']
 > {
-  private deletedAt: Date;
-
   constructor(
     prisma: PrismaTransactionClient,
     data: { deletedAt: Date },
     select?: PropertySelect['select'],
   ) {
     super(prisma, data, select);
-
-    this.deletedAt = data.deletedAt;
   }
 
   public setMedia(): this {
@@ -25,7 +21,7 @@ export class PropertyDeleteMutation extends BaseMutation<
         updateMany: {
           where: {},
           data: {
-            deletedAt: this.deletedAt,
+            deletedAt: this.data.deletedAt,
           },
         },
       },
@@ -38,7 +34,7 @@ export class PropertyDeleteMutation extends BaseMutation<
         updateMany: {
           where: {},
           data: {
-            deletedAt: this.deletedAt,
+            deletedAt: this.data.deletedAt,
           },
         },
       },
@@ -51,7 +47,7 @@ export class PropertyDeleteMutation extends BaseMutation<
         updateMany: {
           where: {},
           data: {
-            deletedAt: this.deletedAt,
+            deletedAt: this.data.deletedAt,
           },
         },
       },
@@ -63,7 +59,7 @@ export class PropertyDeleteMutation extends BaseMutation<
       details: {
         update: {
           data: {
-            deletedAt: this.deletedAt,
+            deletedAt: this.data.deletedAt,
           },
         },
       },
@@ -76,7 +72,7 @@ export class PropertyDeleteMutation extends BaseMutation<
     }
 
     this.data.details.update.data.address.update = {
-      deletedAt: this.deletedAt,
+      deletedAt: this.data.deletedAt,
     };
 
     return this;
@@ -88,7 +84,7 @@ export class PropertyDeleteMutation extends BaseMutation<
     }
 
     this.data.details.update.data.residentialDetails.update = {
-      deletedAt: this.deletedAt,
+      deletedAt: this.data.deletedAt,
     };
 
     return this;
