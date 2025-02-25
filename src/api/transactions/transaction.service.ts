@@ -1,11 +1,9 @@
 import { OfferQuery } from '@/api/offers/offer.query';
 import { PropertyWhereUniqueInput } from '@/api/properties/dto';
 import { PropertyQuery } from '@/api/properties/property.query';
-import { PropertyOwnerWhereUniqueInput } from '@/api/property-owners/dto';
 import { PropertyOwner } from '@/api/property-owners/models';
 import {
   TransactionArgs,
-  TransactionCompleteDataInput,
   TransactionCreateInput,
   TransactionsArgs,
   TransactionUpdateInput,
@@ -101,35 +99,6 @@ export class TransactionService {
             },
           },
         },
-        select,
-      });
-
-      return response;
-    });
-  }
-
-  public async completeData(
-    data: TransactionCompleteDataInput,
-    where: TransactionWhereUniqueInput,
-    { select }: TransactionSelect,
-    user: AuthUser,
-  ): Promise<Transaction> {
-    return this.prismaService.$transaction(async (prisma) => {
-      await this.transactionValidator.ensureIsUpdatable(prisma, where, user);
-
-      const propertyOwner = await this.validateAndGetPropertyOwner(
-        prisma,
-        data.property.connect,
-        user,
-      );
-
-      const completeData = await this.prepareCompleteDataPayload(data, {
-        uuid: propertyOwner.uuid,
-      });
-
-      const response = await prisma.transaction.update({
-        where,
-        data: completeData,
         select,
       });
 
@@ -253,31 +222,6 @@ export class TransactionService {
         },
       },
     });
-  }
-
-  private async prepareCompleteDataPayload(
-    data: TransactionCompleteDataInput,
-    owner: PropertyOwnerWhereUniqueInput,
-  ): Promise<Prisma.TransactionUpdateInput> {
-    const { price, expireAt, ...transactionData } = data;
-
-    const completeData: Prisma.TransactionUpdateInput = {
-      ...transactionData,
-      status: TransactionStatus.IN_PROGRESS,
-      expireAt: new Date(expireAt),
-      offers: {
-        create: {
-          ...price,
-          entity: {
-            connect: {
-              uuid: owner.uuid,
-            },
-          },
-        },
-      },
-    };
-
-    return completeData;
   }
 
   private async prepareUpdatePayload(

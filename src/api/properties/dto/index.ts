@@ -1,5 +1,4 @@
 export * from './properties.args';
-export * from './property-complete-data.input';
 export * from './property-create-one-without-transactions.input';
 export * from './property-create-without-owner.input';
 export * from './property-create.input';

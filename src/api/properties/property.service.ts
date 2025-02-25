@@ -1,7 +1,6 @@
 import {
   PropertiesArgs,
   PropertyArgs,
-  PropertyCompleteDataInput,
   PropertyCreateInput,
   PropertyUpdateInput,
   PropertyWhereUniqueInput,
@@ -13,16 +12,9 @@ import { PropertyMediaService } from '@/api/property-media/property-media.servic
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { PrismaTransactionClient } from '@/shared/types';
 import { deepMerge, getCreatorUuid } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import {
-  InviteStatus,
-  ParticipantAccessLevel,
-  ParticipantStatus,
-  Prisma,
-  TransactionType,
-} from '@prisma/client';
+import { InviteStatus, Prisma } from '@prisma/client';
 import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
 import { isEmpty } from 'lodash';
 
@@ -66,57 +58,6 @@ export class PropertyService {
 
       const response = await prisma.property.create({
         data: createData,
-        select,
-      });
-
-      return response;
-    });
-  }
-
-  public async completeData(
-    data: PropertyCompleteDataInput,
-    where: PropertyWhereUniqueInput,
-    { select }: PropertySelect,
-    user: AuthUser,
-  ): Promise<Property> {
-    return this.prismaService.$transaction(async (prisma) => {
-      await this.propertyValidator.ensureIsUpdatable(prisma, where, user);
-
-      const completeData = await this.prepareCompleteDataPayload(
-        prisma,
-        data,
-        where,
-        user,
-      );
-
-      await prisma.transaction.create({
-        data: {
-          type: TransactionType.SALE,
-          feePercentage: 0,
-          expireAt: new Date(),
-          property: {
-            connect: {
-              uuid: where.uuid,
-            },
-          },
-          participants: {
-            create: {
-              entity: {
-                connect: {
-                  uuid: user.entity.uuid,
-                },
-              },
-              accessLevel: ParticipantAccessLevel.FULL,
-              feePercentage: 100,
-              status: ParticipantStatus.ACCEPTED,
-            },
-          },
-        },
-      });
-
-      const response = await prisma.property.update({
-        where,
-        data: completeData,
         select,
       });
 
@@ -285,54 +226,6 @@ export class PropertyService {
     return updateData;
   }
 
-  private async prepareDetailsForCompleteDataPayload(
-    prisma: PrismaTransactionClient,
-    data: PropertyCompleteDataInput,
-    where: PropertyWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<Prisma.PropertyUpdateInput['details']> {
-    const existingPropertyQuery = new PropertyQuery([], where, user);
-
-    existingPropertyQuery.selectDetailsAddress(['uuid']);
-
-    const existingProperty = (await prisma.property.findFirst(
-      existingPropertyQuery.build(),
-    )) as Property;
-
-    const isDetailCreate = isEmpty(existingProperty.details);
-
-    const residentialDetails: Prisma.PropertyUpdateInput['details']['update']['residentialDetails'] =
-      data.details.residentialDetails
-        ? {
-            create: data.details.residentialDetails,
-          }
-        : undefined;
-
-    const details: Prisma.PropertyUpdateInput['details'] = !isDetailCreate
-      ? {
-          update: {
-            data: {
-              ...data.details,
-              address: {
-                update: data.details.address,
-              },
-              residentialDetails,
-            },
-          },
-        }
-      : {
-          create: {
-            ...data.details,
-            address: {
-              create: data.details.address,
-            },
-            residentialDetails,
-          },
-        };
-
-    return details;
-  }
-
   private async prepareCreatePayload(
     data: PropertyCreateInput,
     user: AuthUser,
@@ -359,7 +252,13 @@ export class PropertyService {
           url,
         })),
       },
-      details: {},
+      details: {
+        create: {
+          address: {
+            create: {},
+          },
+        },
+      },
     };
 
     if (data.details) {
@@ -374,50 +273,6 @@ export class PropertyService {
     }
 
     return createData;
-  }
-
-  private async prepareCompleteDataPayload(
-    prisma: PrismaTransactionClient,
-    data: PropertyCompleteDataInput,
-    where: PropertyWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<Prisma.PropertyUpdateInput> {
-    const {
-      mediaToAdd,
-      mediaToRemove,
-      folios,
-      cadastralPlan,
-      ...propertyData
-    } = data;
-
-    const details = await this.prepareDetailsForCompleteDataPayload(
-      prisma,
-      data,
-      where,
-      user,
-    );
-
-    const completeData: Prisma.PropertyUpdateInput = {
-      ...propertyData,
-      media: {},
-      details,
-    };
-
-    if (!isEmpty(folios)) {
-      completeData.folios = {
-        create: data.folios.map((folio) => ({
-          folio,
-        })),
-      };
-    }
-
-    const mediaData = await this.prepareMediaForUpdatePayload(
-      cadastralPlan,
-      mediaToAdd,
-      mediaToRemove,
-    );
-
-    return deepMerge(completeData, mediaData);
   }
 
   private async prepareUpdatePayload(

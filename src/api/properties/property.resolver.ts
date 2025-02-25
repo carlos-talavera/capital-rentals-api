@@ -1,7 +1,6 @@
 import {
   PropertiesArgs,
   PropertyArgs,
-  PropertyCompleteDataInput,
   PropertyCreateInput,
   PropertyUpdateInput,
   PropertyWhereUniqueInput,
@@ -52,16 +51,6 @@ export class PropertyResolver {
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
     return this.propertyService.create(args, fields, user);
-  }
-
-  @Mutation(() => Property)
-  public async completePropertyData(
-    @Args('data') args: PropertyCompleteDataInput,
-    @Args('where') where: PropertyWhereUniqueInput,
-    @Args('user') user: AuthUser,
-    @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
-  ): Promise<Property> {
-    return this.propertyService.completeData(args, where, fields, user);
   }
 
   @Mutation(() => Property)
