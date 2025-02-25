@@ -5,7 +5,7 @@ import { ValidateNested } from 'class-validator';
 import { ProfessionWhereUniqueInput } from '.';
 
 @InputType()
-export class ProfessionCreateOneWithoutLeadsInput {
+export class ProfessionCreateOneWithoutEntitiesInput {
   @ValidateNested()
   @Type(() => ProfessionWhereUniqueInput)
   @Field(() => ProfessionWhereUniqueInput)
