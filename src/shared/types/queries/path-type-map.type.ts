@@ -17,4 +17,5 @@ export type PathTypeMap = {
   'entity.createdBy': Entity;
   interestDetails: PropertyDetail;
   'details.address': Address;
+  address: Address;
 };
