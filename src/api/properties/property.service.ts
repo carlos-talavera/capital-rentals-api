@@ -6,17 +6,18 @@ import {
   PropertyWhereUniqueInput,
 } from '@/api/properties/dto';
 import { Property, PropertySelect } from '@/api/properties/models';
+import {
+  PropertyCreateMutation,
+  PropertyDeleteMutation,
+  PropertyUpdateMutation,
+} from '@/api/properties/mutations';
 import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyValidator } from '@/api/properties/property.validator';
 import { PropertyMediaService } from '@/api/property-media/property-media.service';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { deepMerge, getCreatorUuid } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { InviteStatus, Prisma } from '@prisma/client';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
-import { isEmpty } from 'lodash';
 
 @Injectable()
 export class PropertyService {
@@ -54,14 +55,43 @@ export class PropertyService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.propertyValidator.ensureIsCreatable(prisma, data, user);
 
-      const createData = await this.prepareCreatePayload(data, user);
+      const { media, details, ...createData } = data;
 
-      const response = await prisma.property.create({
-        data: createData,
+      const preCreateMutation = new PropertyCreateMutation(
+        prisma,
+        createData,
         select,
+        user,
+      );
+
+      preCreateMutation
+        .setAccess()
+        .setDetails(details)
+        .setAddress(details?.address);
+
+      const responseBeforeMediaUpload = await prisma.property.create({
+        data: preCreateMutation.build().data,
+        select: {
+          id: true,
+          uuid: true,
+        },
       });
 
-      return response;
+      const uploadedMediaUrls = await this.propertyMediaService.upload(
+        media,
+        responseBeforeMediaUpload.id,
+      );
+
+      const postCreateMutation = new PropertyUpdateMutation(prisma, {}, select);
+
+      postCreateMutation.setMediaToAdd(uploadedMediaUrls);
+
+      const responseAfterMediaUpload = await prisma.property.update({
+        ...postCreateMutation.build(),
+        where: { uuid: responseBeforeMediaUpload.uuid },
+      });
+
+      return responseAfterMediaUpload;
     });
   }
 
@@ -74,15 +104,56 @@ export class PropertyService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.propertyValidator.ensureIsUpdatable(prisma, where, user, data);
 
-      const updateData = await this.prepareUpdatePayload(data);
+      // TODO: add type column in property media table to store document type (cadastral plan, for example)
+      // TODO: this will allow to decouple specific document types from the property model
+      const {
+        cadastralPlan,
+        mediaToAdd,
+        mediaToRemove,
+        foliosToAdd,
+        foliosToRemove,
+        details,
+        ...updateData
+      } = data;
 
-      const response = await prisma.property.update({
-        where,
-        data: updateData,
+      const preUpdateMutation = new PropertyUpdateMutation(
+        prisma,
+        updateData,
         select,
+      );
+
+      preUpdateMutation
+        .setDetails(details)
+        .setAddress(details?.address)
+        .setResidentialDetails(details?.residentialDetails)
+        .setMediaToRemove(mediaToRemove)
+        .setFoliosToAdd(foliosToAdd)
+        .setFoliosToRemove(foliosToRemove);
+
+      const responseBeforeMediaUpload = await prisma.property.update({
+        ...preUpdateMutation.build(),
+        where,
+        select: {
+          id: true,
+          uuid: true,
+        },
       });
 
-      return response;
+      const uploadedMediaUrls = await this.propertyMediaService.upload(
+        mediaToAdd,
+        responseBeforeMediaUpload.id,
+      );
+
+      const postUpdateMutation = new PropertyUpdateMutation(prisma, {}, select);
+
+      postUpdateMutation.setMediaToAdd(uploadedMediaUrls);
+
+      const responseAfterMediaUpload = await prisma.property.update({
+        ...postUpdateMutation.build(),
+        where: { uuid: responseBeforeMediaUpload.uuid },
+      });
+
+      return responseAfterMediaUpload;
     });
   }
 
@@ -133,211 +204,20 @@ export class PropertyService {
         });
       }
 
-      const response = await prisma.property.update({
-        where,
-        data: {
+      const preDeleteMutation = new PropertyDeleteMutation(
+        prisma,
+        {
           deletedAt,
-          media: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          accesses: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          details: {
-            update: {
-              data: {
-                deletedAt,
-                residentialDetails: {
-                  update: {
-                    data: {
-                      deletedAt,
-                    },
-                  },
-                },
-              },
-            },
-          },
-          folios: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
         },
         select,
+      );
+
+      const response = await prisma.property.update({
+        ...preDeleteMutation.build(),
+        where,
       });
 
       return response;
     });
-  }
-
-  private async prepareMediaForUpdatePayload(
-    cadastralPlan: GraphQLUpload,
-    mediaToAdd: GraphQLUpload[],
-    mediaToRemove: string[],
-  ): Promise<Prisma.PropertyUpdateInput> {
-    const updateData: Prisma.PropertyUpdateInput = {};
-
-    // TODO: use property updated ID to generate the key prefix
-    const uploadedMediaUrls = await this.propertyMediaService.upload(
-      mediaToAdd,
-      0,
-    );
-
-    // TODO: use property updated ID to generate the key prefix
-    const uploadedCadastralPlanUrl =
-      await this.propertyMediaService.uploadCadastralPlan(cadastralPlan, 0);
-
-    if (uploadedCadastralPlanUrl) {
-      updateData.cadastralPlan = uploadedCadastralPlanUrl;
-    }
-
-    if (!isEmpty(uploadedMediaUrls)) {
-      updateData.media.create = uploadedMediaUrls.map((url) => ({
-        url,
-      }));
-    }
-
-    if (!isEmpty(mediaToRemove)) {
-      updateData.media.updateMany = {
-        where: {
-          uuid: {
-            in: mediaToRemove,
-          },
-        },
-        data: {
-          deletedAt: new Date(),
-        },
-      };
-    }
-
-    return updateData;
-  }
-
-  private async prepareCreatePayload(
-    data: PropertyCreateInput,
-    user: AuthUser,
-  ): Promise<Prisma.PropertyCreateInput> {
-    const { media, ...propertyData } = data;
-
-    // TODO: use property created ID to generate the key prefix
-    const uploadedMediaUrls = await this.propertyMediaService.upload(media, 0);
-
-    const createData: Prisma.PropertyCreateInput = {
-      ...propertyData,
-      accesses: {
-        create: {
-          status: InviteStatus.ACCEPTED,
-          agent: {
-            connect: {
-              uuid: getCreatorUuid(user),
-            },
-          },
-        },
-      },
-      media: {
-        create: uploadedMediaUrls.map((url) => ({
-          url,
-        })),
-      },
-      details: {
-        create: {
-          address: {
-            create: {},
-          },
-        },
-      },
-    };
-
-    if (data.details) {
-      createData.details = {
-        create: {
-          ...data.details,
-          address: {
-            create: data.details.address,
-          },
-        },
-      };
-    }
-
-    return createData;
-  }
-
-  private async prepareUpdatePayload(
-    data: PropertyUpdateInput,
-  ): Promise<Prisma.PropertyUpdateInput> {
-    const {
-      mediaToAdd,
-      mediaToRemove,
-      foliosToAdd,
-      foliosToRemove,
-      cadastralPlan,
-      ...propertyData
-    } = data;
-
-    const updateData: Prisma.PropertyUpdateInput = {
-      ...propertyData,
-      media: {},
-      details: {
-        update: {
-          data: {
-            ...data.details,
-            address: {
-              update: data.details.address,
-            },
-            residentialDetails: {},
-          },
-        },
-      },
-    };
-
-    if (data.details.residentialDetails) {
-      updateData.details.update.data.residentialDetails = {
-        update: data.details.residentialDetails,
-      };
-    }
-
-    if (foliosToAdd && foliosToAdd.length > 0) {
-      updateData.folios = {
-        create: data.foliosToAdd.map((folio) => ({
-          folio,
-        })),
-      };
-    }
-
-    if (foliosToRemove && foliosToRemove.length > 0) {
-      updateData.folios = {
-        updateMany: {
-          where: {
-            uuid: {
-              in: data.foliosToRemove,
-            },
-          },
-          data: {
-            deletedAt: new Date(),
-          },
-        },
-      };
-    }
-
-    const mediaData = await this.prepareMediaForUpdatePayload(
-      cadastralPlan,
-      mediaToAdd,
-      mediaToRemove,
-    );
-
-    return deepMerge(updateData, mediaData);
   }
 }
