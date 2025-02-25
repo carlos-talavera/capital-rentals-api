@@ -9,7 +9,12 @@ import { AgentCreateInput, AgentWhereUniqueInput } from '@/api/agents/dto';
 import { EntityCreateInput } from '@/api/entities/dto';
 import { EntityService } from '@/api/entities/entity.service';
 import { Entity, EntitySelect } from '@/api/entities/models';
+import {
+  EntityCreateMutation,
+  EntityUpdateMutation,
+} from '@/api/entities/mutations';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
+import { UserCreateMutation, UserUpdateMutation } from '@/api/users/mutations';
 import { UserValidator } from '@/api/users/user.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
@@ -20,12 +25,7 @@ import {
   getRealtorProfession,
 } from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import {
-  ConnectionType,
-  EntityType,
-  InviteStatus,
-  Prisma,
-} from '@prisma/client';
+import { ConnectionType, InviteStatus, Prisma } from '@prisma/client';
 
 @Injectable()
 export class AgencyService {
@@ -67,15 +67,40 @@ export class AgencyService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.ensureAgencyIsUpdatable(prisma, where, user);
 
-      const updateData = await this.prepareUpdatePayload(data);
+      const { avatar, ...updateData } = data;
 
-      const response = await prisma.entity.update({
-        where,
-        data: updateData,
+      const preUpdateMutation = new EntityUpdateMutation(
+        prisma,
+        updateData,
         select,
+      );
+
+      preUpdateMutation.setAddress(data.address);
+
+      const responseBeforeAvatarUpload = await prisma.entity.update({
+        ...preUpdateMutation.build(),
+        where,
+        select: {
+          id: true,
+          uuid: true,
+        },
       });
 
-      return response;
+      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+        avatar,
+        responseBeforeAvatarUpload.id,
+      );
+
+      const postUpdateMutation = new EntityUpdateMutation(prisma, {}, select);
+
+      postUpdateMutation.setAvatar(uploadedAvatarUrl);
+
+      const responseAfterAvatarUpload = await prisma.entity.update({
+        ...postUpdateMutation.build(),
+        where: { uuid: responseBeforeAvatarUpload.uuid },
+      });
+
+      return responseAfterAvatarUpload;
     });
   }
 
@@ -110,59 +135,53 @@ export class AgencyService {
   ): Promise<AgentWhereUniqueInput> {
     await this.userValidator.ensureIsCreatable(prisma, data);
 
-    const createData = await this.prepareOwnerAgentCreatePayload(prisma, data);
+    const {
+      entity: { avatar, ...entity },
+      ...createData
+    } = data;
 
-    const ownerAgent = await prisma.user.create({
-      data: createData,
+    const realtorProfession = await getRealtorProfession(prisma);
+
+    const preCreateMutation = new UserCreateMutation(prisma, {
+      ...createData,
+      profession: realtorProfession,
+    });
+
+    preCreateMutation.setEntity(entity);
+
+    const responseBeforeAvatarUpload = await prisma.user.create({
+      ...preCreateMutation.build(),
       select: {
+        uuid: true,
         entity: {
           select: {
-            uuid: true,
+            id: true,
           },
         },
       },
     });
 
-    return {
-      uuid: ownerAgent.entity.uuid,
-    };
-  }
-
-  private async prepareOwnerAgentCreatePayload(
-    prisma: PrismaTransactionClient,
-    data: AgentCreateInput,
-  ): Promise<Prisma.UserCreateInput> {
-    const { entity, email, ...userData } = data;
-
-    // TODO: use Agency created ID to generate the key prefix
-    const ownerAgentAvatarUrl = await this.entityService.uploadAvatar(
-      entity.avatar,
-      0,
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+      avatar,
+      responseBeforeAvatarUpload.entity.id,
     );
 
-    const realtorProfession = await getRealtorProfession(prisma);
+    const postCreateMutation = new UserUpdateMutation(
+      prisma,
+      {},
+      { entity: { select: { uuid: true } } },
+    );
 
-    const createData: Prisma.UserCreateInput = {
-      ...userData,
-      email,
-      isVerified: true, // TODO: change this when we have a verification process
-      entity: {
-        create: {
-          ...entity,
-          type: EntityType.AGENT,
-          address: {
-            create: entity.address,
-          },
-          profession: realtorProfession,
-        },
-      },
+    postCreateMutation.setEntityAvatar(uploadedAvatarUrl);
+
+    const responseAfterAvatarUpload = await prisma.user.update({
+      ...postCreateMutation.build(),
+      where: { uuid: responseBeforeAvatarUpload.uuid },
+    });
+
+    return {
+      uuid: responseAfterAvatarUpload.entity.uuid,
     };
-
-    if (ownerAgentAvatarUrl) {
-      createData.entity.create.avatar = ownerAgentAvatarUrl;
-    }
-
-    return createData;
   }
 
   private async createAgencyEntity(
@@ -171,33 +190,44 @@ export class AgencyService {
   ): Promise<AgencyWhereUniqueInput> {
     await this.agencyValidator.ensureIsCreatable(prisma, data);
 
-    const agencyEntityData = await this.prepareAgencyCreatePayload(
-      prisma,
-      data,
+    const { avatar, ...createData } = data;
+
+    const realtorProfession = await getRealtorProfession(prisma);
+
+    const preCreateMutation = new EntityCreateMutation(prisma, createData, {
+      id: true,
+      uuid: true,
+    });
+
+    preCreateMutation
+      .setAgencyType()
+      .setAddress(data.address)
+      .setProfession(realtorProfession);
+
+    const responseBeforeAvatarUpload = await prisma.entity.create(
+      preCreateMutation.build(),
     );
 
-    const agencyEntity = await prisma.entity.create({
-      data: agencyEntityData,
+    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+      avatar,
+      responseBeforeAvatarUpload.id,
+    );
+
+    const postCreateMutation = new EntityUpdateMutation(
+      prisma,
+      {},
+      { uuid: true },
+    );
+
+    postCreateMutation.setAvatar(uploadedAvatarUrl);
+
+    const responseAfterAvatarUpload = await prisma.entity.update({
+      ...postCreateMutation.build(),
+      where: { uuid: responseBeforeAvatarUpload.uuid },
     });
 
     return {
-      uuid: agencyEntity.uuid,
-    };
-  }
-
-  private async prepareAgencyCreatePayload(
-    prisma: PrismaTransactionClient,
-    data: EntityCreateInput,
-  ): Promise<Prisma.EntityCreateInput> {
-    const realtorProfession = await getRealtorProfession(prisma);
-
-    return {
-      ...data,
-      type: EntityType.AGENCY,
-      address: {
-        create: data.address,
-      },
-      profession: realtorProfession,
+      uuid: responseAfterAvatarUpload.uuid,
     };
   }
 
@@ -231,28 +261,5 @@ export class AgencyService {
     if (!owner) {
       throw new ForbiddenException('You are not the owner of the agency');
     }
-  }
-
-  private async prepareUpdatePayload(
-    data: AgencyUpdateInput,
-  ): Promise<Prisma.EntityUpdateInput> {
-    const updateData: Prisma.EntityUpdateInput = {
-      ...data,
-      address: {
-        update: data.address,
-      },
-    };
-
-    // TODO: use Agency updated ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(
-      data.avatar,
-      0,
-    );
-
-    if (uploadedAvatarUrl) {
-      updateData.avatar = uploadedAvatarUrl;
-    }
-
-    return updateData;
   }
 }
