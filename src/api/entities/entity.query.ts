@@ -1,3 +1,4 @@
+import type { Address } from '@/api/addresses/models';
 import type {
   EntityCreateInput,
   EntityOrderByInput,
@@ -52,6 +53,12 @@ export class EntityQuery extends BaseQuery<
     if (this.select.connectionOf) {
       this.filterByNonDeletedConnectionOf();
     }
+  }
+
+  public selectAddress(fields: (keyof Address)[]): this {
+    this.buildDeepSelect('address', fields);
+
+    return this;
   }
 
   public filterByLeadType(): this {
