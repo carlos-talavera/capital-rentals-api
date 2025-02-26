@@ -1,7 +1,12 @@
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
+import {
+  EntityCreateMutation,
+  EntityUpdateMutation,
+} from '@/api/entities/mutations';
+import { EntityDeleteMutation } from '@/api/entities/mutations/entity-delete.mutation';
+import { PropertyDeleteMutation } from '@/api/properties/mutations';
 import { PropertyQuery } from '@/api/properties/property.query';
-import { PropertyMediaService } from '@/api/property-media/property-media.service';
 import {
   PropertyOwnerArgs,
   PropertyOwnerCreateInput,
@@ -16,16 +21,13 @@ import {
 import { PropertyOwnerValidator } from '@/api/property-owners/property-owner.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { getCreatorUuid } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { EntityType, InviteStatus, Prisma } from '@prisma/client';
 
 @Injectable()
 export class PropertyOwnerService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly entityService: EntityService,
-    private readonly propertyMediaService: PropertyMediaService,
     private readonly propertyOwnerValidator: PropertyOwnerValidator,
   ) {}
 
@@ -59,14 +61,37 @@ export class PropertyOwnerService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.propertyOwnerValidator.ensureIsCreatable(prisma, data, user);
 
-      const createData = await this.prepareCreatePayload(data, user);
+      const { avatar, address, profession, ...createData } = data;
 
-      const response = await prisma.entity.create({
-        data: createData,
-        select,
+      const preCreateMutation = new EntityCreateMutation(prisma, createData, {
+        id: true,
       });
 
-      return response;
+      preCreateMutation
+        .setOwnerType()
+        .setAddress(address)
+        .setProfession(profession)
+        .setCreatedBy();
+
+      const responseBeforeAvatarUpload = await prisma.entity.create(
+        preCreateMutation.build(),
+      );
+
+      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+        avatar,
+        responseBeforeAvatarUpload.id,
+      );
+
+      const postCreateMutation = new EntityUpdateMutation(prisma, {}, select);
+
+      postCreateMutation.setAvatar(uploadedAvatarUrl);
+
+      const responseAfterAvatarUpload = await prisma.entity.update({
+        ...postCreateMutation.build(),
+        where: { id: responseBeforeAvatarUpload.id },
+      });
+
+      return responseAfterAvatarUpload;
     });
   }
 
@@ -79,15 +104,34 @@ export class PropertyOwnerService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.propertyOwnerValidator.ensureIsUpdatable(prisma, where, user);
 
-      const updateData = await this.prepareUpdatePayload(data);
+      const { avatar, address, profession, ...updateData } = data;
 
-      const response = await prisma.entity.update({
-        where,
-        data: updateData,
-        select,
+      const preUpdateMutation = new EntityUpdateMutation(prisma, updateData, {
+        id: true,
       });
 
-      return response;
+      preUpdateMutation.setAddress(address).setProfession(profession);
+
+      const responseBeforeAvatarUpload = await prisma.entity.update({
+        ...preUpdateMutation.build(),
+        where,
+      });
+
+      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+        avatar,
+        responseBeforeAvatarUpload.id,
+      );
+
+      const postUpdateMutation = new EntityUpdateMutation(prisma, {}, select);
+
+      postUpdateMutation.setAvatar(uploadedAvatarUrl);
+
+      const responseAfterAvatarUpload = await prisma.entity.update({
+        ...postUpdateMutation.build(),
+        where: { id: responseBeforeAvatarUpload.id },
+      });
+
+      return responseAfterAvatarUpload;
     });
   }
 
@@ -109,50 +153,25 @@ export class PropertyOwnerService {
 
       const properties = await prisma.property.findMany(propertyQuery.build());
 
-      // TODO: check how to avoid duplicating code here without causing a circular dependency
+      const propertyDeleteMutation = new PropertyDeleteMutation(
+        prisma,
+        { deletedAt },
+        select,
+      );
+
+      propertyDeleteMutation
+        .setMedia()
+        .setAccesses()
+        .setDetails()
+        .setResidentialDetails()
+        .setFolios();
+
+      // TODO: add setTransactions() when transaction mutation is implemented
       for (const property of properties) {
         await prisma.property.update({
           where: { uuid: property.uuid },
           data: {
-            deletedAt,
-            media: {
-              updateMany: {
-                where: {},
-                data: {
-                  deletedAt,
-                },
-              },
-            },
-            accesses: {
-              updateMany: {
-                where: {},
-                data: {
-                  deletedAt,
-                },
-              },
-            },
-            details: {
-              update: {
-                data: {
-                  deletedAt,
-                  residentialDetails: {
-                    update: {
-                      data: {
-                        deletedAt,
-                      },
-                    },
-                  },
-                },
-              },
-            },
-            folios: {
-              updateMany: {
-                where: {},
-                data: {
-                  deletedAt,
-                },
-              },
-            },
+            ...propertyDeleteMutation.build(),
             transactions: {
               updateMany: {
                 where: {},
@@ -166,125 +185,23 @@ export class PropertyOwnerService {
         });
       }
 
+      const preDeleteMutation = new EntityDeleteMutation(
+        prisma,
+        { deletedAt },
+        select,
+      );
+
+      await preDeleteMutation.setAddressIfExists();
+
+      preDeleteMutation.setConnections();
+
       // TODO: check if offers should be deleted as well
       const response = await prisma.entity.update({
+        ...preDeleteMutation.build(),
         where,
-        data: {
-          deletedAt,
-          address: {
-            update: {
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          connections: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-        },
-        select,
       });
 
       return response;
     });
-  }
-
-  private async prepareCreatePayload(
-    data: PropertyOwnerCreateInput,
-    user: AuthUser,
-  ): Promise<Prisma.EntityCreateInput> {
-    const { property, avatar, ...ownerData } = data;
-
-    // TODO: use property created ID to generate the key prefix
-    const uploadedMediaUrls = await this.propertyMediaService.upload(
-      property.media,
-      0,
-    );
-
-    // TODO: use property owner created ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
-
-    const creatorUuid = getCreatorUuid(user);
-
-    const createData: Prisma.EntityCreateInput = {
-      ...ownerData,
-      type: EntityType.OWNER,
-      address: {
-        create: ownerData.address,
-      },
-      createdBy: {
-        connect: {
-          uuid: creatorUuid,
-        },
-      },
-      properties: {
-        create: {
-          ...property,
-          accesses: {
-            create: {
-              status: InviteStatus.ACCEPTED,
-              agent: {
-                connect: {
-                  uuid: creatorUuid,
-                },
-              },
-            },
-          },
-          media: {
-            create: uploadedMediaUrls.map((url) => ({
-              url,
-            })),
-          },
-          details: {},
-        },
-      },
-    };
-
-    if (data.property.details) {
-      createData.properties.create = {
-        ...(createData.properties.create as Prisma.PropertyCreateInput),
-        details: {
-          create: {
-            ...property.details,
-            address: {
-              create: property.details.address,
-            },
-          },
-        },
-      };
-    }
-
-    if (uploadedAvatarUrl) {
-      createData.avatar = uploadedAvatarUrl;
-    }
-
-    return createData;
-  }
-
-  private async prepareUpdatePayload(
-    data: PropertyOwnerUpdateInput,
-  ): Promise<Prisma.EntityUpdateInput> {
-    const { avatar, ...ownerData } = data;
-
-    const updateData: Prisma.EntityUpdateInput = {
-      ...ownerData,
-      address: {
-        update: data.address,
-      },
-    };
-
-    // TODO: use property owner updated ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
-
-    if (uploadedAvatarUrl) {
-      updateData.avatar = uploadedAvatarUrl;
-    }
-
-    return updateData;
   }
 }
