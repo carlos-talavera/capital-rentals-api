@@ -7,6 +7,7 @@ import type {
   PropertyWhereUniqueInput,
 } from '@/api/properties/dto';
 import type { PropertySelect } from '@/api/properties/models';
+import type { Transaction } from '@/api/transactions/models';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseQuery } from '@/shared/queries/base';
 import type { QueryOptions } from '@/shared/types';
@@ -40,6 +41,12 @@ export class PropertyQuery extends BaseQuery<
 
   public selectOwner(fields: (keyof Entity)[]): this {
     this.buildDeepSelect('owner', fields);
+
+    return this;
+  }
+
+  public selectTransactions(fields: (keyof Transaction)[]): this {
+    this.buildDeepSelect('transactions', fields);
 
     return this;
   }

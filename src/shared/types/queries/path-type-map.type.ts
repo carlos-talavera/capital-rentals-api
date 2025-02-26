@@ -4,6 +4,7 @@ import type { Entity } from '@/api/entities/models';
 import type { Offer } from '@/api/offers/models';
 import type { Profession } from '@/api/professions/models';
 import type { PropertyDetail } from '@/api/property-details/models';
+import type { Transaction } from '@/api/transactions/models';
 
 export type PathTypeMap = {
   createdBy: Entity;
@@ -18,4 +19,5 @@ export type PathTypeMap = {
   interestDetails: PropertyDetail;
   'details.address': Address;
   address: Address;
+  transactions: Transaction;
 };
