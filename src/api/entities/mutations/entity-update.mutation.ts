@@ -28,7 +28,9 @@ export class EntityUpdateMutation extends BaseMutation<
   public setAddress(address: EntityUpdateInput['address']): this {
     return this.merge({
       address: {
-        update: address,
+        update: {
+          data: address,
+        },
       },
     });
   }
