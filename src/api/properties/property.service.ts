@@ -212,6 +212,13 @@ export class PropertyService {
         select,
       );
 
+      preDeleteMutation
+        .setMedia()
+        .setAccesses()
+        .setDetails()
+        .setResidentialDetails()
+        .setFolios();
+
       const response = await prisma.property.update({
         ...preDeleteMutation.build(),
         where,
