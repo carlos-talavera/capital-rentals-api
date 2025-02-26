@@ -10,19 +10,18 @@ import {
   TransactionWhereUniqueInput,
 } from '@/api/transactions/dto';
 import { Transaction, TransactionSelect } from '@/api/transactions/models';
+import {
+  TransactionCreateMutation,
+  TransactionDeleteMutation,
+  TransactionUpdateMutation,
+} from '@/api/transactions/mutations';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { TransactionValidator } from '@/api/transactions/transaction.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import {
-  OfferStatus,
-  ParticipantAccessLevel,
-  ParticipantStatus,
-  Prisma,
-  TransactionStatus,
-} from '@prisma/client';
+import { OfferStatus } from '@prisma/client';
 
 @Injectable()
 export class TransactionService {
@@ -69,38 +68,24 @@ export class TransactionService {
         user,
       );
 
-      // TODO: create CRON Job to check if the transaction has expired, or create expireTransactions method
-      const { price, expireAt, ...transactionData } = data;
+      const { property, price, expireAt, ...transactionData } = data;
 
-      const response = await prisma.transaction.create({
-        data: {
-          ...transactionData,
-          expireAt: new Date(expireAt),
-          offers: {
-            create: {
-              ...price,
-              entity: {
-                connect: {
-                  uuid: propertyOwner.uuid,
-                },
-              },
-            },
-          },
-          participants: {
-            create: {
-              entity: {
-                connect: {
-                  uuid: user.entity.uuid,
-                },
-              },
-              accessLevel: ParticipantAccessLevel.FULL,
-              feePercentage: 100,
-              status: ParticipantStatus.ACCEPTED,
-            },
-          },
-        },
+      const preCreateMutation = new TransactionCreateMutation(
+        prisma,
+        transactionData,
         select,
-      });
+        user,
+      );
+
+      preCreateMutation
+        .setExpireAt(expireAt)
+        .setProperty(property)
+        .setPrice(price, { uuid: propertyOwner.uuid })
+        .setParticipants();
+
+      const response = await prisma.transaction.create(
+        preCreateMutation.build(),
+      );
 
       return response;
     });
@@ -115,19 +100,24 @@ export class TransactionService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.transactionValidator.ensureIsUpdatable(prisma, where, user);
 
-      const updateData = await this.prepareUpdatePayload(
+      const { expireAt, price, ...updateData } = data;
+
+      const preUpdateMutation = new TransactionUpdateMutation(
         prisma,
-        data,
-        where,
-        user,
+        updateData,
+        select,
       );
+
+      preUpdateMutation.setExpireAt(expireAt);
+
+      await preUpdateMutation.setPrice(price, where);
+      await preUpdateMutation.setCanceledOffers(where);
 
       if (data.price) await this.cancelPreviousOwnerOffer(prisma, where, user);
 
       const response = await prisma.transaction.update({
+        ...preUpdateMutation.build(),
         where,
-        data: updateData,
-        select,
       });
 
       return response;
@@ -144,28 +134,17 @@ export class TransactionService {
 
       const deletedAt = new Date();
 
-      const response = await prisma.transaction.update({
-        where,
-        data: {
-          offers: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          participants: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          deletedAt,
-        },
+      const preDeleteMutation = new TransactionDeleteMutation(
+        prisma,
+        { deletedAt },
         select,
+      );
+
+      preDeleteMutation.setOffers().setParticipants();
+
+      const response = await prisma.transaction.update({
+        ...preDeleteMutation.build(),
+        where,
       });
 
       return response;
@@ -222,66 +201,5 @@ export class TransactionService {
         },
       },
     });
-  }
-
-  private async prepareUpdatePayload(
-    prisma: PrismaTransactionClient,
-    data: TransactionUpdateInput,
-    where: TransactionWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<Prisma.TransactionUpdateInput> {
-    const { price, expireAt, ...transactionData } = data;
-
-    const activeOffersQuery = new OfferQuery(
-      ['uuid'],
-      { transaction: { uuid: where.uuid } },
-      user,
-    );
-    activeOffersQuery.filterByActive();
-
-    const activeOffers = await prisma.offer.findMany(activeOffersQuery.build());
-
-    const offerUpdateData: Prisma.OfferUpdateInput = {};
-
-    if (transactionData.status === TransactionStatus.CANCELED)
-      offerUpdateData.status = OfferStatus.CANCELED;
-
-    const updateData: Prisma.TransactionUpdateInput = {
-      ...transactionData,
-      offers: {
-        updateMany: {
-          where: {
-            uuid: {
-              in: activeOffers.map((offer) => offer.uuid),
-            },
-          },
-          data: offerUpdateData,
-        },
-      },
-    };
-
-    if (expireAt) updateData.expireAt = new Date(expireAt);
-
-    if (price) {
-      const ownerOfferQuery = new OfferQuery(
-        ['uuid'],
-        { transaction: { uuid: where.uuid } },
-        user,
-      );
-      ownerOfferQuery.selectEntity(['uuid']).filterByPropertyOwnerType();
-
-      const ownerOffer = await prisma.offer.findFirst(ownerOfferQuery.build());
-
-      updateData.offers.create = {
-        ...price,
-        entity: {
-          connect: {
-            uuid: ownerOffer.entity.uuid,
-          },
-        },
-      };
-    }
-
-    return updateData;
   }
 }
