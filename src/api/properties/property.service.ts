@@ -14,6 +14,7 @@ import {
 import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyValidator } from '@/api/properties/property.validator';
 import { PropertyMediaService } from '@/api/property-media/property-media.service';
+import { TransactionDeleteMutation } from '@/api/transactions/mutations';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
@@ -177,29 +178,15 @@ export class PropertyService {
         transactionQuery.build(),
       );
 
+      const transactionDeleteMutation = new TransactionDeleteMutation(prisma, {
+        deletedAt,
+      });
+
       for (const transaction of transactions) {
         await prisma.transaction.update({
+          ...transactionDeleteMutation.build(),
           where: {
             uuid: transaction.uuid,
-          },
-          data: {
-            offers: {
-              updateMany: {
-                where: {},
-                data: {
-                  deletedAt,
-                },
-              },
-            },
-            participants: {
-              updateMany: {
-                where: {},
-                data: {
-                  deletedAt,
-                },
-              },
-            },
-            deletedAt,
           },
         });
       }
