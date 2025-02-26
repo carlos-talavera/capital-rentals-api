@@ -7,11 +7,13 @@ import {
 import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
 import { LeadInterestValidator } from '@/api/lead-interests/lead-interest.validator';
 import { LeadInterest, LeadInterestSelect } from '@/api/lead-interests/models';
+import {
+  LeadInterestCreateMutation,
+  LeadInterestUpdateMutation,
+} from '@/api/lead-interests/mutations';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { formatCitiesForConnection } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class LeadInterestService {
@@ -38,12 +40,28 @@ export class LeadInterestService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.leadInterestValidator.ensureIsCreatable(prisma, data, user);
 
-      const createData = this.prepareCreatePayload(data);
+      const {
+        interestDetails: { residentialDetails, ...interestDetails },
+        cities,
+        moveInDate,
+        ...createData
+      } = data;
 
-      const response = await prisma.entityInterest.create({
-        data: createData,
+      const preCreateMutation = new LeadInterestCreateMutation(
+        prisma,
+        createData,
         select,
-      });
+      );
+
+      preCreateMutation
+        .setMoveInDate(moveInDate)
+        .setInterestDetails(interestDetails)
+        .setCities(cities)
+        .setInterestDetailsResidentialDetails(residentialDetails);
+
+      const response = await prisma.entityInterest.create(
+        preCreateMutation.build(),
+      );
 
       return response;
     });
@@ -63,12 +81,30 @@ export class LeadInterestService {
         data,
       );
 
-      const updateData = this.prepareUpdatePayload(data);
+      const {
+        interestDetails: { residentialDetails, ...interestDetails },
+        citiesToAdd,
+        citiesToRemove,
+        moveInDate,
+        ...updateData
+      } = data;
+
+      const preUpdateMutation = new LeadInterestUpdateMutation(
+        prisma,
+        updateData,
+        select,
+      );
+
+      preUpdateMutation
+        .setMoveInDate(moveInDate)
+        .setInterestDetails(interestDetails)
+        .setCitiesToAdd(citiesToAdd)
+        .setCitiesToRemove(citiesToRemove)
+        .setInterestDetailsResidentialDetails(residentialDetails);
 
       const response = await prisma.entityInterest.update({
+        ...preUpdateMutation.build(),
         where,
-        data: updateData,
-        select,
       });
 
       return response;
@@ -109,77 +145,5 @@ export class LeadInterestService {
 
       return response;
     });
-  }
-
-  private prepareCreatePayload(
-    data: LeadInterestCreateInput,
-  ): Prisma.EntityInterestCreateInput {
-    const { interestDetails, cities, moveInDate, ...interestData } = data;
-
-    const createData: Prisma.EntityInterestCreateInput = {
-      ...interestData,
-      moveInDate: new Date(moveInDate),
-      interestDetails: {
-        create: {
-          ...interestDetails,
-          residentialDetails: {},
-        },
-      },
-      cities: {
-        create: formatCitiesForConnection(cities),
-      },
-    };
-
-    if (interestDetails.residentialDetails) {
-      createData.interestDetails.create.residentialDetails = {
-        create: interestDetails.residentialDetails,
-      };
-    }
-
-    return createData;
-  }
-
-  private prepareUpdatePayload(
-    data: LeadInterestUpdateInput,
-  ): Prisma.EntityInterestUpdateInput {
-    const {
-      interestDetails,
-      citiesToAdd,
-      citiesToRemove,
-      moveInDate,
-      ...interestData
-    } = data;
-
-    const updateData: Prisma.EntityInterestUpdateInput = {
-      ...interestData,
-      moveInDate: new Date(moveInDate),
-      interestDetails: {
-        update: {
-          data: {
-            ...interestDetails,
-            address: {
-              update: interestDetails.address,
-            },
-            residentialDetails: {},
-          },
-        },
-      },
-      cities: {
-        deleteMany: {
-          cityId: {
-            in: citiesToRemove,
-          },
-        },
-        create: formatCitiesForConnection(citiesToAdd),
-      },
-    };
-
-    if (interestDetails.residentialDetails) {
-      updateData.interestDetails.update.data.residentialDetails = {
-        update: interestDetails.residentialDetails,
-      };
-    }
-
-    return updateData;
   }
 }
