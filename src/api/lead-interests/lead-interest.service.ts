@@ -110,40 +110,4 @@ export class LeadInterestService {
       return response;
     });
   }
-
-  public async delete(
-    where: LeadInterestWhereUniqueInput,
-    { select }: LeadInterestSelect,
-    user: AuthUser,
-  ): Promise<LeadInterest> {
-    return this.prismaService.$transaction(async (prisma) => {
-      await this.leadInterestValidator.ensureIsUpdatable(prisma, where, user);
-
-      const deletedAt = new Date();
-
-      const response = await prisma.entityInterest.update({
-        where,
-        data: {
-          deletedAt,
-          interestDetails: {
-            update: {
-              data: {
-                deletedAt,
-                residentialDetails: { update: { data: { deletedAt } } },
-              },
-            },
-          },
-          cities: {
-            updateMany: {
-              where: {},
-              data: { deletedAt },
-            },
-          },
-        },
-        select,
-      });
-
-      return response;
-    });
-  }
 }
