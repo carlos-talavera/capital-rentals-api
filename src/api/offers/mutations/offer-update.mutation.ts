@@ -11,10 +11,7 @@ export class OfferUpdateMutation extends BaseMutation<
 > {
   constructor(
     prisma: PrismaTransactionClient,
-    data: Omit<
-      OfferUpdateInput,
-      'moveInDate' | 'citiesToAdd' | 'citiesToRemove' | 'interestDetails'
-    >,
+    data: OfferUpdateInput,
     select?: OfferSelect['select'],
     user?: AuthUser,
   ) {
