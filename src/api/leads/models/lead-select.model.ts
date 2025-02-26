@@ -17,7 +17,7 @@ interface LeadPrismaSelect {
   avatar?: boolean;
   identityNumber?: boolean;
   createdBy?: EntitySelect;
-  address: AddressSelect;
+  address?: AddressSelect;
   profession?: ProfessionSelect;
   interests?: LeadInterestSelect;
   offers?: OfferSelect;
