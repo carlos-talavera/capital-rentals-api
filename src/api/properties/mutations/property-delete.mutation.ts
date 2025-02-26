@@ -67,26 +67,38 @@ export class PropertyDeleteMutation extends BaseMutation<
   }
 
   public setAddress(): this {
-    if (!this.data.details) {
-      this.data.details = { update: { data: { address: {} } } };
-    }
-
-    this.data.details.update.data.address.update = {
-      deletedAt: this.data.deletedAt,
-    };
-
-    return this;
+    return this.merge({
+      details: {
+        update: {
+          data: {
+            address: {
+              update: {
+                data: {
+                  deletedAt: this.data.deletedAt,
+                },
+              },
+            },
+          },
+        },
+      },
+    });
   }
 
   public setResidentialDetails(): this {
-    if (!this.data.details) {
-      this.data.details = { update: { data: { residentialDetails: {} } } };
-    }
-
-    this.data.details.update.data.residentialDetails.update = {
-      deletedAt: this.data.deletedAt,
-    };
-
-    return this;
+    return this.merge({
+      details: {
+        update: {
+          data: {
+            residentialDetails: {
+              update: {
+                data: {
+                  deletedAt: this.data.deletedAt,
+                },
+              },
+            },
+          },
+        },
+      },
+    });
   }
 }

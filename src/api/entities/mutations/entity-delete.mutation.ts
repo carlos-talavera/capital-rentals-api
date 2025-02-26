@@ -4,6 +4,7 @@ import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
 import { type Prisma } from '@prisma/client';
+import { isEmpty } from 'lodash';
 
 export class EntityDeleteMutation extends BaseMutation<
   Prisma.EntityUpdateInput,
@@ -51,7 +52,7 @@ export class EntityDeleteMutation extends BaseMutation<
 
     const entity = await this.prisma.entity.findFirst(query.build());
 
-    if (!entity.address) {
+    if (isEmpty(entity?.address)) {
       return this;
     }
 

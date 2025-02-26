@@ -4,6 +4,7 @@ import type { UserSelect } from '@/api/users/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
 import type { Prisma } from '@prisma/client';
+import { isEmpty } from 'lodash';
 
 export class UserUpdateMutation extends BaseMutation<
   Prisma.UserUpdateInput,
@@ -18,7 +19,7 @@ export class UserUpdateMutation extends BaseMutation<
   }
 
   public setEntity(entity: Omit<UserUpdateInput['entity'], 'avatar'>): this {
-    if (!entity) {
+    if (isEmpty(entity)) {
       return this;
     }
 

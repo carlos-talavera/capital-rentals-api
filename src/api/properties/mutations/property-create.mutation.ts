@@ -6,6 +6,7 @@ import type { PrismaTransactionClient } from '@/shared/types';
 import { getCreatorUuid } from '@/shared/utils';
 import type { Prisma } from '@prisma/client';
 import { InviteStatus } from '@prisma/client';
+import { isEmpty } from 'lodash';
 
 export class PropertyCreateMutation extends BaseMutation<
   Prisma.PropertyCreateInput,
@@ -38,32 +39,32 @@ export class PropertyCreateMutation extends BaseMutation<
   public setDetails(
     details: Omit<PropertyCreateInput['details'], 'address'>,
   ): this {
-    if (!details) {
+    if (isEmpty(details)) {
       return this;
     }
 
-    if (!this.data.details) {
-      this.data.details = { create: {} };
-    }
-
-    this.data.details.create = details;
-
-    return this;
+    return this.merge({
+      details: {
+        create: details,
+      },
+    });
   }
 
   public setAddress(
     address: NonNullable<PropertyCreateInput['details']>['address'],
   ): this {
-    if (!address) {
+    if (isEmpty(address)) {
       return this;
     }
 
-    if (!this.data.details) {
-      this.data.details = { create: {} };
-    }
-
-    this.data.details.create.address = { create: address };
-
-    return this;
+    return this.merge({
+      details: {
+        create: {
+          address: {
+            create: address,
+          },
+        },
+      },
+    });
   }
 }

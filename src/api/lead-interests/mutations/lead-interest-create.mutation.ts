@@ -31,9 +31,9 @@ export class LeadInterestCreateMutation extends BaseMutation<
       return this;
     }
 
-    this.data.moveInDate = new Date(moveInDate);
-
-    return this;
+    return this.merge({
+      moveInDate: new Date(moveInDate),
+    });
   }
 
   public setInterestDetails(
@@ -46,12 +46,11 @@ export class LeadInterestCreateMutation extends BaseMutation<
       return this;
     }
 
-    this.data.interestDetails = {
-      ...this.data.interestDetails,
-      create: interestDetails,
-    };
-
-    return this;
+    return this.merge({
+      interestDetails: {
+        create: interestDetails,
+      },
+    });
   }
 
   public setCities(cities: string[]): this {
@@ -59,15 +58,11 @@ export class LeadInterestCreateMutation extends BaseMutation<
       return this;
     }
 
-    if (!this.data.cities) {
-      this.data.cities = {};
-    }
-
-    this.data.cities = {
-      create: formatCitiesForConnection(cities),
-    };
-
-    return this;
+    return this.merge({
+      cities: {
+        create: formatCitiesForConnection(cities),
+      },
+    });
   }
 
   public setInterestDetailsResidentialDetails(
@@ -77,14 +72,14 @@ export class LeadInterestCreateMutation extends BaseMutation<
       return this;
     }
 
-    if (!this.data.interestDetails) {
-      this.data.interestDetails = { create: {} };
-    }
-
-    this.data.interestDetails.create.residentialDetails = {
-      create: residentialDetails,
-    };
-
-    return this;
+    return this.merge({
+      interestDetails: {
+        create: {
+          residentialDetails: {
+            create: residentialDetails,
+          },
+        },
+      },
+    });
   }
 }

@@ -28,9 +28,9 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    this.data.moveInDate = new Date(moveInDate);
-
-    return this;
+    return this.merge({
+      moveInDate: new Date(moveInDate),
+    });
   }
 
   public setInterestDetails(
@@ -43,16 +43,13 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    if (!this.data.interestDetails) {
-      this.data.interestDetails = { update: { data: {} } };
-    }
-
-    this.data.interestDetails.update.data = {
-      ...this.data.interestDetails.update.data,
-      ...interestDetails,
-    };
-
-    return this;
+    return this.merge({
+      interestDetails: {
+        update: {
+          data: interestDetails,
+        },
+      },
+    });
   }
 
   public setCitiesToAdd(cities: string[]): this {
@@ -60,13 +57,11 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    if (!this.data.cities) {
-      this.data.cities = {};
-    }
-
-    this.data.cities = { create: formatCitiesForConnection(cities) };
-
-    return this;
+    return this.merge({
+      cities: {
+        create: formatCitiesForConnection(cities),
+      },
+    });
   }
 
   public setCitiesToRemove(cities: number[]): this {
@@ -74,13 +69,11 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    if (!this.data.cities) {
-      this.data.cities = { deleteMany: {} };
-    }
-
-    this.data.cities.deleteMany = { cityId: { in: cities } };
-
-    return this;
+    return this.merge({
+      cities: {
+        deleteMany: { cityId: { in: cities } },
+      },
+    });
   }
 
   public setInterestDetailsResidentialDetails(
@@ -90,16 +83,18 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    if (!this.data.interestDetails) {
-      this.data.interestDetails = { update: { data: {} } };
-    }
-
-    this.data.interestDetails.update.data.residentialDetails = {
-      update: {
-        data: residentialDetails,
+    return this.merge({
+      interestDetails: {
+        update: {
+          data: {
+            residentialDetails: {
+              update: {
+                data: residentialDetails,
+              },
+            },
+          },
+        },
       },
-    };
-
-    return this;
+    });
   }
 }

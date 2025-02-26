@@ -25,47 +25,61 @@ export class PropertyUpdateMutation extends BaseMutation<
   }
 
   public setMediaToAdd(media: string[]): this {
-    if (!isEmpty(media)) {
-      this.data.media.create = media.map((url) => ({
-        url,
-      }));
+    if (isEmpty(media)) {
+      return this;
     }
 
-    return this;
+    return this.merge({
+      media: {
+        create: media.map((url) => ({
+          url,
+        })),
+      },
+    });
   }
 
   public setMediaToRemove(media: string[]): this {
-    if (!isEmpty(media)) {
-      this.data.media.updateMany = {
-        where: {
-          uuid: {
-            in: media,
-          },
-        },
-        data: {
-          deletedAt: new Date(),
-        },
-      };
+    if (isEmpty(media)) {
+      return this;
     }
 
-    return this;
+    return this.merge({
+      media: {
+        updateMany: {
+          where: {
+            uuid: {
+              in: media,
+            },
+          },
+          data: {
+            deletedAt: new Date(),
+          },
+        },
+      },
+    });
   }
 
   public setFoliosToAdd(folios: string[]) {
-    if (!isEmpty(folios)) {
-      this.data.folios = {
+    if (isEmpty(folios)) {
+      return this;
+    }
+
+    return this.merge({
+      folios: {
         create: folios.map((folio) => ({
           folio,
         })),
-      };
-    }
-
-    return this;
+      },
+    });
   }
 
   public setFoliosToRemove(folios: string[]) {
-    if (!isEmpty(folios)) {
-      this.data.folios = {
+    if (isEmpty(folios)) {
+      return this;
+    }
+
+    return this.merge({
+      folios: {
         updateMany: {
           where: {
             uuid: {
@@ -76,10 +90,8 @@ export class PropertyUpdateMutation extends BaseMutation<
             deletedAt: new Date(),
           },
         },
-      };
-    }
-
-    return this;
+      },
+    });
   }
 
   public setDetails(
@@ -88,50 +100,58 @@ export class PropertyUpdateMutation extends BaseMutation<
       'address' | 'residentialDetails'
     >,
   ): this {
-    if (!details) {
+    if (isEmpty(details)) {
       return this;
     }
 
-    if (!this.data.details) {
-      this.data.details = { update: { data: {} } };
-    }
-
-    this.data.details.update.data = details;
-
-    return this;
+    return this.merge({
+      details: {
+        update: {
+          data: details,
+        },
+      },
+    });
   }
 
   public setAddress(
     address: NonNullable<PropertyUpdateInput['details']>['address'],
   ): this {
-    if (!address) {
+    if (isEmpty(address)) {
       return this;
     }
 
-    if (!this.data.details) {
-      this.data.details = { update: { data: { address: {} } } };
-    }
-
-    this.data.details.update.data.address = { update: address };
-
-    return this;
+    return this.merge({
+      details: {
+        update: {
+          data: {
+            address: {
+              update: address,
+            },
+          },
+        },
+      },
+    });
   }
 
   public setResidentialDetails(
     residentialDetails: PropertyUpdateInput['details']['residentialDetails'],
   ): this {
-    if (!residentialDetails) {
+    if (isEmpty(residentialDetails)) {
       return this;
     }
 
-    if (!this.data.details) {
-      this.data.details = { update: { data: { residentialDetails: {} } } };
-    }
-
-    this.data.details.update.data.residentialDetails = {
-      update: residentialDetails,
-    };
-
-    return this;
+    return this.merge({
+      details: {
+        update: {
+          data: {
+            residentialDetails: {
+              update: {
+                data: residentialDetails,
+              },
+            },
+          },
+        },
+      },
+    });
   }
 }

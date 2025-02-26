@@ -18,11 +18,13 @@ export class OfferUpdateMutation extends BaseMutation<
     super(prisma, data, select, user);
 
     if (this.data.status === OfferStatus.ACCEPTED) {
-      this.data.transaction = {
-        update: {
-          status: TransactionStatus.RESERVED,
+      this.merge({
+        transaction: {
+          update: {
+            status: TransactionStatus.RESERVED,
+          },
         },
-      };
+      });
     }
   }
 }
