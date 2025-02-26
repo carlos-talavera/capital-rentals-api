@@ -1,6 +1,6 @@
 import type { EntityUpdateInput } from '@/api/entities/dto';
 import type { EntitySelect } from '@/api/entities/models';
-import type { ProfessionCreateOneWithoutEntitiesInput } from '@/api/professions/dto';
+import type { ProfessionUpdateOneWithoutEntitiesInput } from '@/api/professions/dto';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
@@ -34,7 +34,7 @@ export class EntityUpdateMutation extends BaseMutation<
   }
 
   public setProfession(
-    profession: ProfessionCreateOneWithoutEntitiesInput,
+    profession: ProfessionUpdateOneWithoutEntitiesInput,
   ): this {
     return this.merge({
       profession,
