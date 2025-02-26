@@ -5,6 +5,7 @@ import {
   OfferWhereUniqueInput,
 } from '@/api/offers/dto';
 import { Offer, OfferSelect } from '@/api/offers/models';
+import { OfferUpdateMutation } from '@/api/offers/mutations';
 import { OfferQuery } from '@/api/offers/offer.query';
 import { OfferValidator } from '@/api/offers/offer.validator';
 import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
@@ -13,7 +14,7 @@ import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { OfferStatus, Prisma, TransactionStatus } from '@prisma/client';
+import { OfferStatus } from '@prisma/client';
 
 @Injectable()
 export class OfferService {
@@ -74,12 +75,11 @@ export class OfferService {
         await this.rejectActiveOffers(prisma, data.transaction.connect, user);
       }
 
-      const updateData = this.prepareUpdatePayload(data);
+      const preUpdateMutation = new OfferUpdateMutation(prisma, data, select);
 
       const response = await prisma.offer.update({
+        ...preUpdateMutation.build(),
         where,
-        data: updateData,
-        select,
       });
 
       return response;
@@ -172,21 +172,5 @@ export class OfferService {
     query.sortByLatest();
 
     return prisma.offer.findFirst(query.build());
-  }
-
-  private prepareUpdatePayload(
-    data: OfferUpdateInput,
-  ): Prisma.OfferUpdateInput {
-    const updateData: Prisma.OfferUpdateInput = data;
-
-    if (updateData.status === OfferStatus.ACCEPTED) {
-      updateData.transaction = {
-        update: {
-          status: TransactionStatus.RESERVED,
-        },
-      };
-    }
-
-    return updateData;
   }
 }
