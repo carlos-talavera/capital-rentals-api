@@ -19,6 +19,7 @@ import {
   PropertyOwnerSelect,
 } from '@/api/property-owners/models';
 import { PropertyOwnerValidator } from '@/api/property-owners/property-owner.validator';
+import { TransactionDeleteMutation } from '@/api/transactions/mutations';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
@@ -151,6 +152,8 @@ export class PropertyOwnerService {
         user,
       );
 
+      propertyQuery.selectTransactions(['uuid']);
+
       const properties = await prisma.property.findMany(propertyQuery.build());
 
       const propertyDeleteMutation = new PropertyDeleteMutation(
@@ -166,23 +169,24 @@ export class PropertyOwnerService {
         .setResidentialDetails()
         .setFolios();
 
-      // TODO: add setTransactions() when transaction mutation is implemented
+      const transactionDeleteMutation = new TransactionDeleteMutation(prisma, {
+        deletedAt,
+      });
+
+      transactionDeleteMutation.setOffers().setParticipants();
+
       for (const property of properties) {
         await prisma.property.update({
+          ...propertyDeleteMutation.build(),
           where: { uuid: property.uuid },
-          data: {
-            ...propertyDeleteMutation.build(),
-            transactions: {
-              updateMany: {
-                where: {},
-                data: {
-                  deletedAt,
-                },
-              },
-            },
-          },
-          select: { uuid: true },
         });
+
+        for (const transaction of property.transactions) {
+          await prisma.transaction.update({
+            ...transactionDeleteMutation.build(),
+            where: { uuid: transaction.uuid },
+          });
+        }
       }
 
       const preDeleteMutation = new EntityDeleteMutation(
