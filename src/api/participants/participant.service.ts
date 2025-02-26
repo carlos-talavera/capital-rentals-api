@@ -5,13 +5,16 @@ import {
   ParticipantWhereUniqueInput,
 } from '@/api/participants/dto';
 import { Participant, ParticipantSelect } from '@/api/participants/models';
+import {
+  ParticipantCreateMutation,
+  ParticipantUpdateMutation,
+} from '@/api/participants/mutations';
 import { ParticipantQuery } from '@/api/participants/participant.query';
 import { ParticipantValidator } from '@/api/participants/participant.validator';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
-import { isUndefined, omit } from 'lodash';
+import { isUndefined } from 'lodash';
 
 @Injectable()
 export class ParticipantService {
@@ -38,8 +41,6 @@ export class ParticipantService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.participantValidator.ensureIsCreatable(prisma, data, user);
 
-      const createData = this.prepareCreatePayload(data);
-
       for (const participantFee of data.participantFees) {
         const existingParticipant = !isUndefined(participantFee.uuid);
 
@@ -55,10 +56,19 @@ export class ParticipantService {
         }
       }
 
-      const response = await prisma.participant.create({
-        data: createData,
+      const { participantFees, ...createData } = data;
+
+      const preCreateMutation = new ParticipantCreateMutation(
+        prisma,
+        createData,
         select,
-      });
+      );
+
+      preCreateMutation.setParticipantFees(participantFees);
+
+      const response = await prisma.participant.create(
+        preCreateMutation.build(),
+      );
 
       return response;
     });
@@ -78,42 +88,18 @@ export class ParticipantService {
         data,
       );
 
-      const updateData = this.prepareUpdatePayload(data);
+      const preUpdateMutation = new ParticipantUpdateMutation(
+        prisma,
+        data,
+        select,
+      );
 
       const response = await prisma.participant.update({
+        ...preUpdateMutation.build(),
         where,
-        data: updateData,
-        select,
       });
 
       return response;
     });
-  }
-
-  private prepareCreatePayload(
-    data: ParticipantCreateInput,
-  ): Prisma.ParticipantCreateInput {
-    const { participantFees, ...participantData } = data;
-
-    const createData: Prisma.ParticipantCreateInput = {
-      ...participantData,
-      feePercentage: 0,
-    };
-
-    createData.feePercentage = participantFees.find((participantFee) =>
-      isUndefined(participantFee.uuid),
-    ).feePercentage;
-
-    return createData;
-  }
-
-  private prepareUpdatePayload(
-    data: ParticipantUpdateInput,
-  ): Prisma.ParticipantUpdateInput {
-    const participantData = omit(data, ['transaction']);
-
-    const updateData: Prisma.ParticipantUpdateInput = participantData;
-
-    return updateData;
   }
 }
