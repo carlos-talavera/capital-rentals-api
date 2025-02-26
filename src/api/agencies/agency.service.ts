@@ -69,21 +69,15 @@ export class AgencyService {
 
       const { avatar, ...updateData } = data;
 
-      const preUpdateMutation = new EntityUpdateMutation(
-        prisma,
-        updateData,
-        select,
-      );
+      const preUpdateMutation = new EntityUpdateMutation(prisma, updateData, {
+        id: true,
+      });
 
       preUpdateMutation.setAddress(data.address);
 
       const responseBeforeAvatarUpload = await prisma.entity.update({
         ...preUpdateMutation.build(),
         where,
-        select: {
-          id: true,
-          uuid: true,
-        },
       });
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
@@ -97,7 +91,7 @@ export class AgencyService {
 
       const responseAfterAvatarUpload = await prisma.entity.update({
         ...postUpdateMutation.build(),
-        where: { uuid: responseBeforeAvatarUpload.uuid },
+        where: { id: responseBeforeAvatarUpload.id },
       });
 
       return responseAfterAvatarUpload;
@@ -196,7 +190,6 @@ export class AgencyService {
 
     const preCreateMutation = new EntityCreateMutation(prisma, createData, {
       id: true,
-      uuid: true,
     });
 
     preCreateMutation
@@ -223,7 +216,7 @@ export class AgencyService {
 
     const responseAfterAvatarUpload = await prisma.entity.update({
       ...postCreateMutation.build(),
-      where: { uuid: responseBeforeAvatarUpload.uuid },
+      where: { id: responseBeforeAvatarUpload.id },
     });
 
     return {

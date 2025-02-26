@@ -63,7 +63,6 @@ export class LeadService {
 
       const preCreateMutation = new EntityCreateMutation(prisma, createData, {
         id: true,
-        uuid: true,
       });
 
       preCreateMutation
@@ -87,7 +86,7 @@ export class LeadService {
 
       const responseAfterAvatarUpload = await prisma.entity.update({
         ...postCreateMutation.build(),
-        where: { uuid: responseBeforeAvatarUpload.uuid },
+        where: { id: responseBeforeAvatarUpload.id },
       });
       return responseAfterAvatarUpload;
     });

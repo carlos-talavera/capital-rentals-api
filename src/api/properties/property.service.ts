@@ -61,7 +61,7 @@ export class PropertyService {
       const preCreateMutation = new PropertyCreateMutation(
         prisma,
         createData,
-        select,
+        { id: true },
         user,
       );
 
@@ -72,10 +72,6 @@ export class PropertyService {
 
       const responseBeforeMediaUpload = await prisma.property.create({
         data: preCreateMutation.build().data,
-        select: {
-          id: true,
-          uuid: true,
-        },
       });
 
       const uploadedMediaUrls = await this.propertyMediaService.upload(
@@ -89,7 +85,7 @@ export class PropertyService {
 
       const responseAfterMediaUpload = await prisma.property.update({
         ...postCreateMutation.build(),
-        where: { uuid: responseBeforeMediaUpload.uuid },
+        where: { id: responseBeforeMediaUpload.id },
       });
 
       return responseAfterMediaUpload;
@@ -117,11 +113,9 @@ export class PropertyService {
         ...updateData
       } = data;
 
-      const preUpdateMutation = new PropertyUpdateMutation(
-        prisma,
-        updateData,
-        select,
-      );
+      const preUpdateMutation = new PropertyUpdateMutation(prisma, updateData, {
+        id: true,
+      });
 
       preUpdateMutation
         .setDetails(details)
@@ -134,10 +128,6 @@ export class PropertyService {
       const responseBeforeMediaUpload = await prisma.property.update({
         ...preUpdateMutation.build(),
         where,
-        select: {
-          id: true,
-          uuid: true,
-        },
       });
 
       const uploadedMediaUrls = await this.propertyMediaService.upload(
@@ -151,7 +141,7 @@ export class PropertyService {
 
       const responseAfterMediaUpload = await prisma.property.update({
         ...postUpdateMutation.build(),
-        where: { uuid: responseBeforeMediaUpload.uuid },
+        where: { id: responseBeforeMediaUpload.id },
       });
 
       return responseAfterMediaUpload;
