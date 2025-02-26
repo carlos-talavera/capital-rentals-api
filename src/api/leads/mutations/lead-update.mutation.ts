@@ -1,0 +1,72 @@
+import { EntityUpdateMutation } from '@/api/entities/mutations';
+import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
+import { LeadInterestUpdateMutation } from '@/api/lead-interests/mutations';
+import type { LeadUpdateInput, LeadWhereUniqueInput } from '@/api/leads/dto';
+import type { LeadSelect } from '@/api/leads/models';
+import type { AuthUser } from '@/shared/auth/models';
+import type { PrismaTransactionClient } from '@/shared/types';
+
+export class LeadUpdateMutation extends EntityUpdateMutation {
+  constructor(
+    prisma: PrismaTransactionClient,
+    data: Omit<LeadUpdateInput, 'address' | 'interests'>,
+    select?: LeadSelect['select'],
+    user?: AuthUser,
+  ) {
+    super(prisma, data, select, user);
+  }
+
+  public async setInterests(
+    where: LeadWhereUniqueInput,
+    interests: LeadUpdateInput['interests'],
+  ): Promise<this> {
+    if (interests) {
+      return this;
+    }
+
+    const activeInterestQuery = new LeadInterestQuery(
+      ['uuid'],
+      {
+        entity: where,
+        moveInDate: {
+          gt: new Date(),
+        },
+      },
+      this.user,
+    );
+
+    const activeInterest = await this.prisma.entityInterest.findFirst(
+      activeInterestQuery.build(),
+    );
+
+    if (!activeInterest) {
+      return this;
+    }
+
+    const {
+      interestDetails,
+      citiesToAdd,
+      citiesToRemove,
+      moveInDate,
+      ...interestData
+    } = interests;
+
+    const interestMutation = new LeadInterestUpdateMutation(
+      this.prisma,
+      interestData,
+    );
+
+    interestMutation
+      .setMoveInDate(moveInDate)
+      .setInterestDetails(interestDetails)
+      .setCitiesToAdd(citiesToAdd)
+      .setCitiesToRemove(citiesToRemove);
+
+    this.data.interests.update = {
+      where: { uuid: activeInterest.uuid },
+      data: interestMutation.build().data,
+    };
+
+    return this;
+  }
+}
