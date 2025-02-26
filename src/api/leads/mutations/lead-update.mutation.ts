@@ -5,6 +5,7 @@ import type { LeadUpdateInput, LeadWhereUniqueInput } from '@/api/leads/dto';
 import type { LeadSelect } from '@/api/leads/models';
 import type { AuthUser } from '@/shared/auth/models';
 import type { PrismaTransactionClient } from '@/shared/types';
+import { isEmpty } from 'lodash';
 
 export class LeadUpdateMutation extends EntityUpdateMutation {
   constructor(
@@ -20,7 +21,7 @@ export class LeadUpdateMutation extends EntityUpdateMutation {
     where: LeadWhereUniqueInput,
     interests: LeadUpdateInput['interests'],
   ): Promise<this> {
-    if (interests) {
+    if (isEmpty(interests)) {
       return this;
     }
 
@@ -44,7 +45,7 @@ export class LeadUpdateMutation extends EntityUpdateMutation {
     }
 
     const {
-      interestDetails,
+      interestDetails: { residentialDetails, ...interestDetails },
       citiesToAdd,
       citiesToRemove,
       moveInDate,
@@ -60,11 +61,14 @@ export class LeadUpdateMutation extends EntityUpdateMutation {
       .setMoveInDate(moveInDate)
       .setInterestDetails(interestDetails)
       .setCitiesToAdd(citiesToAdd)
-      .setCitiesToRemove(citiesToRemove);
+      .setCitiesToRemove(citiesToRemove)
+      .setInterestDetailsResidentialDetails(residentialDetails);
 
-    this.data.interests.update = {
-      where: { uuid: activeInterest.uuid },
-      data: interestMutation.build().data,
+    this.data.interests = {
+      update: {
+        where: { uuid: activeInterest.uuid },
+        data: interestMutation.build().data,
+      },
     };
 
     return this;

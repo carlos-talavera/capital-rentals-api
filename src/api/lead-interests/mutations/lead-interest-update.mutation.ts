@@ -43,9 +43,13 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    this.data.interestDetails = {
-      ...this.data.interestDetails,
-      update: { data: interestDetails },
+    if (!this.data.interestDetails) {
+      this.data.interestDetails = { update: { data: {} } };
+    }
+
+    this.data.interestDetails.update.data = {
+      ...this.data.interestDetails.update.data,
+      ...interestDetails,
     };
 
     return this;
@@ -56,10 +60,11 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    this.data.cities = {
-      ...this.data.cities,
-      create: formatCitiesForConnection(cities),
-    };
+    if (!this.data.cities) {
+      this.data.cities = {};
+    }
+
+    this.data.cities = { create: formatCitiesForConnection(cities) };
 
     return this;
   }
@@ -69,10 +74,11 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    this.data.cities = {
-      ...this.data.cities,
-      deleteMany: { cityId: { in: cities } },
-    };
+    if (!this.data.cities) {
+      this.data.cities = { deleteMany: {} };
+    }
+
+    this.data.cities.deleteMany = { cityId: { in: cities } };
 
     return this;
   }
@@ -84,15 +90,13 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       return this;
     }
 
-    this.data.interestDetails = {
+    if (!this.data.interestDetails) {
+      this.data.interestDetails = { update: { data: {} } };
+    }
+
+    this.data.interestDetails.update.data.residentialDetails = {
       update: {
-        data: {
-          residentialDetails: {
-            update: {
-              data: residentialDetails,
-            },
-          },
-        },
+        data: residentialDetails,
       },
     };
 
