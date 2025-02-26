@@ -1,6 +1,11 @@
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
 import { Entity, EntitySelect } from '@/api/entities/models';
+import {
+  EntityCreateMutation,
+  EntityUpdateMutation,
+} from '@/api/entities/mutations';
+import { EntityDeleteMutation } from '@/api/entities/mutations/entity-delete.mutation';
 import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
 import {
   LeadArgs,
@@ -11,11 +16,10 @@ import {
 } from '@/api/leads/dto';
 import { LeadValidator } from '@/api/leads/lead.validator';
 import { Lead, LeadSelect } from '@/api/leads/models';
+import { LeadUpdateMutation } from '@/api/leads/mutations';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { formatCitiesForConnection, getCreatorUuid } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { EntityType, Prisma } from '@prisma/client';
 
 @Injectable()
 export class LeadService {
@@ -55,14 +59,37 @@ export class LeadService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.leadValidator.ensureIsCreatable(prisma, data, user);
 
-      const createData = await this.prepareCreatePayload(data, user);
+      const { avatar, address, profession, ...createData } = data;
 
-      const response = await prisma.entity.create({
-        data: createData,
-        select,
+      const preCreateMutation = new EntityCreateMutation(prisma, createData, {
+        id: true,
+        uuid: true,
       });
 
-      return response;
+      preCreateMutation
+        .setLeadType()
+        .setAddress(address)
+        .setProfession(profession)
+        .setCreatedBy();
+
+      const responseBeforeAvatarUpload = await prisma.entity.create(
+        preCreateMutation.build(),
+      );
+
+      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+        avatar,
+        responseBeforeAvatarUpload.id,
+      );
+
+      const postCreateMutation = new EntityUpdateMutation(prisma, {}, select);
+
+      postCreateMutation.setAvatar(uploadedAvatarUrl);
+
+      const responseAfterAvatarUpload = await prisma.entity.update({
+        ...postCreateMutation.build(),
+        where: { uuid: responseBeforeAvatarUpload.uuid },
+      });
+      return responseAfterAvatarUpload;
     });
   }
 
@@ -75,15 +102,39 @@ export class LeadService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.leadValidator.ensureIsUpdatable(prisma, where, user);
 
-      const updateData = await this.prepareUpdatePayload(data, where, user);
+      const { avatar, interests, address, profession, ...updateData } = data;
 
-      const response = await prisma.entity.update({
+      const preUpdateMutation = new LeadUpdateMutation(
+        prisma,
+        updateData,
+        { id: true, uuid: true },
+        user,
+      );
+
+      preUpdateMutation.setAddress(address).setProfession(profession);
+
+      await preUpdateMutation.setInterests(where, interests);
+
+      const responseBeforeAvatarUpload = await prisma.entity.update({
+        ...preUpdateMutation.build(),
         where,
-        data: updateData,
-        select,
       });
 
-      return response;
+      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
+        avatar,
+        responseBeforeAvatarUpload.id,
+      );
+
+      const postUpdateMutation = new LeadUpdateMutation(prisma, {}, select);
+
+      postUpdateMutation.setAvatar(uploadedAvatarUrl);
+
+      const responseAfterAvatarUpload = await prisma.entity.update({
+        ...postUpdateMutation.build(),
+        where: { uuid: responseBeforeAvatarUpload.uuid },
+      });
+
+      return responseAfterAvatarUpload;
     });
   }
 
@@ -96,17 +147,6 @@ export class LeadService {
       await this.leadValidator.ensureIsUpdatable(prisma, where, user);
 
       const deletedAt = new Date();
-
-      await prisma.entityInterest.updateMany({
-        where: {
-          entity: {
-            uuid: where.uuid,
-          },
-        },
-        data: {
-          deletedAt,
-        },
-      });
 
       const interestQuery = new LeadInterestQuery(
         ['id'],
@@ -144,155 +184,23 @@ export class LeadService {
         }),
       );
 
+      const preDeleteMutation = new EntityDeleteMutation(
+        prisma,
+        { deletedAt },
+        select,
+      );
+
+      await preDeleteMutation.setAddressIfExists();
+
+      preDeleteMutation.setConnections().setInterests();
+
       // TODO: check if offers should be deleted as well
       const response = await prisma.entity.update({
+        ...preDeleteMutation.build(),
         where,
-        data: {
-          deletedAt,
-          address: {
-            update: {
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          interests: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-          connections: {
-            updateMany: {
-              where: {},
-              data: {
-                deletedAt,
-              },
-            },
-          },
-        },
-        select,
       });
 
       return response;
     });
-  }
-
-  private async prepareCreatePayload(
-    data: LeadCreateInput,
-    user: AuthUser,
-  ): Promise<Prisma.EntityCreateInput> {
-    const { avatar, ...leadData } = data;
-
-    // TODO: use lead created ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
-
-    const creatorUuid = getCreatorUuid(user);
-
-    const createData: Prisma.EntityCreateInput = {
-      ...leadData,
-      type: EntityType.LEAD,
-      address: {
-        create: leadData.address,
-      },
-      createdBy: {
-        connect: {
-          uuid: creatorUuid,
-        },
-      },
-    };
-
-    if (uploadedAvatarUrl) {
-      createData.avatar = uploadedAvatarUrl;
-    }
-
-    return createData;
-  }
-
-  private async prepareUpdatePayload(
-    data: LeadUpdateInput,
-    where: LeadWhereUniqueInput,
-    user: AuthUser,
-  ): Promise<Prisma.EntityUpdateInput> {
-    const { interests, avatar, ...leadData } = data;
-
-    const activeInterestQuery = new LeadInterestQuery(
-      ['uuid'],
-      {
-        entity: where,
-        moveInDate: {
-          gt: new Date(),
-        },
-      },
-      user,
-    );
-
-    const activeInterest = await this.prismaService.entityInterest.findFirst(
-      activeInterestQuery.build(),
-    );
-
-    const updateData: Prisma.EntityUpdateInput = {
-      ...leadData,
-      address: {
-        update: data.address,
-      },
-      interests: {},
-    };
-
-    if (interests) {
-      const {
-        interestDetails,
-        citiesToAdd,
-        citiesToRemove,
-        moveInDate,
-        ...interestData
-      } = interests;
-
-      const updateInterestData: Prisma.EntityInterestUpdateInput = {
-        ...interestData,
-        moveInDate: new Date(moveInDate),
-        interestDetails: {
-          update: {
-            data: {
-              ...interestDetails,
-              address: {
-                update: interestDetails.address,
-              },
-              residentialDetails: {},
-            },
-          },
-        },
-        cities: {
-          deleteMany: {
-            cityId: {
-              in: citiesToRemove,
-            },
-          },
-          create: formatCitiesForConnection(citiesToAdd),
-        },
-      };
-
-      if (interestDetails.residentialDetails) {
-        updateInterestData.interestDetails.update.data.residentialDetails = {
-          update: interestDetails.residentialDetails,
-        };
-      }
-
-      updateData.interests.update = {
-        where: { uuid: activeInterest.uuid },
-        data: updateInterestData,
-      };
-    }
-
-    // TODO: use lead updated ID to generate the key prefix
-    const uploadedAvatarUrl = await this.entityService.uploadAvatar(avatar, 0);
-
-    if (uploadedAvatarUrl) {
-      updateData.avatar = uploadedAvatarUrl;
-    }
-
-    return updateData;
   }
 }
