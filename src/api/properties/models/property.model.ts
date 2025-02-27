@@ -39,7 +39,7 @@ export class Property {
   @Field(() => String, { nullable: true })
   phone?: string;
 
-  @Field(() => Entity)
+  @Field(() => Entity, { nullable: true })
   owner?: Entity;
 
   @Field(() => [PropertyMedia])
