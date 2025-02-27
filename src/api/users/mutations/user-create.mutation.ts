@@ -29,11 +29,13 @@ export class UserCreateMutation extends BaseMutation<
   }
 
   public setEntity(entity: UserCreateInput['entity']): this {
-    const entityMutation = new EntityCreateMutation(this.prisma, entity);
+    const { address, ...entityData } = entity;
+
+    const entityMutation = new EntityCreateMutation(this.prisma, entityData);
 
     entityMutation
       .setAgentType()
-      .setAddress(entity.address)
+      .setAddress(address)
       .setProfession(this.realtorProfession);
 
     return this.merge({
