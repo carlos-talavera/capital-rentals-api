@@ -1,4 +1,6 @@
 import { PropertyDetailUpdateForPropertyOwnerInput } from '@/api/property-details/dto';
+import { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
+import { TransactionUpdateInput } from '@/api/transactions/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { PropertyUse } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -65,6 +67,18 @@ export class PropertyUpdateInput {
   @IsUUID(null, { each: true })
   @Field(() => [String], { nullable: true })
   foliosToRemove?: string[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PropertyOwnerCreateInput)
+  @Field(() => PropertyOwnerCreateInput, { nullable: true })
+  owner?: PropertyOwnerCreateInput;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TransactionUpdateInput)
+  @Field(() => TransactionUpdateInput, { nullable: true })
+  transaction?: TransactionUpdateInput;
 
   @IsOptional()
   @ValidateNested()
