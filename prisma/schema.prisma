@@ -183,9 +183,10 @@ model Property {
   parcelNumber String? @db.VarChar(50) @map("parcel_number")
   mortgageLien Boolean? @map("mortgage_lien")
   lienHolder String? @db.VarChar(50) @map("lien_holder")
+  phone String? @unique @db.VarChar(16)
   owner Entity @relation(fields: [ownerId], references: [id])
-  media PropertyMedia[]
   details PropertyDetail @relation(fields: [propertyDetailsId], references: [id])
+  media PropertyMedia[]
   folios PropertyFolio[]
   accesses PropertyAccess[]
   transactions Transaction[]
