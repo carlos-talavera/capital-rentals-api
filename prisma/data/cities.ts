@@ -1,6 +1,5 @@
 import type { City } from '@prisma/client';
 
-// Omit automatically generated fields for type safety
 type CitySeedData = Omit<
   City,
   'id' | 'uuid' | 'createdAt' | 'updatedAt' | 'deletedAt'

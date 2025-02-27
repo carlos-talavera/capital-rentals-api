@@ -1,7 +1,6 @@
 import type { Profession } from '@prisma/client';
 import { REALTOR_PROFESSION_NAME } from 'src/shared/constants';
 
-// Omit automatically generated fields for type safety
 type ProfessionSeedData = Omit<
   Profession,
   'id' | 'uuid' | 'createdAt' | 'updatedAt' | 'deletedAt'
