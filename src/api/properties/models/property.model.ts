@@ -45,7 +45,7 @@ export class Property {
   @Field(() => [PropertyFolio])
   folios?: PropertyFolio[];
 
-  @Field(() => PropertyDetail, { nullable: true })
+  @Field(() => PropertyDetail)
   details?: PropertyDetail;
 
   @Field(() => [Transaction])
