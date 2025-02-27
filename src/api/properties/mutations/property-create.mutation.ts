@@ -1,5 +1,6 @@
 import type { PropertyCreateInput } from '@/api/properties/dto';
 import type { PropertySelect } from '@/api/properties/models';
+import type { PropertyOwnerCreateOneWithoutPropertiesInput } from '@/api/property-owners/dto';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
@@ -13,7 +14,7 @@ export class PropertyCreateMutation extends BaseMutation<
 > {
   constructor(
     prisma: PrismaTransactionClient,
-    data: Omit<PropertyCreateInput, 'media' | 'details'>,
+    data: Omit<PropertyCreateInput, 'media' | 'details' | 'owner'>,
     select?: PropertySelect['select'],
     user?: AuthUser,
   ) {
@@ -32,6 +33,12 @@ export class PropertyCreateMutation extends BaseMutation<
           },
         },
       },
+    });
+  }
+
+  public setOwner(owner: PropertyOwnerCreateOneWithoutPropertiesInput): this {
+    return this.merge({
+      owner,
     });
   }
 
