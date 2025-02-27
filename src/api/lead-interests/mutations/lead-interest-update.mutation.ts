@@ -76,7 +76,7 @@ export class LeadInterestUpdateMutation extends BaseMutation<
     });
   }
 
-  public setInterestDetailsResidentialDetails(
+  public setResidentialDetails(
     residentialDetails: LeadInterestUpdateInput['interestDetails']['residentialDetails'],
   ): this {
     if (isEmpty(residentialDetails)) {

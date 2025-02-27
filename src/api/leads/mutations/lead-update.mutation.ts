@@ -62,7 +62,7 @@ export class LeadUpdateMutation extends EntityUpdateMutation {
       .setInterestDetails(interestDetails)
       .setCitiesToAdd(citiesToAdd)
       .setCitiesToRemove(citiesToRemove)
-      .setInterestDetailsResidentialDetails(residentialDetails);
+      .setResidentialDetails(residentialDetails);
 
     return this.merge({
       interests: {

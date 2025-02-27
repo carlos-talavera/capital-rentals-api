@@ -57,7 +57,7 @@ export class LeadInterestService {
         .setMoveInDate(moveInDate)
         .setInterestDetails(interestDetails)
         .setCities(cities)
-        .setInterestDetailsResidentialDetails(residentialDetails);
+        .setResidentialDetails(residentialDetails);
 
       const response = await prisma.entityInterest.create(
         preCreateMutation.build(),
@@ -100,7 +100,7 @@ export class LeadInterestService {
         .setInterestDetails(interestDetails)
         .setCitiesToAdd(citiesToAdd)
         .setCitiesToRemove(citiesToRemove)
-        .setInterestDetailsResidentialDetails(residentialDetails);
+        .setResidentialDetails(residentialDetails);
 
       const response = await prisma.entityInterest.update({
         ...preUpdateMutation.build(),
