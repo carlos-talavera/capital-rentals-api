@@ -15,6 +15,7 @@ interface PropertyPrismaSelect {
   parcelNumber?: boolean;
   mortgageLien?: boolean;
   lienHolder?: boolean;
+  phone?: boolean;
   owner?: EntitySelect;
   media?: PropertyMediaSelect;
   folios?: PropertyFolioSelect;

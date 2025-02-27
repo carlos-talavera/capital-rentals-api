@@ -62,6 +62,10 @@ export class PropertyWhereInput {
   lienHolder?: StringFilter | string;
 
   @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  phone?: StringFilter | string;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => PropertyOwnerWhereInput)
   @Field(() => PropertyOwnerWhereInput, { nullable: true })

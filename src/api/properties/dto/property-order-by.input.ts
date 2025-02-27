@@ -41,6 +41,10 @@ export class PropertyOrderByInput {
   lienHolder?: OrderByArg;
 
   @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  phone?: OrderByArg;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => EntityOrderByInput)
   @Field(() => EntityOrderByInput, { nullable: true })

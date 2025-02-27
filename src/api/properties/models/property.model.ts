@@ -36,6 +36,9 @@ export class Property {
   @Field(() => String, { nullable: true })
   lienHolder?: string;
 
+  @Field(() => String, { nullable: true })
+  phone?: string;
+
   @Field(() => Entity)
   owner?: Entity;
 
