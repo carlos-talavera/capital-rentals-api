@@ -1,3 +1,4 @@
+export * from './base-property-create.input';
 export * from './properties.args';
 export * from './property-create-one-without-transactions.input';
 export * from './property-create-without-owner.input';
