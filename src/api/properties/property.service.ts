@@ -56,7 +56,11 @@ export class PropertyService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.propertyValidator.ensureIsCreatable(prisma, data, user);
 
-      const { media, details, ...createData } = data;
+      const {
+        media,
+        details: { address, ...details } = {},
+        ...createData
+      } = data;
 
       const preCreateMutation = new PropertyCreateMutation(
         prisma,
@@ -65,10 +69,7 @@ export class PropertyService {
         user,
       );
 
-      preCreateMutation
-        .setAccess()
-        .setDetails(details)
-        .setAddress(details?.address);
+      preCreateMutation.setAccess().setDetails(details).setAddress(address);
 
       const responseBeforeMediaUpload = await prisma.property.create({
         data: preCreateMutation.build().data,
@@ -109,7 +110,7 @@ export class PropertyService {
         mediaToRemove,
         foliosToAdd,
         foliosToRemove,
-        details,
+        details: { address, residentialDetails, ...details } = {},
         ...updateData
       } = data;
 
@@ -119,8 +120,8 @@ export class PropertyService {
 
       preUpdateMutation
         .setDetails(details)
-        .setAddress(details?.address)
-        .setResidentialDetails(details?.residentialDetails)
+        .setAddress(address)
+        .setResidentialDetails(residentialDetails)
         .setMediaToRemove(mediaToRemove)
         .setFoliosToAdd(foliosToAdd)
         .setFoliosToRemove(foliosToRemove);

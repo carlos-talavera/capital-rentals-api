@@ -125,7 +125,9 @@ export class PropertyUpdateMutation extends BaseMutation<
         update: {
           data: {
             address: {
-              update: address,
+              update: {
+                data: address,
+              },
             },
           },
         },

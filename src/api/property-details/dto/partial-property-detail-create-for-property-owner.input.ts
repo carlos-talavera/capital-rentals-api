@@ -1,4 +1,4 @@
-import { PartialAddressCreateInput } from '@/api/addresses/dto';
+import { AddressCreateInput } from '@/api/addresses/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
@@ -7,7 +7,7 @@ import { IsOptional, ValidateNested } from 'class-validator';
 export class PartialPropertyDetailCreateForPropertyOwnerInput {
   @IsOptional()
   @ValidateNested()
-  @Type(() => PartialAddressCreateInput)
-  @Field(() => PartialAddressCreateInput, { nullable: true })
-  address?: PartialAddressCreateInput;
+  @Type(() => AddressCreateInput)
+  @Field(() => AddressCreateInput, { nullable: true })
+  address?: AddressCreateInput;
 }
