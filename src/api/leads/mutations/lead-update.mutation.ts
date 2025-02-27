@@ -64,13 +64,13 @@ export class LeadUpdateMutation extends EntityUpdateMutation {
       .setCitiesToRemove(citiesToRemove)
       .setInterestDetailsResidentialDetails(residentialDetails);
 
-    this.data.interests = {
-      update: {
-        where: { uuid: activeInterest.uuid },
-        data: interestMutation.build().data,
+    return this.merge({
+      interests: {
+        update: {
+          where: { uuid: activeInterest.uuid },
+          data: interestMutation.build().data,
+        },
       },
-    };
-
-    return this;
+    });
   }
 }
