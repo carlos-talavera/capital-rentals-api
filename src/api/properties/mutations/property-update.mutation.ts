@@ -1,8 +1,14 @@
+import { EntityCreateMutation } from '@/api/entities/mutations';
+import type { PropertyWhereUniqueInput } from '@/api/properties/dto';
 import { type PropertyUpdateInput } from '@/api/properties/dto';
 import type { PropertySelect } from '@/api/properties/models';
+import type { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
+import type { TransactionUpdateInput } from '@/api/transactions/dto';
+import { TransactionUpdateMutation } from '@/api/transactions/mutations';
+import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
-import type { Prisma } from '@prisma/client';
+import { type Prisma } from '@prisma/client';
 import { isEmpty } from 'lodash';
 
 export class PropertyUpdateMutation extends BaseMutation<
@@ -17,6 +23,8 @@ export class PropertyUpdateMutation extends BaseMutation<
       | 'mediaToRemove'
       | 'foliosToAdd'
       | 'foliosToRemove'
+      | 'owner'
+      | 'transaction'
       | 'details'
     >,
     select?: PropertySelect['select'],
@@ -113,9 +121,7 @@ export class PropertyUpdateMutation extends BaseMutation<
     });
   }
 
-  public setAddress(
-    address: NonNullable<PropertyUpdateInput['details']>['address'],
-  ): this {
+  public setAddress(address: PropertyUpdateInput['details']['address']): this {
     if (isEmpty(address)) {
       return this;
     }
@@ -135,6 +141,73 @@ export class PropertyUpdateMutation extends BaseMutation<
     });
   }
 
+  public setOwner(owner: PropertyOwnerCreateInput): this {
+    if (isEmpty(owner)) {
+      return this;
+    }
+
+    const { profession, ...ownerData } = owner;
+
+    const entityMutation = new EntityCreateMutation(
+      this.prisma,
+      ownerData,
+      {},
+      this.user,
+    );
+
+    entityMutation.setOwnerType().setProfession(profession);
+
+    return this.merge({
+      owner: {
+        upsert: {
+          create: entityMutation.build().data,
+          update: entityMutation.build().data,
+        },
+      },
+    });
+  }
+
+  public async setTransaction(
+    transaction: TransactionUpdateInput,
+    where: PropertyWhereUniqueInput,
+  ): Promise<this> {
+    if (isEmpty(transaction)) {
+      return this;
+    }
+
+    const transactionQuery = new TransactionQuery(['uuid'], where, this.user);
+
+    transactionQuery.filterByDraft();
+
+    const draftTransaction = await this.prisma.transaction.findFirst(
+      transactionQuery.build(),
+    );
+
+    const { price, ...transactionData } = transaction;
+
+    const transactionMutation = new TransactionUpdateMutation(
+      this.prisma,
+      transactionData,
+      {},
+      this.user,
+    );
+
+    transactionMutation.setExpireDate(transaction.expireDate);
+
+    await transactionMutation.setPrice(price, where);
+
+    return this.merge({
+      transactions: {
+        update: {
+          where: {
+            uuid: draftTransaction.uuid,
+          },
+          data: transactionMutation.build().data,
+        },
+      },
+    });
+  }
+
   public setResidentialDetails(
     residentialDetails: PropertyUpdateInput['details']['residentialDetails'],
   ): this {
@@ -147,8 +220,9 @@ export class PropertyUpdateMutation extends BaseMutation<
         update: {
           data: {
             residentialDetails: {
-              update: {
-                data: residentialDetails,
+              upsert: {
+                create: residentialDetails,
+                update: residentialDetails,
               },
             },
           },
