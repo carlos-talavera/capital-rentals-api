@@ -58,7 +58,7 @@ export class PropertyService {
 
       const {
         media,
-        details: { address, ...details } = {},
+        details: { address, ...details },
         ...createData
       } = data;
 
@@ -110,6 +110,8 @@ export class PropertyService {
         mediaToRemove,
         foliosToAdd,
         foliosToRemove,
+        owner,
+        transaction,
         details: { address, residentialDetails, ...details } = {},
         ...updateData
       } = data;
@@ -119,6 +121,7 @@ export class PropertyService {
       });
 
       preUpdateMutation
+        .setOwner(owner)
         .setDetails(details)
         .setAddress(address)
         .setResidentialDetails(residentialDetails)
@@ -139,6 +142,8 @@ export class PropertyService {
       const postUpdateMutation = new PropertyUpdateMutation(prisma, {}, select);
 
       postUpdateMutation.setMediaToAdd(uploadedMediaUrls);
+
+      await postUpdateMutation.setTransaction(transaction, where);
 
       const responseAfterMediaUpload = await prisma.property.update({
         ...postUpdateMutation.build(),
