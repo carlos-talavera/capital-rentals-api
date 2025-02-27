@@ -6,6 +6,7 @@ import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
 import { getCreatorUuid } from '@/shared/utils';
 import { EntityType, type Prisma } from '@prisma/client';
+import { isEmpty } from 'lodash';
 
 export class EntityCreateMutation extends BaseMutation<
   Prisma.EntityCreateInput,
@@ -21,6 +22,10 @@ export class EntityCreateMutation extends BaseMutation<
   }
 
   public setAvatar(avatar: string): this {
+    if (isEmpty(avatar)) {
+      return this;
+    }
+
     return this.merge({
       avatar,
     });
@@ -51,6 +56,10 @@ export class EntityCreateMutation extends BaseMutation<
   }
 
   public setAddress(address: EntityCreateInput['address']): this {
+    if (isEmpty(address)) {
+      return this;
+    }
+
     return this.merge({
       address: {
         create: address,
@@ -61,6 +70,10 @@ export class EntityCreateMutation extends BaseMutation<
   public setProfession(
     profession: ProfessionCreateOneWithoutEntitiesInput,
   ): this {
+    if (isEmpty(profession)) {
+      return this;
+    }
+
     return this.merge({
       profession,
     });

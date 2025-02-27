@@ -27,10 +27,11 @@ export class EntityCreateInput {
   @Field(() => String)
   lastName: string;
 
+  @IsOptional()
   @IsEmail()
   @IsLowercase()
   @MaxLength(255)
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   email: string;
 
   @IsString()
@@ -39,18 +40,20 @@ export class EntityCreateInput {
   @Field(() => String)
   phone: string;
 
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @Length(9, 20)
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   identityNumber: string;
 
   @IsOptional()
   @Field(() => GraphQLUpload, { nullable: true })
   avatar?: GraphQLUpload;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => AddressCreateInput)
-  @Field(() => AddressCreateInput)
+  @Field(() => AddressCreateInput, { nullable: true })
   address: AddressCreateInput;
 }

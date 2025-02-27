@@ -25,7 +25,7 @@ export class Entity {
   @Field(() => String)
   fullName?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   email?: string;
 
   @Field(() => String)
@@ -37,7 +37,7 @@ export class Entity {
   @Field(() => String, { nullable: true })
   avatar?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   identityNumber?: string;
 
   @Field(() => Entity, { nullable: true })
@@ -46,10 +46,10 @@ export class Entity {
   @Field(() => [Entity])
   entities?: Entity[];
 
-  @Field(() => Address)
+  @Field(() => Address, { nullable: true })
   address?: Address;
 
-  @Field(() => Profession)
+  @Field(() => Profession, { nullable: true })
   profession?: Profession;
 
   @Field(() => User)
