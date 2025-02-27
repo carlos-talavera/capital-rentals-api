@@ -1,5 +1,6 @@
 import type {
   PropertyCreateInput,
+  PropertyCreateWithoutOwnerInput,
   PropertyUpdateInput,
   PropertyWhereUniqueInput,
 } from '@/api/properties/dto';
@@ -13,6 +14,7 @@ import {
   validatePropertyDetailsUpdate,
 } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
+import { omit } from 'lodash';
 
 @Injectable()
 export class PropertyValidator {
@@ -21,16 +23,23 @@ export class PropertyValidator {
     private readonly propertyAccessValidator: PropertyAccessValidator,
   ) {}
 
-  public async ensureIsCreatable(
+  public async ensureIsCreatableWithoutOwner(
     prisma: PrismaTransactionClient,
-    data: PropertyCreateInput,
-    user: AuthUser,
+    data: Omit<PropertyCreateWithoutOwnerInput, 'phone'>,
   ): Promise<void> {
     await checkRecordExistence(
       prisma,
       'city',
       data.details.address.city.connect.uuid,
     );
+  }
+
+  public async ensureIsCreatable(
+    prisma: PrismaTransactionClient,
+    data: PropertyCreateInput,
+    user: AuthUser,
+  ): Promise<void> {
+    this.ensureIsCreatableWithoutOwner(prisma, omit(data, 'owner'));
 
     await this.propertyOwnerValidator.ensureIsUpdatable(
       prisma,

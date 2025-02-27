@@ -2,6 +2,7 @@ import {
   PropertiesArgs,
   PropertyArgs,
   PropertyCreateInput,
+  PropertyCreateWithoutOwnerInput,
   PropertyUpdateInput,
   PropertyWhereUniqueInput,
 } from '@/api/properties/dto';
@@ -51,6 +52,15 @@ export class PropertyResolver {
     @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
   ): Promise<Property> {
     return this.propertyService.create(args, fields, user);
+  }
+
+  @Mutation(() => Property)
+  public async createPropertyWithoutOwner(
+    @Args('data') args: PropertyCreateWithoutOwnerInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
+  ): Promise<Property> {
+    return this.propertyService.createWithoutOwner(args, fields, user);
   }
 
   @Mutation(() => Property)
