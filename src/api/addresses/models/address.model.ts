@@ -26,7 +26,7 @@ export class Address {
   @Field(() => String, { nullable: true })
   zipCode?: string;
 
-  @Field(() => City, { nullable: true })
+  @Field(() => City)
   city?: City;
 
   @Field(() => [Entity])
