@@ -13,7 +13,6 @@ import {
   validatePropertyDetailsUpdate,
 } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { isEmpty } from 'lodash';
 
 @Injectable()
 export class PropertyValidator {
@@ -27,13 +26,11 @@ export class PropertyValidator {
     data: PropertyCreateInput,
     user: AuthUser,
   ): Promise<void> {
-    if (!isEmpty(data.details) && !isEmpty(data.details.address)) {
-      await checkRecordExistence(
-        prisma,
-        'city',
-        data.details.address.city.connect.uuid,
-      );
-    }
+    await checkRecordExistence(
+      prisma,
+      'city',
+      data.details.address.city.connect.uuid,
+    );
 
     await this.propertyOwnerValidator.ensureIsUpdatable(
       prisma,
