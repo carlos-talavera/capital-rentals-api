@@ -39,7 +39,11 @@ export class TransactionWhereInput {
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
-  expireAt?: DateTimeFilter | Date;
+  expireDate?: DateTimeFilter | Date;
+
+  @IsOptional()
+  @Field(() => DateTimeFilter, { nullable: true })
+  publishDate?: DateTimeFilter | Date;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })

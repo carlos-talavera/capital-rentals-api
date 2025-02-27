@@ -28,7 +28,7 @@ export class TransactionUpdateInput {
   @IsOptional()
   @IsDateString()
   @Field(() => String, { nullable: true })
-  expireAt: string;
+  expireDate: string;
 
   @IsOptional()
   @IsInt()

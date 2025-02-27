@@ -23,7 +23,11 @@ export class TransactionOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
-  expireAt?: OrderByArg;
+  expireDate?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
+  publishDate?: OrderByArg;
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })

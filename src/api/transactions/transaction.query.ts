@@ -84,7 +84,7 @@ export class TransactionQuery extends BaseQuery<
   }
 
   public filterByExpired(): this {
-    this.addCondition({ status: TransactionStatus.EXPIRED });
+    this.addCondition({ expireDate: { lte: new Date() } });
 
     return this;
   }

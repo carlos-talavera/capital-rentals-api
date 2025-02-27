@@ -19,7 +19,10 @@ export class Transaction {
   status?: TransactionStatus;
 
   @Field(() => Date)
-  expireAt?: Date;
+  expireDate?: Date;
+
+  @Field(() => Date)
+  publishDate?: Date;
 
   @Field(() => Int, { nullable: true })
   maxTenants?: number;

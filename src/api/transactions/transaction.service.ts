@@ -68,7 +68,7 @@ export class TransactionService {
         user,
       );
 
-      const { property, price, expireAt, ...transactionData } = data;
+      const { property, price, expireDate, ...transactionData } = data;
 
       const preCreateMutation = new TransactionCreateMutation(
         prisma,
@@ -78,7 +78,7 @@ export class TransactionService {
       );
 
       preCreateMutation
-        .setExpireAt(expireAt)
+        .setExpireDate(expireDate)
         .setProperty(property)
         .setPrice(price, { uuid: propertyOwner.uuid })
         .setParticipants();
@@ -100,7 +100,7 @@ export class TransactionService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.transactionValidator.ensureIsUpdatable(prisma, where, user);
 
-      const { expireAt, price, ...updateData } = data;
+      const { expireDate, price, ...updateData } = data;
 
       const preUpdateMutation = new TransactionUpdateMutation(
         prisma,
@@ -108,7 +108,7 @@ export class TransactionService {
         select,
       );
 
-      preUpdateMutation.setExpireAt(expireAt);
+      preUpdateMutation.setExpireDate(expireDate);
 
       await preUpdateMutation.setPrice(price, where);
       await preUpdateMutation.setCanceledOffers(where);

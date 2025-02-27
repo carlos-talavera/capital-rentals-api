@@ -21,7 +21,11 @@ export class TransactionCreateInput {
 
   @IsDateString()
   @Field(() => String)
-  expireAt: string;
+  expireDate: string;
+
+  @IsDateString()
+  @Field(() => String)
+  publishDate: string;
 
   @IsOptional()
   @IsInt()

@@ -7,7 +7,8 @@ interface TransactionPrismaSelect {
   uuid?: boolean;
   type?: boolean;
   status?: boolean;
-  expireAt?: boolean;
+  expireDate?: boolean;
+  publishDate?: boolean;
   maxTenants?: boolean;
   feePercentage?: boolean;
   property?: PropertySelect;
