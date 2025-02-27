@@ -1,4 +1,4 @@
-import { PartialPropertyDetailCreateForPropertyOwnerInput } from '@/api/property-details/dto';
+import { PropertyDetailCreateForPropertyOwnerInput } from '@/api/property-details/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { PropertyUse } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -15,11 +15,8 @@ export class PropertyCreateWithoutOwnerInput {
   @Field(() => GraphQLUpload, { nullable: true })
   media?: GraphQLUpload;
 
-  @IsOptional()
   @ValidateNested()
-  @Type(() => PartialPropertyDetailCreateForPropertyOwnerInput)
-  @Field(() => PartialPropertyDetailCreateForPropertyOwnerInput, {
-    nullable: true,
-  })
-  details?: PartialPropertyDetailCreateForPropertyOwnerInput;
+  @Type(() => PropertyDetailCreateForPropertyOwnerInput)
+  @Field(() => PropertyDetailCreateForPropertyOwnerInput)
+  details: PropertyDetailCreateForPropertyOwnerInput;
 }
