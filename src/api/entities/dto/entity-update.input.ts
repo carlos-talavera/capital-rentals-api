@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
@@ -38,8 +39,7 @@ export class EntityUpdateInput {
 
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @Length(8)
+  @Matches(/^\+\d{8,15}$/)
   @Field(() => String, { nullable: true })
   phone?: string;
 

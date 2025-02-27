@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
@@ -32,11 +33,10 @@ export class EntityCreateInput {
   @IsLowercase()
   @MaxLength(255)
   @Field(() => String, { nullable: true })
-  email: string;
+  email?: string;
 
   @IsString()
-  @IsNotEmpty()
-  @Length(8)
+  @Matches(/^\+\d{8,15}$/)
   @Field(() => String)
   phone: string;
 
@@ -45,7 +45,7 @@ export class EntityCreateInput {
   @IsNotEmpty()
   @Length(9, 20)
   @Field(() => String, { nullable: true })
-  identityNumber: string;
+  identityNumber?: string;
 
   @IsOptional()
   @Field(() => GraphQLUpload, { nullable: true })
@@ -55,5 +55,5 @@ export class EntityCreateInput {
   @ValidateNested()
   @Type(() => AddressCreateInput)
   @Field(() => AddressCreateInput, { nullable: true })
-  address: AddressCreateInput;
+  address?: AddressCreateInput;
 }
