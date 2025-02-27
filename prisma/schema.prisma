@@ -174,7 +174,7 @@ model EntityInterestCity {
 model Property {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  ownerId Int @map("owner_id")
+  ownerId Int? @map("owner_id")
   propertyDetailsId Int @unique @map("property_details_id")
   code String? @unique @db.VarChar(7)
   uses PropertyUse[]
@@ -184,7 +184,7 @@ model Property {
   mortgageLien Boolean? @map("mortgage_lien")
   lienHolder String? @db.VarChar(50) @map("lien_holder")
   phone String? @unique @db.VarChar(16)
-  owner Entity @relation(fields: [ownerId], references: [id])
+  owner Entity? @relation(fields: [ownerId], references: [id])
   details PropertyDetail @relation(fields: [propertyDetailsId], references: [id])
   media PropertyMedia[]
   folios PropertyFolio[]
