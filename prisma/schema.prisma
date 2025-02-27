@@ -35,13 +35,13 @@ enum Language {
 model Address {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  cityId Int? @map("city_id")
+  cityId Int @map("city_id")
   street String? @db.VarChar(70)
   streetNumber String? @db.VarChar(20) @map("street_number")
   unitNumber String? @db.VarChar(20) @map("unit_number")
   neighborhood String? @db.VarChar(30)
   zipCode String? @db.VarChar(5) @map("zip_code")
-  city City? @relation(fields: [cityId], references: [id])
+  city City @relation(fields: [cityId], references: [id])
   entities Entity[]
   propertyDetails PropertyDetail?
   createdAt DateTime @default(now()) @map("created_at")
@@ -55,20 +55,20 @@ model Address {
 model Entity {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
-  addressId Int @map("address_id")
+  addressId Int? @map("address_id")
   professionId Int @map("profession_id")
   createdById Int? @map("created_by_id")
   firstName String @db.VarChar(50) @map("first_name")
   lastName String @db.VarChar(30) @map("last_name")
   fullName String? @db.VarChar(80) @map("full_name")
-  email String @unique @db.VarChar(255)
+  email String? @unique @db.VarChar(255)
   phone String @unique @db.VarChar(13)
   type EntityType
   avatar String? @db.VarChar(255)
-  identityNumber String @db.VarChar(20) @map("identity_number")
-  address Address @relation(fields: [addressId], references: [id])
+  identityNumber String? @db.VarChar(20) @map("identity_number")
+  address Address? @relation(fields: [addressId], references: [id])
   createdBy Entity? @relation("created_by", fields: [createdById], references: [id])
-  profession Profession @relation(fields: [professionId], references: [id])
+  profession Profession? @relation(fields: [professionId], references: [id])
   connections EntityConnection[] @relation("connections")
   connectionOf EntityConnection[] @relation("connection_of")
   entities Entity[] @relation("created_by")
@@ -369,7 +369,8 @@ model Transaction {
   propertyId Int @map("property_id")
   type TransactionType
   status TransactionStatus @default(DRAFT)
-  expireAt DateTime @db.Date @map("expire_at")
+  expireDate DateTime @db.Date @map("expire_date") @default(now())
+  publishDate DateTime @db.Date @map("publish_date") @default(now())
   maxTenants Int? @db.SmallInt @map("max_tenants")
   feePercentage Int @db.SmallInt @map("fee_percentage")
   property Property @relation(fields: [propertyId], references: [id])
@@ -393,7 +394,6 @@ enum TransactionType {
 enum TransactionStatus {
   DRAFT
   IN_PROGRESS
-  EXPIRED
   RESERVED
   CANCELED
   CLOSED
