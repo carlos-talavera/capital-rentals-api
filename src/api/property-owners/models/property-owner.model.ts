@@ -23,7 +23,7 @@ export class PropertyOwner {
   @Field(() => String)
   fullName?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   email?: string;
 
   @Field(() => String)
@@ -35,13 +35,13 @@ export class PropertyOwner {
   @Field(() => String, { nullable: true })
   avatar?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   identityNumber?: string;
 
   @Field(() => Entity, { nullable: true })
   createdBy?: Entity;
 
-  @Field(() => Address)
+  @Field(() => Address, { nullable: true })
   address?: Address;
 
   @Field(() => Profession)
