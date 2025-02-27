@@ -62,7 +62,7 @@ model Entity {
   lastName String @db.VarChar(30) @map("last_name")
   fullName String? @db.VarChar(80) @map("full_name")
   email String? @unique @db.VarChar(255)
-  phone String @unique @db.VarChar(13)
+  phone String @unique @db.VarChar(16)
   type EntityType
   avatar String? @db.VarChar(255)
   identityNumber String? @db.VarChar(20) @map("identity_number")

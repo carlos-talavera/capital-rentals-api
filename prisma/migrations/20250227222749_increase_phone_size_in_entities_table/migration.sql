@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "entities" ALTER COLUMN "phone" SET DATA TYPE VARCHAR(16);
