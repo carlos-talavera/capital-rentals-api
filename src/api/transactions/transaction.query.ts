@@ -35,15 +35,15 @@ export class TransactionQuery extends BaseQuery<
     this.filterByParticipantAccess(user.entity);
 
     if (this.select.participants) {
-      this.filterByNonDeletedParticipants();
+      this.selectNonDeletedParticipants();
     }
 
     if (this.select.offers) {
-      this.filterByNonDeletedOffers();
+      this.selectNonDeletedOffers();
     }
 
     if (this.select.property?.select?.media) {
-      this.filterByNonDeletedPropertyMedia();
+      this.selectNonDeletedPropertyMedia();
     }
   }
 
@@ -116,7 +116,7 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedPropertyMedia(): this {
+  private selectNonDeletedPropertyMedia(): this {
     this.select.property.select.media.where = {
       deletedAt: null,
     };
@@ -124,7 +124,7 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedParticipants(): this {
+  private selectNonDeletedParticipants(): this {
     this.select.participants.where = {
       deletedAt: null,
     };
@@ -132,7 +132,7 @@ export class TransactionQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedOffers(): this {
+  private selectNonDeletedOffers(): this {
     this.select.offers.where = {
       deletedAt: null,
       transaction: { uuid: this.where.uuid as string },

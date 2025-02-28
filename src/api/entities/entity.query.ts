@@ -39,19 +39,19 @@ export class EntityQuery extends BaseQuery<
     }
 
     if (this.select.interests) {
-      this.filterByNonDeletedInterests();
+      this.selectNonDeletedInterests();
     }
 
     if (this.select.connections) {
-      this.filterByNonDeletedConnections();
+      this.selectNonDeletedConnections();
     }
 
     if (this.select.entities) {
-      this.filterByNonDeletedEntities();
+      this.selectNonDeletedEntities();
     }
 
     if (this.select.connectionOf) {
-      this.filterByNonDeletedConnectionOf();
+      this.selectNonDeletedConnectionOf();
     }
   }
 
@@ -100,7 +100,7 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedInterests(): this {
+  private selectNonDeletedInterests(): this {
     this.select.interests.where = {
       deletedAt: null,
     };
@@ -108,7 +108,7 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedConnections(): this {
+  private selectNonDeletedConnections(): this {
     this.select.connections.where = {
       deletedAt: null,
     };
@@ -116,7 +116,7 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedConnectionOf(): this {
+  private selectNonDeletedConnectionOf(): this {
     this.select.connectionOf.where = {
       deletedAt: null,
     };
@@ -124,7 +124,7 @@ export class EntityQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedEntities(): this {
+  private selectNonDeletedEntities(): this {
     this.select.entities.where = {
       deletedAt: null,
     };

@@ -34,7 +34,7 @@ export class PropertyQuery extends BaseQuery<
     }
 
     if (this.select.media) {
-      this.filterByNonDeletedMedia();
+      this.selectNonDeletedMedia();
     }
   }
 
@@ -58,7 +58,7 @@ export class PropertyQuery extends BaseQuery<
     return this;
   }
 
-  private filterByNonDeletedMedia(): this {
+  private selectNonDeletedMedia(): this {
     this.select.media.where = {
       deletedAt: null,
     };
