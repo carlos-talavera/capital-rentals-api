@@ -16,7 +16,10 @@ export class TransactionCreateMutation extends BaseMutation<
 > {
   constructor(
     prisma: PrismaTransactionClient,
-    data: Omit<TransactionCreateInput, 'expireDate' | 'property' | 'price'>,
+    data: Omit<
+      TransactionCreateInput,
+      'expireDate' | 'publishDate' | 'property' | 'price'
+    >,
     select?: OfferSelect['select'],
     user?: AuthUser,
   ) {
@@ -27,6 +30,13 @@ export class TransactionCreateMutation extends BaseMutation<
     return this.merge({
       expireDate:
         expireDate instanceof Date ? expireDate : new Date(expireDate),
+    });
+  }
+
+  public setPublishDate(publishDate: string | Date): this {
+    return this.merge({
+      publishDate:
+        publishDate instanceof Date ? publishDate : new Date(publishDate),
     });
   }
 
