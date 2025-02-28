@@ -24,13 +24,14 @@ export class TransactionUpdateMutation extends BaseMutation<
     super(prisma, data, select, user);
   }
 
-  public setExpireDate(expireDate: string): this {
+  public setExpireDate(expireDate: string | Date): this {
     if (!expireDate) {
       return this;
     }
 
     return this.merge({
-      expireDate: new Date(expireDate),
+      expireDate:
+        expireDate instanceof Date ? expireDate : new Date(expireDate),
     });
   }
 
