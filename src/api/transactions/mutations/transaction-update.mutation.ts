@@ -5,6 +5,7 @@ import type {
   TransactionUpdateInput,
   TransactionWhereUniqueInput,
 } from '@/api/transactions/dto';
+import { TransactionQuery } from '@/api/transactions/transaction.query';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
@@ -91,6 +92,32 @@ export class TransactionUpdateMutation extends BaseMutation<
     const ownerOffer = await this.prisma.offer.findFirst(
       ownerOfferQuery.build(),
     );
+
+    const transactionQuery = new TransactionQuery(['status'], where, this.user);
+
+    const transaction = await this.prisma.transaction.findFirst(
+      transactionQuery.build(),
+    );
+
+    if (transaction.status === TransactionStatus.DRAFT) {
+      return this.merge({
+        offers: {
+          update: {
+            where: {
+              uuid: ownerOffer.uuid,
+            },
+            data: {
+              ...price,
+              entity: {
+                connect: {
+                  uuid: ownerOffer.entity.uuid,
+                },
+              },
+            },
+          },
+        },
+      });
+    }
 
     return this.merge({
       offers: {
