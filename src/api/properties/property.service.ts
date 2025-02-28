@@ -17,6 +17,7 @@ import { PropertyValidator } from '@/api/properties/property.validator';
 import { PropertyMediaService } from '@/api/property-media/property-media.service';
 import { TransactionDeleteMutation } from '@/api/transactions/mutations';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
+import { TransactionService } from '@/api/transactions/transaction.service';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
@@ -27,6 +28,7 @@ export class PropertyService {
     private readonly prismaService: PrismaService,
     private readonly propertyMediaService: PropertyMediaService,
     private readonly propertyValidator: PropertyValidator,
+    private readonly transactionService: TransactionService,
   ) {}
 
   public async findOne(
@@ -111,7 +113,7 @@ export class PropertyService {
       const preCreateMutation = new PropertyCreateMutation(
         prisma,
         createData,
-        { id: true },
+        { id: true, uuid: true },
         user,
       );
 
@@ -128,6 +130,12 @@ export class PropertyService {
       const uploadedMediaUrls = await this.propertyMediaService.upload(
         media,
         responseBeforeMediaUpload.id,
+      );
+
+      await this.transactionService.createDraft(
+        { property: { connect: { uuid: responseBeforeMediaUpload.uuid } } },
+        { select: { uuid: true } },
+        user,
       );
 
       const postCreateMutation = new PropertyUpdateMutation(prisma, {}, select);
