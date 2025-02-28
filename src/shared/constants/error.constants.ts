@@ -11,4 +11,8 @@ export const Errors = {
     code: 'EMAIL_PHONE_ALREADY_EXISTS',
     message: 'Email or phone already exists',
   },
+  APPOINTMENT_ALREADY_EXISTS: {
+    code: 'APPOINTMENT_ALREADY_EXISTS',
+    message: 'Appointment for agent already exists',
+  },
 };

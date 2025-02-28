@@ -1,5 +1,6 @@
 export * from './agencies/agency.module';
 export * from './agents/agent.module';
+export * from './appointments/appointment.module';
 export * from './cities/city.module';
 export * from './countries/country.module';
 export * from './entities/entity.module';

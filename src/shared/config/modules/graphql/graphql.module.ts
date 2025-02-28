@@ -4,6 +4,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import {
   AgencyModule,
   AgentModule,
+  AppointmentModule,
   CityModule,
   CountryModule,
   EntityConnectionModule,
@@ -47,6 +48,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
     LeadMatchModule,
     OfferModule,
     PublicUserModule,
+    AppointmentModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useFactory: async (configService: ConfigService) => ({
