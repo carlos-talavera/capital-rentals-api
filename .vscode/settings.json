@@ -13,4 +13,5 @@
   "prettier.singleQuote": false,
   "prettier.trailingComma": "es5",
   "prettier.arrowParens": "always",
+  "typescript.preferences.importModuleSpecifier": "non-relative"
 }
