@@ -1,4 +1,4 @@
-import type { PropertyCreateInput } from '@/api/properties/dto';
+import type { PropertyCaptureInput } from '@/api/properties/dto';
 import type { PropertySelect } from '@/api/properties/models';
 import type { PropertyOwnerCreateOneWithoutPropertiesInput } from '@/api/property-owners/dto';
 import type { AuthUser } from '@/shared/auth/models';
@@ -14,7 +14,7 @@ export class PropertyCreateMutation extends BaseMutation<
 > {
   constructor(
     prisma: PrismaTransactionClient,
-    data: Omit<PropertyCreateInput, 'media' | 'details' | 'owner'>,
+    data: Omit<PropertyCaptureInput, 'media' | 'details' | 'owner'>,
     select?: PropertySelect['select'],
     user?: AuthUser,
   ) {
@@ -43,7 +43,7 @@ export class PropertyCreateMutation extends BaseMutation<
   }
 
   public setDetails(
-    details: Omit<PropertyCreateInput['details'], 'address'>,
+    details: Omit<PropertyCaptureInput['details'], 'address'>,
   ): this {
     return this.merge({
       details: {
@@ -52,7 +52,7 @@ export class PropertyCreateMutation extends BaseMutation<
     });
   }
 
-  public setAddress(address: PropertyCreateInput['details']['address']): this {
+  public setAddress(address: PropertyCaptureInput['details']['address']): this {
     return this.merge({
       details: {
         create: {

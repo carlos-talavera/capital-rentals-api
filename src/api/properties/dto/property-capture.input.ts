@@ -5,7 +5,7 @@ import { Type } from 'class-transformer';
 import { ValidateNested } from 'class-validator';
 
 @InputType()
-export class PropertyCreateInput extends BasePropertyCreateInput {
+export class PropertyCaptureInput extends BasePropertyCreateInput {
   @ValidateNested()
   @Type(() => PropertyOwnerCreateOneWithoutPropertiesInput)
   @Field(() => PropertyOwnerCreateOneWithoutPropertiesInput)

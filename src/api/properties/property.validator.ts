@@ -1,6 +1,6 @@
 import type {
-  PropertyCreateInput,
-  PropertyCreateWithoutOwnerInput,
+  PropertyCaptureInput,
+  PropertyListInput,
   PropertyUpdateInput,
   PropertyWhereUniqueInput,
 } from '@/api/properties/dto';
@@ -23,9 +23,9 @@ export class PropertyValidator {
     private readonly propertyAccessValidator: PropertyAccessValidator,
   ) {}
 
-  public async ensureIsCreatableWithoutOwner(
+  public async ensureIsListable(
     prisma: PrismaTransactionClient,
-    data: Omit<PropertyCreateWithoutOwnerInput, 'phone'>,
+    data: Omit<PropertyListInput, 'phone'>,
   ): Promise<void> {
     await checkRecordExistence(
       prisma,
@@ -34,12 +34,12 @@ export class PropertyValidator {
     );
   }
 
-  public async ensureIsCreatable(
+  public async ensureIsCapturable(
     prisma: PrismaTransactionClient,
-    data: PropertyCreateInput,
+    data: PropertyCaptureInput,
     user: AuthUser,
   ): Promise<void> {
-    this.ensureIsCreatableWithoutOwner(prisma, omit(data, 'owner'));
+    this.ensureIsListable(prisma, omit(data, 'owner'));
 
     await this.propertyOwnerValidator.ensureIsUpdatable(
       prisma,

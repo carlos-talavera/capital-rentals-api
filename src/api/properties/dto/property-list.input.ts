@@ -3,7 +3,7 @@ import { Field, InputType } from '@nestjs/graphql';
 import { IsString, Matches } from 'class-validator';
 
 @InputType()
-export class PropertyCreateWithoutOwnerInput extends BasePropertyCreateInput {
+export class PropertyListInput extends BasePropertyCreateInput {
   @IsString()
   @Matches(/^\+\d{8,15}$/)
   @Field(() => String)
