@@ -64,9 +64,14 @@ export class PropertyOwnerService {
 
       const { avatar, address, profession, ...createData } = data;
 
-      const preCreateMutation = new EntityCreateMutation(prisma, createData, {
-        id: true,
-      });
+      const preCreateMutation = new EntityCreateMutation(
+        prisma,
+        createData,
+        {
+          id: true,
+        },
+        user,
+      );
 
       preCreateMutation
         .setOwnerType()
