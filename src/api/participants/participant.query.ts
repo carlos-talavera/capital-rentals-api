@@ -29,7 +29,7 @@ export class ParticipantQuery extends BaseQuery<
 
     this.filterByNonDeleted();
 
-    if (where.transaction) {
+    if (where.transaction?.uuid) {
       this.filterByTransaction(where.transaction);
     }
   }
