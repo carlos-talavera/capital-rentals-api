@@ -1,3 +1,4 @@
+export * from './transaction-create-draft.input';
 export * from './transaction-create-one-without-offers.input';
 export * from './transaction-create-one-without-participants.input';
 export * from './transaction-create.input';

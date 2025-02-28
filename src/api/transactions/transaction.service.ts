@@ -4,6 +4,7 @@ import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyOwner } from '@/api/property-owners/models';
 import {
   TransactionArgs,
+  TransactionCreateDraftInput,
   TransactionCreateInput,
   TransactionsArgs,
   TransactionUpdateInput,
@@ -21,7 +22,7 @@ import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { OfferStatus } from '@prisma/client';
+import { Currency, OfferStatus, TransactionType } from '@prisma/client';
 
 @Injectable()
 export class TransactionService {
@@ -48,6 +49,59 @@ export class TransactionService {
     const query = new TransactionQuery(select, where, user, args);
 
     return this.prismaService.transaction.findMany(query.build());
+  }
+
+  public async createDraft(
+    data: TransactionCreateDraftInput,
+    { select }: TransactionSelect,
+    user: AuthUser,
+  ): Promise<Transaction> {
+    return this.prismaService.$transaction(async (prisma) => {
+      const propertyOwner = await this.validateAndGetPropertyOwner(
+        prisma,
+        data.property.connect,
+        user,
+      );
+
+      await this.transactionValidator.ensureIsCreatable(
+        prisma,
+        data.property.connect,
+        user,
+      );
+
+      const { property } = data;
+
+      const transactionData: Pick<
+        TransactionCreateInput,
+        'type' | 'feePercentage'
+      > = {
+        type: TransactionType.SALE,
+        feePercentage: 0,
+      };
+
+      const preCreateMutation = new TransactionCreateMutation(
+        prisma,
+        transactionData,
+        select,
+        user,
+      );
+
+      preCreateMutation
+        .setExpireDate(new Date())
+        .setPublishDate(new Date())
+        .setProperty(property)
+        .setParticipants()
+        .setPrice(
+          { amount: 0, currency: Currency.CRC },
+          { uuid: propertyOwner.uuid },
+        );
+
+      const response = await prisma.transaction.create(
+        preCreateMutation.build(),
+      );
+
+      return response;
+    });
   }
 
   public async create(

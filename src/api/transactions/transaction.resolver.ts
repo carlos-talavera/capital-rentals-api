@@ -1,5 +1,6 @@
 import {
   TransactionArgs,
+  TransactionCreateDraftInput,
   TransactionCreateInput,
   TransactionsArgs,
   TransactionUpdateInput,
@@ -42,6 +43,15 @@ export class TransactionResolver {
     @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
   ): Promise<Transaction[]> {
     return this.transactionService.findAll(args, fields, user);
+  }
+
+  @Mutation(() => Transaction)
+  public async createDraftTransaction(
+    @Args('data') data: TransactionCreateDraftInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<TransactionSelect>,
+  ): Promise<Transaction> {
+    return this.transactionService.createDraft(data, fields, user);
   }
 
   @Mutation(() => Transaction)
