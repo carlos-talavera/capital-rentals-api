@@ -4,14 +4,14 @@ import {
 } from '@/shared/constants';
 import { FileService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { FileUpload } from 'graphql-upload-ts';
 
 @Injectable()
 export class PropertyMediaService {
   constructor(private readonly fileService: FileService) {}
 
   public async upload(
-    files: GraphQLUpload | GraphQLUpload[],
+    files: FileUpload | FileUpload[],
     propertyId: number,
   ): Promise<string[]> {
     if (!files || (Array.isArray(files) && files.length === 0)) {
@@ -30,7 +30,7 @@ export class PropertyMediaService {
   }
 
   public async uploadCadastralPlan(
-    file: GraphQLUpload,
+    file: FileUpload,
     propertyId: number,
   ): Promise<string> {
     if (!file) {

@@ -12,7 +12,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { FileUpload, GraphQLUpload } from 'graphql-upload-ts';
 
 @InputType()
 export class EntityUpdateInput {
@@ -52,7 +52,7 @@ export class EntityUpdateInput {
 
   @IsOptional()
   @Field(() => GraphQLUpload, { nullable: true })
-  avatar?: GraphQLUpload;
+  avatar?: FileUpload;
 
   @IsOptional()
   @ValidateNested()

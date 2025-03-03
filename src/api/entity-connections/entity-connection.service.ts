@@ -119,7 +119,10 @@ export class EntityConnectionService {
       }
 
       // TODO: adjust when connecting with an agent is possible
-      const { entity, ...userData } = data.entity.create;
+      const {
+        entity: { avatar, ...entity }, // TODO: upload avatar
+        ...userData
+      } = data.entity.create;
 
       const response = await prisma.entityConnection.create({
         data: {

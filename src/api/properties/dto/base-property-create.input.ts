@@ -3,7 +3,7 @@ import { Field, InputType } from '@nestjs/graphql';
 import { PropertyUse } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsEnum, IsOptional, ValidateNested } from 'class-validator';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { FileUpload, GraphQLUpload } from 'graphql-upload-ts';
 
 @InputType()
 export abstract class BasePropertyCreateInput {
@@ -13,7 +13,7 @@ export abstract class BasePropertyCreateInput {
 
   @IsOptional()
   @Field(() => GraphQLUpload, { nullable: true })
-  media?: GraphQLUpload;
+  media?: FileUpload;
 
   @ValidateNested()
   @Type(() => PropertyDetailCreateForPropertyOwnerInput)

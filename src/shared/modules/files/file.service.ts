@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Injectable } from '@nestjs/common';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { FileUpload } from 'graphql-upload-ts';
 
 const FAKE_IMAGE_URLS = [
   'https://ap.rdcpix.com/abceffa3ceac0112a7fca6d45cdff96dl-m1501939433rd-w480_h360.jpg',
@@ -11,15 +11,12 @@ const FAKE_IMAGE_URLS = [
 
 @Injectable()
 export class FileService {
-  public async uploadOne(
-    file: GraphQLUpload,
-    keyPrefix: string,
-  ): Promise<string> {
+  public async uploadOne(file: FileUpload, keyPrefix: string): Promise<string> {
     return new Promise((resolve) => resolve(FAKE_IMAGE_URLS[0]));
   }
 
   public async uploadMany(
-    files: GraphQLUpload[],
+    files: FileUpload[],
     keyPrefix: string,
   ): Promise<string[]> {
     return new Promise((resolve) =>

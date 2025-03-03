@@ -13,7 +13,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { FileUpload, GraphQLUpload } from 'graphql-upload-ts';
 
 @InputType()
 export class PropertyUpdateInput {
@@ -24,7 +24,7 @@ export class PropertyUpdateInput {
 
   @IsOptional()
   @Field(() => GraphQLUpload, { nullable: true })
-  cadastralPlan?: GraphQLUpload;
+  cadastralPlan?: FileUpload;
 
   @IsOptional()
   @IsNotEmpty()
@@ -50,7 +50,7 @@ export class PropertyUpdateInput {
 
   @IsOptional()
   @Field(() => [GraphQLUpload], { nullable: true })
-  mediaToAdd?: GraphQLUpload[];
+  mediaToAdd?: FileUpload[];
 
   @IsOptional()
   @IsUUID(null, { each: true })

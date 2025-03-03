@@ -19,6 +19,7 @@ export class PropertyUpdateMutation extends BaseMutation<
     prisma: PrismaTransactionClient,
     data: Omit<
       PropertyUpdateInput,
+      | 'cadastralPlan'
       | 'mediaToAdd'
       | 'mediaToRemove'
       | 'foliosToAdd'

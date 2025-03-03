@@ -4,7 +4,7 @@ import { Entity, EntitySelect } from '@/api/entities/models';
 import { AuthUser } from '@/shared/auth/models';
 import { FileService, PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
-import * as GraphQLUpload from 'graphql-upload/GraphQLUpload.js';
+import { FileUpload } from 'graphql-upload-ts';
 
 @Injectable()
 export class EntityService {
@@ -34,7 +34,7 @@ export class EntityService {
   }
 
   public async uploadAvatar(
-    avatar: GraphQLUpload,
+    avatar: FileUpload,
     entityId: number,
   ): Promise<null> {
     return null; // TODO: change this when file storage is implemented
