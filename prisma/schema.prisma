@@ -323,7 +323,7 @@ model City {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   stateId Int @map("state_id")
-  name String @unique @db.VarChar(50)
+  name String @db.VarChar(50)
   state State @relation(fields: [stateId], references: [id])
   addresses Address[]
   entityInterestCities EntityInterestCity[]
@@ -339,7 +339,7 @@ model State {
   id Int @id @default(autoincrement())
   uuid String @unique @db.Uuid @default(uuid())
   countryId Int @map("country_id")
-  name String @unique @db.VarChar(50)
+  name String @db.VarChar(50)
   country Country @relation(fields: [countryId], references: [id])
   cities City[]
   createdAt DateTime @default(now()) @map("created_at")
