@@ -1,4 +1,6 @@
 import type { CitySelect } from '@/api/cities/models';
+import type { EntitySelect } from '@/api/entities/models';
+import type { PropertyDetailSelect } from '@/api/property-details/models';
 
 interface AddressPrismaSelect {
   id?: boolean;
@@ -9,8 +11,8 @@ interface AddressPrismaSelect {
   neighborhood?: boolean;
   zipCode?: boolean;
   city?: CitySelect;
-  entities?: boolean;
-  propertyDetails?: boolean;
+  entities?: EntitySelect;
+  propertyDetails?: PropertyDetailSelect;
   createdAt?: boolean;
   updatedAt?: boolean;
   deletedAt?: boolean;
