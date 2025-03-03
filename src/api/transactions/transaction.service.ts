@@ -112,8 +112,7 @@ export class TransactionService {
         user,
       );
 
-      const { property, price, expireDate, publishDate, ...transactionData } =
-        data;
+      const { property, price, expireDate, ...transactionData } = data;
 
       const preCreateMutation = new TransactionCreateMutation(
         prisma,
@@ -124,7 +123,6 @@ export class TransactionService {
 
       preCreateMutation
         .setExpireDate(expireDate)
-        .setPublishDate(publishDate)
         .setProperty(property)
         .setPrice(price, { uuid: propertyOwner.uuid })
         .setParticipants();
