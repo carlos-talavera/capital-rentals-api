@@ -3,6 +3,7 @@ import type { EntityWhereUniqueInput } from '@/api/entities/dto';
 import type { OfferWhereUniqueInput } from '@/api/offers/dto';
 import type { Offer } from '@/api/offers/models';
 import type { PropertyDetail } from '@/api/property-details/models';
+import { PropertyOwner } from '@/api/property-owners/models';
 import type {
   TransactionOrderByInput,
   TransactionWhereInput,
@@ -49,6 +50,12 @@ export class TransactionQuery extends BaseQuery<
 
   public selectOffers(fields: (keyof Offer)[]): this {
     this.buildDeepSelect('offers', fields);
+
+    return this;
+  }
+
+  public selectPropertyOwner(fields: (keyof PropertyOwner)[]): this {
+    this.buildDeepSelect('property.owner', fields);
 
     return this;
   }

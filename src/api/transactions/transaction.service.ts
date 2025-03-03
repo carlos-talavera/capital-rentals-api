@@ -22,7 +22,7 @@ import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { Currency, OfferStatus, TransactionType } from '@prisma/client';
+import { OfferStatus, TransactionType } from '@prisma/client';
 
 @Injectable()
 export class TransactionService {
@@ -57,12 +57,6 @@ export class TransactionService {
     user: AuthUser,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
-      const propertyOwner = await this.validateAndGetPropertyOwner(
-        prisma,
-        data.property.connect,
-        user,
-      );
-
       await this.transactionValidator.ensureIsCreatable(
         prisma,
         data.property.connect,
@@ -90,11 +84,7 @@ export class TransactionService {
         .setExpireDate(new Date())
         .setPublishDate(new Date())
         .setProperty(property)
-        .setParticipants()
-        .setPrice(
-          { amount: 0, currency: Currency.CRC },
-          { uuid: propertyOwner.uuid },
-        );
+        .setParticipants();
 
       const response = await prisma.transaction.create(
         preCreateMutation.build(),

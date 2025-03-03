@@ -5,6 +5,7 @@ import type {
   TransactionUpdateInput,
   TransactionWhereUniqueInput,
 } from '@/api/transactions/dto';
+import { Transaction } from '@/api/transactions/models';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
@@ -81,38 +82,43 @@ export class TransactionUpdateMutation extends BaseMutation<
 
     const ownerOfferQuery = new OfferQuery(
       ['uuid'],
-      {
-        transaction: { uuid: where.uuid },
-      },
+      { transaction: { uuid: where.uuid } },
       this.user,
     );
 
     ownerOfferQuery.selectEntity(['uuid']).filterByPropertyOwnerType();
 
-    const ownerOffer = await this.prisma.offer.findFirst(
-      ownerOfferQuery.build(),
-    );
-
     const transactionQuery = new TransactionQuery(['status'], where, this.user);
 
-    const transaction = await this.prisma.transaction.findFirst(
-      transactionQuery.build(),
-    );
+    transactionQuery.selectPropertyOwner(['uuid']);
+
+    const [ownerOffer, transaction] = await Promise.all([
+      this.prisma.offer.findFirst(ownerOfferQuery.build()),
+      this.prisma.transaction.findFirst(
+        transactionQuery.build(),
+      ) as Promise<Transaction>,
+    ]);
 
     if (transaction.status === TransactionStatus.DRAFT) {
+      const propertyOwner = ownerOffer?.entity || transaction.property.owner;
+
+      if (!isEmpty(ownerOffer)) {
+        return this.merge({
+          offers: {
+            update: {
+              where: { uuid: ownerOffer.uuid },
+              data: price,
+            },
+          },
+        });
+      }
+
       return this.merge({
         offers: {
-          update: {
-            where: {
-              uuid: ownerOffer.uuid,
-            },
-            data: {
-              ...price,
-              entity: {
-                connect: {
-                  uuid: ownerOffer.entity.uuid,
-                },
-              },
+          create: {
+            ...price,
+            entity: {
+              connect: { uuid: propertyOwner.uuid },
             },
           },
         },
@@ -124,9 +130,7 @@ export class TransactionUpdateMutation extends BaseMutation<
         create: {
           ...price,
           entity: {
-            connect: {
-              uuid: ownerOffer.entity.uuid,
-            },
+            connect: { uuid: ownerOffer.entity.uuid },
           },
         },
       },

@@ -4,6 +4,7 @@ import type { Entity } from '@/api/entities/models';
 import type { Offer } from '@/api/offers/models';
 import type { Profession } from '@/api/professions/models';
 import type { PropertyDetail } from '@/api/property-details/models';
+import { PropertyOwner } from '@/api/property-owners/models';
 import type { Transaction } from '@/api/transactions/models';
 
 export type PathTypeMap = {
@@ -19,4 +20,5 @@ export type PathTypeMap = {
   interestDetails: PropertyDetail;
   address: Address;
   transactions: Transaction;
+  'property.owner': PropertyOwner;
 };

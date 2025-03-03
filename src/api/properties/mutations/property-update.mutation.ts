@@ -195,7 +195,7 @@ export class PropertyUpdateMutation extends BaseMutation<
 
     transactionMutation.setExpireDate(transaction.expireDate);
 
-    await transactionMutation.setPrice(price, where);
+    await transactionMutation.setPrice(price, { uuid: draftTransaction.uuid });
 
     return this.merge({
       transactions: {
