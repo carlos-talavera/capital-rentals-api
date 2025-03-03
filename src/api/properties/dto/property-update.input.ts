@@ -1,6 +1,6 @@
 import { PropertyDetailUpdateForPropertyOwnerInput } from '@/api/property-details/dto';
 import { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
-import { TransactionUpdateInput } from '@/api/transactions/dto';
+import { TransactionUpdateDraftInput } from '@/api/transactions/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { PropertyUse } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -76,9 +76,9 @@ export class PropertyUpdateInput {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => TransactionUpdateInput)
-  @Field(() => TransactionUpdateInput, { nullable: true })
-  transaction?: TransactionUpdateInput;
+  @Type(() => TransactionUpdateDraftInput)
+  @Field(() => TransactionUpdateDraftInput, { nullable: true })
+  transaction?: TransactionUpdateDraftInput;
 
   @IsOptional()
   @ValidateNested()
