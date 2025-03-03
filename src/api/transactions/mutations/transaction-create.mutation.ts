@@ -7,6 +7,7 @@ import type { PrismaTransactionClient } from '@/shared/types';
 import {
   ParticipantAccessLevel,
   ParticipantStatus,
+  TransactionStatus,
   type Prisma,
 } from '@prisma/client';
 
@@ -24,6 +25,12 @@ export class TransactionCreateMutation extends BaseMutation<
     user?: AuthUser,
   ) {
     super(prisma, data, select, user);
+  }
+
+  public setInProgressStatus(): this {
+    return this.merge({
+      status: TransactionStatus.IN_PROGRESS,
+    });
   }
 
   public setExpireDate(expireDate: string | Date): this {

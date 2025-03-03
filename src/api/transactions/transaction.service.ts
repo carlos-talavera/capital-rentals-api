@@ -122,6 +122,7 @@ export class TransactionService {
       );
 
       preCreateMutation
+        .setInProgressStatus()
         .setExpireDate(expireDate)
         .setProperty(property)
         .setPrice(price, { uuid: propertyOwner.uuid })
