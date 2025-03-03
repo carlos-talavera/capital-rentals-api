@@ -8,13 +8,14 @@ import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyAccessValidator } from '@/api/property-accesses/property-access.validator';
 import { PropertyOwnerValidator } from '@/api/property-owners/property-owner.validator';
 import type { AuthUser } from '@/shared/auth/models';
+import { Errors } from '@/shared/constants';
 import type { PrismaTransactionClient } from '@/shared/types';
 import {
   checkRecordExistence,
   validatePropertyDetailsUpdate,
 } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { omit } from 'lodash';
+import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class PropertyValidator {
@@ -23,15 +24,29 @@ export class PropertyValidator {
     private readonly propertyAccessValidator: PropertyAccessValidator,
   ) {}
 
+  // TODO: check if the phone number is unique, if not, throw a custom error to be shown in the frontend
   public async ensureIsListable(
     prisma: PrismaTransactionClient,
-    data: Omit<PropertyListInput, 'phone'>,
+    data: PropertyListInput,
+    user: AuthUser,
   ): Promise<void> {
     await checkRecordExistence(
       prisma,
       'city',
       data.details.address.city.connect.uuid,
     );
+
+    const query = new PropertyQuery(['uuid'], { phone: data.phone }, user);
+
+    const existingProperty = await prisma.property.findFirst(query.build());
+
+    if (existingProperty) {
+      throw new GraphQLError(Errors.PHONE_ALREADY_EXISTS.message, {
+        extensions: {
+          code: Errors.PHONE_ALREADY_EXISTS.code,
+        },
+      });
+    }
   }
 
   public async ensureIsCapturable(
@@ -39,7 +54,11 @@ export class PropertyValidator {
     data: PropertyCaptureInput,
     user: AuthUser,
   ): Promise<void> {
-    this.ensureIsListable(prisma, omit(data, 'owner'));
+    await checkRecordExistence(
+      prisma,
+      'city',
+      data.details.address.city.connect.uuid,
+    );
 
     await this.propertyOwnerValidator.ensureIsUpdatable(
       prisma,

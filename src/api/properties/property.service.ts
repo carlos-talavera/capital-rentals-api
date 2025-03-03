@@ -59,7 +59,7 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.propertyValidator.ensureIsListable(prisma, data);
+      await this.propertyValidator.ensureIsListable(prisma, data, user);
 
       const {
         media,
