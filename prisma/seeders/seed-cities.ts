@@ -3,10 +3,16 @@ import { cities } from 'prisma/data';
 
 export async function seedCities(prisma: PrismaClient) {
   for (const city of cities) {
-    await prisma.city.upsert({
+    const existingCity = await prisma.city.findFirst({
       where: { name: city.name, stateId: city.stateId },
-      update: {},
-      create: city,
+    });
+
+    if (existingCity) {
+      continue;
+    }
+
+    await prisma.city.create({
+      data: city,
     });
   }
 }
