@@ -3,9 +3,10 @@ import type { PropertyWhereUniqueInput } from '@/api/properties/dto';
 import { type PropertyUpdateInput } from '@/api/properties/dto';
 import type { PropertySelect } from '@/api/properties/models';
 import type { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
-import type { TransactionUpdateInput } from '@/api/transactions/dto';
+import type { TransactionUpdateDraftInput } from '@/api/transactions/dto';
 import { TransactionUpdateMutation } from '@/api/transactions/mutations';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
+import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
 import { type Prisma } from '@prisma/client';
@@ -29,8 +30,9 @@ export class PropertyUpdateMutation extends BaseMutation<
       | 'details'
     >,
     select?: PropertySelect['select'],
+    user?: AuthUser,
   ) {
-    super(prisma, data, select);
+    super(prisma, data, select, user);
   }
 
   public setMediaToAdd(media: string[]): this {
@@ -168,15 +170,21 @@ export class PropertyUpdateMutation extends BaseMutation<
     });
   }
 
-  public async setTransaction(
-    transaction: TransactionUpdateInput,
+  public async setDraftTransaction(
+    transaction: TransactionUpdateDraftInput,
     where: PropertyWhereUniqueInput,
   ): Promise<this> {
     if (isEmpty(transaction)) {
       return this;
     }
 
-    const transactionQuery = new TransactionQuery(['uuid'], where, this.user);
+    const transactionQuery = new TransactionQuery(
+      ['uuid'],
+      {
+        property: { uuid: where.uuid },
+      },
+      this.user,
+    );
 
     transactionQuery.filterByDraft();
 
@@ -184,7 +192,7 @@ export class PropertyUpdateMutation extends BaseMutation<
       transactionQuery.build(),
     );
 
-    const { price, ...transactionData } = transaction;
+    const { price, expireDate, publishDate, ...transactionData } = transaction;
 
     const transactionMutation = new TransactionUpdateMutation(
       this.prisma,
@@ -193,7 +201,8 @@ export class PropertyUpdateMutation extends BaseMutation<
       this.user,
     );
 
-    transactionMutation.setExpireDate(transaction.expireDate);
+    transactionMutation.setExpireDate(expireDate);
+    transactionMutation.setPublishDate(publishDate);
 
     await transactionMutation.setPrice(price, { uuid: draftTransaction.uuid });
 

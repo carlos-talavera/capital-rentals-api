@@ -168,11 +168,16 @@ export class PropertyService {
         responseBeforeMediaUpload.id,
       );
 
-      const postUpdateMutation = new PropertyUpdateMutation(prisma, {}, select);
+      const postUpdateMutation = new PropertyUpdateMutation(
+        prisma,
+        {},
+        select,
+        user,
+      );
 
       postUpdateMutation.setMediaToAdd(uploadedMediaUrls);
 
-      await postUpdateMutation.setTransaction(transaction, where);
+      await postUpdateMutation.setDraftTransaction(transaction, where);
 
       const responseAfterMediaUpload = await prisma.property.update({
         ...postUpdateMutation.build(),

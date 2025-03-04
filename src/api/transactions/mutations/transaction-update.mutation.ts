@@ -5,7 +5,7 @@ import type {
   TransactionUpdateInput,
   TransactionWhereUniqueInput,
 } from '@/api/transactions/dto';
-import { Transaction } from '@/api/transactions/models';
+import type { Transaction } from '@/api/transactions/models';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
@@ -34,6 +34,17 @@ export class TransactionUpdateMutation extends BaseMutation<
     return this.merge({
       expireDate:
         expireDate instanceof Date ? expireDate : new Date(expireDate),
+    });
+  }
+
+  public setPublishDate(publishDate: string | Date): this {
+    if (!publishDate) {
+      return this;
+    }
+
+    return this.merge({
+      publishDate:
+        publishDate instanceof Date ? publishDate : new Date(publishDate),
     });
   }
 
