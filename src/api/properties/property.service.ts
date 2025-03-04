@@ -1,5 +1,4 @@
 import {
-  BasePropertyCreateInput,
   PropertiesArgs,
   PropertyArgs,
   PropertyCaptureInput,
@@ -21,7 +20,6 @@ import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { TransactionService } from '@/api/transactions/transaction.service';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
-import { PrismaTransactionClient } from '@/shared/types';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -76,12 +74,24 @@ export class PropertyService {
 
       preCreateMutation.setAccess().setDetails(details).setAddress(address);
 
-      return this.processPropertyCreation(
-        prisma,
+      const responseBeforeMediaUpload = await prisma.property.create({
+        data: preCreateMutation.build().data,
+      });
+
+      const uploadedMediaUrls = await this.propertyMediaService.upload(
         media,
-        select,
-        preCreateMutation,
+        responseBeforeMediaUpload.id,
       );
+
+      const postCreateMutation = new PropertyUpdateMutation(prisma, {}, select);
+      postCreateMutation.setMediaToAdd(uploadedMediaUrls);
+
+      const responseAfterMediaUpload = await prisma.property.update({
+        ...postCreateMutation.build(),
+        where: { id: responseBeforeMediaUpload.id },
+      });
+
+      return responseAfterMediaUpload;
     });
   }
 
@@ -113,12 +123,35 @@ export class PropertyService {
         .setDetails(details)
         .setAddress(address);
 
-      return this.processPropertyCreation(
-        prisma,
+      const responseBeforeMediaUpload = await prisma.property.create({
+        ...preCreateMutation.build(),
+      });
+
+      console.log(responseBeforeMediaUpload);
+
+      const uploadedMediaUrls = await this.propertyMediaService.upload(
         media,
-        select,
-        preCreateMutation,
+        responseBeforeMediaUpload.id,
       );
+
+      const postCreateMutation = new PropertyUpdateMutation(prisma, {}, select);
+      postCreateMutation.setMediaToAdd(uploadedMediaUrls);
+
+      await this.transactionService.createDraft(
+        {
+          property: { connect: { uuid: responseBeforeMediaUpload.uuid } },
+        },
+        { select: { uuid: true } },
+        user,
+        prisma,
+      );
+
+      const responseAfterMediaUpload = await prisma.property.update({
+        ...postCreateMutation.build(),
+        where: { id: responseBeforeMediaUpload.id },
+      });
+
+      return responseAfterMediaUpload;
     });
   }
 
@@ -243,31 +276,5 @@ export class PropertyService {
 
       return response;
     });
-  }
-
-  private async processPropertyCreation(
-    prisma: PrismaTransactionClient,
-    media: BasePropertyCreateInput['media'],
-    select: PropertySelect['select'],
-    preCreateMutation: PropertyCreateMutation,
-  ): Promise<Property> {
-    const responseBeforeMediaUpload = await prisma.property.create({
-      data: preCreateMutation.build().data,
-    });
-
-    const uploadedMediaUrls = await this.propertyMediaService.upload(
-      media,
-      responseBeforeMediaUpload.id,
-    );
-
-    const postCreateMutation = new PropertyUpdateMutation(prisma, {}, select);
-    postCreateMutation.setMediaToAdd(uploadedMediaUrls);
-
-    const responseAfterMediaUpload = await prisma.property.update({
-      ...postCreateMutation.build(),
-      where: { id: responseBeforeMediaUpload.id },
-    });
-
-    return responseAfterMediaUpload;
   }
 }

@@ -55,8 +55,11 @@ export class TransactionService {
     data: TransactionCreateDraftInput,
     { select }: TransactionSelect,
     user: AuthUser,
+    externalPrisma?: PrismaTransactionClient,
   ): Promise<Transaction> {
     return this.prismaService.$transaction(async (prisma) => {
+      const client = externalPrisma ?? prisma;
+
       await this.transactionValidator.ensureIsCreatable(
         prisma,
         data.property.connect,
@@ -86,7 +89,7 @@ export class TransactionService {
         .setProperty(property)
         .setParticipants();
 
-      const response = await prisma.transaction.create(
+      const response = await client.transaction.create(
         preCreateMutation.build(),
       );
 
