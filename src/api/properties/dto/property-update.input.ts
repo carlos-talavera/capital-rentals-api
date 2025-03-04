@@ -1,6 +1,7 @@
 import { PropertyDetailUpdateForPropertyOwnerInput } from '@/api/property-details/dto';
 import { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
 import { TransactionUpdateDraftInput } from '@/api/transactions/dto';
+import { IsFile } from '@/shared/decorators';
 import { Field, InputType } from '@nestjs/graphql';
 import { PropertyUse } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -49,6 +50,9 @@ export class PropertyUpdateInput {
   lienHolder?: string;
 
   @IsOptional()
+  @IsFile(['jpg', 'png', 'jpeg', 'webp', 'avif'], 10, {
+    each: true,
+  })
   @Field(() => [GraphQLUpload], { nullable: true })
   mediaToAdd?: FileUpload[];
 

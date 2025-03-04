@@ -1,4 +1,5 @@
 import { PropertyDetailCreateForPropertyOwnerInput } from '@/api/property-details/dto';
+import { IsFile } from '@/shared/decorators';
 import { Field, InputType } from '@nestjs/graphql';
 import { PropertyUse } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -12,6 +13,7 @@ export abstract class BasePropertyCreateInput {
   uses: PropertyUse[];
 
   @IsOptional()
+  @IsFile(['jpg', 'png', 'jpeg', 'webp', 'avif'], 10)
   @Field(() => GraphQLUpload, { nullable: true })
   media?: FileUpload;
 

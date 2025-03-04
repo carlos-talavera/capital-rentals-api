@@ -1,4 +1,5 @@
 import { AddressUpdateForEntitiesInput } from '@/api/addresses/dto';
+import { IsFile } from '@/shared/decorators';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import {
@@ -51,6 +52,7 @@ export class EntityUpdateInput {
   identityNumber?: string;
 
   @IsOptional()
+  @IsFile(['jpg', 'png', 'jpeg', 'webp', 'avif'], 5)
   @Field(() => GraphQLUpload, { nullable: true })
   avatar?: FileUpload;
 
