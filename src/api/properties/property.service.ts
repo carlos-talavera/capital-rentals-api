@@ -178,9 +178,14 @@ export class PropertyService {
         ...updateData
       } = data;
 
-      const preUpdateMutation = new PropertyUpdateMutation(prisma, updateData, {
-        id: true,
-      });
+      const preUpdateMutation = new PropertyUpdateMutation(
+        prisma,
+        updateData,
+        {
+          id: true,
+        },
+        user,
+      );
 
       preUpdateMutation
         .setOwner(owner)

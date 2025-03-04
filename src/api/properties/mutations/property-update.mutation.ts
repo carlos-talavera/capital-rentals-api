@@ -160,11 +160,16 @@ export class PropertyUpdateMutation extends BaseMutation<
 
     entityMutation.setOwnerType().setProfession(profession);
 
+    const entityData = entityMutation.build().data;
+
     return this.merge({
       owner: {
         upsert: {
-          create: entityMutation.build().data,
-          update: entityMutation.build().data,
+          create: {
+            ...entityMutation.setCreatedBy().build().data,
+            ...entityData,
+          },
+          update: entityData,
         },
       },
     });
