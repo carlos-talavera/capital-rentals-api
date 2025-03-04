@@ -1,6 +1,6 @@
-import type { OfferSelect } from '@/api/offers/models';
 import type { PropertyOwnerWhereUniqueInput } from '@/api/property-owners/dto';
 import type { TransactionCreateInput } from '@/api/transactions/dto';
+import type { TransactionSelect } from '@/api/transactions/models';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
@@ -13,7 +13,7 @@ import {
 
 export class TransactionCreateMutation extends BaseMutation<
   Prisma.TransactionCreateInput,
-  OfferSelect['select']
+  TransactionSelect['select']
 > {
   constructor(
     prisma: PrismaTransactionClient,
@@ -21,7 +21,7 @@ export class TransactionCreateMutation extends BaseMutation<
       TransactionCreateInput,
       'expireDate' | 'publishDate' | 'property' | 'price'
     >,
-    select?: OfferSelect['select'],
+    select?: TransactionSelect['select'],
     user?: AuthUser,
   ) {
     super(prisma, data, select, user);

@@ -1,11 +1,10 @@
-import type { OfferSelect } from '@/api/offers/models';
 import { OfferQuery } from '@/api/offers/offer.query';
 import type {
   TransactionCreateInput,
   TransactionUpdateInput,
   TransactionWhereUniqueInput,
 } from '@/api/transactions/dto';
-import type { Transaction } from '@/api/transactions/models';
+import type { Transaction, TransactionSelect } from '@/api/transactions/models';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
@@ -15,12 +14,12 @@ import { isEmpty } from 'lodash';
 
 export class TransactionUpdateMutation extends BaseMutation<
   Prisma.TransactionUpdateInput,
-  OfferSelect['select']
+  TransactionSelect['select']
 > {
   constructor(
     prisma: PrismaTransactionClient,
     data: Omit<TransactionUpdateInput, 'expireDate' | 'property' | 'price'>,
-    select?: OfferSelect['select'],
+    select?: TransactionSelect['select'],
     user?: AuthUser,
   ) {
     super(prisma, data, select, user);
