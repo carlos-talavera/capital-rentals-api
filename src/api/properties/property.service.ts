@@ -136,8 +136,6 @@ export class PropertyService {
         ...preCreateMutation.build(),
       });
 
-      console.log(responseBeforeMediaUpload);
-
       const uploadedMediaUrls = await this.propertyMediaService.upload(
         media,
         responseBeforeMediaUpload.id,
