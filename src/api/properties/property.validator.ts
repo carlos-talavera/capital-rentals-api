@@ -64,11 +64,6 @@ export class PropertyValidator {
       data.owner.connect,
       user,
     );
-
-    // TODO: remove this when role guards are implemented
-    // if (owner.type === EntityType.LEAD) {
-    //   throw new ForbiddenException('Leads cannot have properties.');
-    // }
   }
 
   public async ensureIsUpdatable(
