@@ -1,5 +1,5 @@
 import { AddressUpdateInput } from '@/api/addresses/dto';
-import { ResidentialPropertyDetailUpdateForLeadInput } from '@/api/residential-property-details/dto';
+import { ResidentialPropertyDetailUpdateForPropertyOwnerInput } from '@/api/residential-property-details/dto';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import {
@@ -45,7 +45,9 @@ export class PropertyDetailUpdateForPropertyOwnerInput {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => ResidentialPropertyDetailUpdateForLeadInput)
-  @Field(() => ResidentialPropertyDetailUpdateForLeadInput, { nullable: true })
-  residentialDetails?: ResidentialPropertyDetailUpdateForLeadInput;
+  @Type(() => ResidentialPropertyDetailUpdateForPropertyOwnerInput)
+  @Field(() => ResidentialPropertyDetailUpdateForPropertyOwnerInput, {
+    nullable: true,
+  })
+  residentialDetails?: ResidentialPropertyDetailUpdateForPropertyOwnerInput;
 }

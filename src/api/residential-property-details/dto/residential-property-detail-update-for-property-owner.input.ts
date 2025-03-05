@@ -1,6 +1,8 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
+import { ResidentialPropertyType } from '@prisma/client';
 import {
   IsBoolean,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -11,6 +13,11 @@ import {
 
 @InputType()
 export class ResidentialPropertyDetailUpdateForPropertyOwnerInput {
+  @IsOptional()
+  @IsEnum(ResidentialPropertyType)
+  @Field(() => ResidentialPropertyType, { nullable: true })
+  type?: ResidentialPropertyType;
+
   @IsOptional()
   @IsInt()
   @Min(1)
