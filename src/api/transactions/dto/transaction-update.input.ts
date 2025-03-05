@@ -27,12 +27,12 @@ export class TransactionUpdateInput {
   @IsOptional()
   @IsEnum(TransactionType)
   @Field(() => TransactionType, { nullable: true })
-  type: TransactionType;
+  type?: TransactionType;
 
   @IsOptional()
   @IsDateString()
   @Field(() => String, { nullable: true })
-  expireDate: string;
+  expireDate?: string;
 
   @IsOptional()
   @IsInt()
