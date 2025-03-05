@@ -63,4 +63,16 @@ export class PropertyCreateMutation extends BaseMutation<
       },
     });
   }
+
+  public setResidentialDetails(): this {
+    return this.merge({
+      details: {
+        create: {
+          residentialDetails: {
+            create: {},
+          },
+        },
+      },
+    });
+  }
 }

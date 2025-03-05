@@ -76,7 +76,11 @@ export class PropertyService {
         user,
       );
 
-      preCreateMutation.setAccess().setDetails(details).setAddress(address);
+      preCreateMutation
+        .setAccess()
+        .setDetails(details)
+        .setResidentialDetails()
+        .setAddress(address);
 
       const responseBeforeMediaUpload = await prisma.property.create({
         data: preCreateMutation.build().data,
@@ -125,6 +129,7 @@ export class PropertyService {
         .setOwner(owner)
         .setAccess()
         .setDetails(details)
+        .setResidentialDetails()
         .setAddress(address);
 
       const responseBeforeMediaUpload = await prisma.property.create({

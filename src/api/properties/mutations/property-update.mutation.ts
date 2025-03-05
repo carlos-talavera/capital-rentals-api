@@ -235,10 +235,7 @@ export class PropertyUpdateMutation extends BaseMutation<
         update: {
           data: {
             residentialDetails: {
-              upsert: {
-                create: residentialDetails,
-                update: residentialDetails,
-              },
+              update: residentialDetails,
             },
           },
         },
