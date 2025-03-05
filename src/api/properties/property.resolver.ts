@@ -64,6 +64,15 @@ export class PropertyResolver {
   }
 
   @Mutation(() => Property)
+  public async publishProperty(
+    @Args('where') where: PropertyWhereUniqueInput,
+    @Args('user') user: AuthUser,
+    @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
+  ): Promise<Property> {
+    return this.propertyService.publish(where, fields, user);
+  }
+
+  @Mutation(() => Property)
   public async updateProperty(
     @Args('data') args: PropertyUpdateInput,
     @Args('where') where: PropertyWhereUniqueInput,

@@ -15,12 +15,16 @@ import {
 import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyValidator } from '@/api/properties/property.validator';
 import { PropertyMediaService } from '@/api/property-media/property-media.service';
-import { TransactionDeleteMutation } from '@/api/transactions/mutations';
+import {
+  TransactionDeleteMutation,
+  TransactionUpdateMutation,
+} from '@/api/transactions/mutations';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import { TransactionService } from '@/api/transactions/transaction.service';
 import { AuthUser } from '@/shared/auth/models';
 import { PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
+import { TransactionStatus } from '@prisma/client';
 
 @Injectable()
 export class PropertyService {
@@ -152,6 +156,43 @@ export class PropertyService {
       });
 
       return responseAfterMediaUpload;
+    });
+  }
+
+  public async publish(
+    where: PropertyWhereUniqueInput,
+    { select }: PropertySelect,
+    user: AuthUser,
+  ): Promise<Property> {
+    return this.prismaService.$transaction(async (prisma) => {
+      await this.propertyValidator.ensureIsPublishable(prisma, where, user);
+
+      const preUpdateMutation = new TransactionUpdateMutation(
+        prisma,
+        { status: TransactionStatus.IN_PROGRESS },
+        {},
+        user,
+      );
+
+      const query = new TransactionQuery(
+        ['uuid'],
+        { property: { uuid: where.uuid } },
+        user,
+      );
+
+      const transaction = await prisma.transaction.findFirst(query.build());
+
+      const response = await prisma.transaction.update({
+        where: { uuid: transaction.uuid },
+        ...preUpdateMutation.build(),
+        select: {
+          property: {
+            select,
+          },
+        },
+      });
+
+      return response.property;
     });
   }
 
