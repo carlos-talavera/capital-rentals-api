@@ -24,7 +24,6 @@ export class PropertyValidator {
     private readonly propertyAccessValidator: PropertyAccessValidator,
   ) {}
 
-  // TODO: check if the phone number is unique, if not, throw a custom error to be shown in the frontend
   public async ensureIsListable(
     prisma: PrismaTransactionClient,
     data: PropertyListInput,
