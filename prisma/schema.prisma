@@ -226,6 +226,7 @@ model PropertyMedia {
   uuid String @unique @db.Uuid @default(uuid())
   propertyId Int @map("property_id")
   url String @db.VarChar(255)
+  type PropertyMediaType @default(IMAGE)
   property Property @relation(fields: [propertyId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -233,6 +234,11 @@ model PropertyMedia {
 
   @@map("property_media")
   @@index([deletedAt])
+}
+
+enum PropertyMediaType {
+  IMAGE
+  DOCUMENT
 }
 
 model PropertyAccess {
