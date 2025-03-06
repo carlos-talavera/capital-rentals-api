@@ -208,10 +208,7 @@ export class PropertyService {
     return this.prismaService.$transaction(async (prisma) => {
       await this.propertyValidator.ensureIsUpdatable(prisma, where, user, data);
 
-      // TODO: add type column in property media table to store document type (cadastral plan, for example)
-      // TODO: this will allow to decouple specific document types from the property model
       const {
-        cadastralPlan,
         imageMediaToAdd,
         documentMediaToAdd,
         mediaToRemove,

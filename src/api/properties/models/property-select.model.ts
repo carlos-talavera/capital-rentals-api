@@ -10,7 +10,6 @@ interface PropertyPrismaSelect {
   uuid?: boolean;
   code?: boolean;
   uses?: boolean;
-  cadastralPlan?: boolean;
   cadastralNumber?: boolean;
   parcelNumber?: boolean;
   mortgageLien?: boolean;

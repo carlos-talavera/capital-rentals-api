@@ -1,7 +1,4 @@
-import {
-  CADASTRAL_PLAN_KEY_PREFIX,
-  PROPERTY_MEDIA_KEY_PREFIX,
-} from '@/shared/constants';
+import { PROPERTY_MEDIA_KEY_PREFIX } from '@/shared/constants';
 import { FileService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import { FileUpload } from 'graphql-upload-ts';
@@ -28,21 +25,6 @@ export class PropertyMediaService {
       files,
       `${PROPERTY_MEDIA_KEY_PREFIX}/${propertyId}`,
       asDocument,
-    );
-  }
-
-  public async uploadCadastralPlan(
-    file: FileUpload,
-    propertyId: number,
-  ): Promise<string> {
-    if (!file) {
-      return '';
-    }
-
-    // TODO: use property ID to generate the key prefix
-    return this.fileService.uploadOne(
-      file,
-      `${CADASTRAL_PLAN_KEY_PREFIX}/${propertyId}`,
     );
   }
 }

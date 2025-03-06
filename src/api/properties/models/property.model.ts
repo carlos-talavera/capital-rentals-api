@@ -22,9 +22,6 @@ export class Property {
   uses?: PropertyUse[];
 
   @Field(() => String, { nullable: true })
-  cadastralPlan?: string;
-
-  @Field(() => String, { nullable: true })
   cadastralNumber?: string;
 
   @Field(() => String, { nullable: true })

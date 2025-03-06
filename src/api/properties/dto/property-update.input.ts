@@ -24,10 +24,6 @@ export class PropertyUpdateInput {
   uses?: PropertyUse[];
 
   @IsOptional()
-  @Field(() => GraphQLUpload, { nullable: true })
-  cadastralPlan?: FileUpload;
-
-  @IsOptional()
   @IsNotEmpty()
   @MaxLength(30)
   @Field(() => String, { nullable: true })

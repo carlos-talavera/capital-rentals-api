@@ -43,10 +43,6 @@ export class PropertyWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
-  cadastralPlan?: StringFilter | string;
-
-  @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
   cadastralNumber?: StringFilter | string;
 
   @IsOptional()

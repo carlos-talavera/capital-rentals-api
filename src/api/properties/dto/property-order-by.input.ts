@@ -22,10 +22,6 @@ export class PropertyOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
-  cadastralPlan?: OrderByArg;
-
-  @IsOptional()
-  @Field(() => OrderByArg, { nullable: true })
   cadastralNumber?: OrderByArg;
 
   @IsOptional()
