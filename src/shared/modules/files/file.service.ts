@@ -9,6 +9,10 @@ const FAKE_IMAGE_URLS = [
   'https://ar.rdcpix.com/2e155c5dd18d24d8e66591742152a1bac-f1613758814rd-w480_h360.jpg',
 ];
 
+const FAKE_DOCUMENT_URLS = [
+  'https://dockerlux.github.io/pdf/cheat-sheet-v2.pdf',
+];
+
 @Injectable()
 export class FileService {
   public async uploadOne(file: FileUpload, keyPrefix: string): Promise<string> {
@@ -18,9 +22,16 @@ export class FileService {
   public async uploadMany(
     files: FileUpload[],
     keyPrefix: string,
+    asDocument?: boolean, // TODO: remove when real storage is implemented, for now it's only for testing
   ): Promise<string[]> {
     return new Promise((resolve) =>
-      resolve(files.map((file, index) => FAKE_IMAGE_URLS[index])),
+      resolve(
+        files.map((file, index) =>
+          asDocument
+            ? FAKE_DOCUMENT_URLS[index % FAKE_DOCUMENT_URLS.length]
+            : FAKE_IMAGE_URLS[index % FAKE_IMAGE_URLS.length],
+        ),
+      ),
     );
   }
 }

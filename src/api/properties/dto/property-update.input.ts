@@ -54,7 +54,14 @@ export class PropertyUpdateInput {
     each: true,
   })
   @Field(() => [GraphQLUpload], { nullable: true })
-  mediaToAdd?: FileUpload[];
+  imageMediaToAdd?: FileUpload[];
+
+  @IsOptional()
+  @IsFile(['pdf'], 10, {
+    each: true,
+  })
+  @Field(() => [GraphQLUpload], { nullable: true })
+  documentMediaToAdd?: FileUpload[];
 
   @IsOptional()
   @IsUUID(null, { each: true })

@@ -5,6 +5,7 @@ import {
 import { FileService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import { FileUpload } from 'graphql-upload-ts';
+import { isEmpty } from 'lodash';
 
 @Injectable()
 export class PropertyMediaService {
@@ -13,8 +14,9 @@ export class PropertyMediaService {
   public async upload(
     files: FileUpload | FileUpload[],
     propertyId: number,
+    asDocument?: boolean, // TODO: remove when real storage is implemented, for now it's only for testing
   ): Promise<string[]> {
-    if (!files || (Array.isArray(files) && files.length === 0)) {
+    if (isEmpty(files)) {
       return [];
     }
 
@@ -22,10 +24,10 @@ export class PropertyMediaService {
       files = [files];
     }
 
-    // TODO: use property ID to generate the key prefix
     return this.fileService.uploadMany(
       files,
       `${PROPERTY_MEDIA_KEY_PREFIX}/${propertyId}`,
+      asDocument,
     );
   }
 

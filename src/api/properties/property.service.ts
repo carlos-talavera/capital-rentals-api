@@ -92,7 +92,7 @@ export class PropertyService {
       );
 
       const postCreateMutation = new PropertyUpdateMutation(prisma, {}, select);
-      postCreateMutation.setMediaToAdd(uploadedMediaUrls);
+      postCreateMutation.setImageMediaToAdd(uploadedMediaUrls);
 
       const responseAfterMediaUpload = await prisma.property.update({
         ...postCreateMutation.build(),
@@ -142,7 +142,7 @@ export class PropertyService {
       );
 
       const postCreateMutation = new PropertyUpdateMutation(prisma, {}, select);
-      postCreateMutation.setMediaToAdd(uploadedMediaUrls);
+      postCreateMutation.setImageMediaToAdd(uploadedMediaUrls);
 
       await this.transactionService.createDraft(
         {
@@ -212,7 +212,8 @@ export class PropertyService {
       // TODO: this will allow to decouple specific document types from the property model
       const {
         cadastralPlan,
-        mediaToAdd,
+        imageMediaToAdd,
+        documentMediaToAdd,
         mediaToRemove,
         foliosToAdd,
         foliosToRemove,
@@ -245,9 +246,15 @@ export class PropertyService {
         where,
       });
 
-      const uploadedMediaUrls = await this.propertyMediaService.upload(
-        mediaToAdd,
+      const uploadedImageMediaUrls = await this.propertyMediaService.upload(
+        imageMediaToAdd,
         responseBeforeMediaUpload.id,
+      );
+
+      const uploadedDocumentMediaUrls = await this.propertyMediaService.upload(
+        documentMediaToAdd,
+        responseBeforeMediaUpload.id,
+        true, // TODO: remove when real storage is implemented, for now it's only for testing
       );
 
       const postUpdateMutation = new PropertyUpdateMutation(
@@ -257,7 +264,8 @@ export class PropertyService {
         user,
       );
 
-      postUpdateMutation.setMediaToAdd(uploadedMediaUrls);
+      postUpdateMutation.setImageMediaToAdd(uploadedImageMediaUrls);
+      postUpdateMutation.setDocumentMediaToAdd(uploadedDocumentMediaUrls);
 
       await postUpdateMutation.setDraftTransaction(transaction, where);
 

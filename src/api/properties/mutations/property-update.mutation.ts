@@ -9,7 +9,7 @@ import { TransactionQuery } from '@/api/transactions/transaction.query';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
 import type { PrismaTransactionClient } from '@/shared/types';
-import { type Prisma } from '@prisma/client';
+import { PropertyMediaType, type Prisma } from '@prisma/client';
 import { isEmpty } from 'lodash';
 
 export class PropertyUpdateMutation extends BaseMutation<
@@ -21,7 +21,8 @@ export class PropertyUpdateMutation extends BaseMutation<
     data: Omit<
       PropertyUpdateInput,
       | 'cadastralPlan'
-      | 'mediaToAdd'
+      | 'imageMediaToAdd'
+      | 'documentMediaToAdd'
       | 'mediaToRemove'
       | 'foliosToAdd'
       | 'foliosToRemove'
@@ -35,18 +36,12 @@ export class PropertyUpdateMutation extends BaseMutation<
     super(prisma, data, select, user);
   }
 
-  public setMediaToAdd(media: string[]): this {
-    if (isEmpty(media)) {
-      return this;
-    }
+  public setImageMediaToAdd(media: string[]): this {
+    return this.setMediaToAdd(media, PropertyMediaType.IMAGE);
+  }
 
-    return this.merge({
-      media: {
-        create: media.map((url) => ({
-          url,
-        })),
-      },
-    });
+  public setDocumentMediaToAdd(media: string[]): this {
+    return this.setMediaToAdd(media, PropertyMediaType.DOCUMENT);
   }
 
   public setMediaToRemove(media: string[]): this {
@@ -239,6 +234,21 @@ export class PropertyUpdateMutation extends BaseMutation<
             },
           },
         },
+      },
+    });
+  }
+
+  private setMediaToAdd(media: string[], type: PropertyMediaType): this {
+    if (isEmpty(media)) {
+      return this;
+    }
+
+    return this.merge({
+      media: {
+        create: media.map((url) => ({
+          url,
+          type,
+        })),
       },
     });
   }
