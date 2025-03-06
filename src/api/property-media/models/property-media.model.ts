@@ -1,4 +1,5 @@
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { PropertyMediaType } from '@prisma/client';
 
 @ObjectType()
 export class PropertyMedia {
@@ -10,6 +11,9 @@ export class PropertyMedia {
 
   @Field(() => String)
   url?: string;
+
+  @Field(() => PropertyMediaType)
+  type?: PropertyMediaType;
 
   @Field(() => GraphQLISODateTime)
   createdAt?: Date;

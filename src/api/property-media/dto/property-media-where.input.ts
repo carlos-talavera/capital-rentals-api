@@ -1,5 +1,6 @@
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
+import { PropertyMediaType } from '@prisma/client';
 import { IsOptional } from 'class-validator';
 
 @InputType()
@@ -15,6 +16,10 @@ export class PropertyMediaWhereInput {
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
   url?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => PropertyMediaType, { nullable: true })
+  type?: PropertyMediaType;
 
   @IsOptional()
   @Field(() => DateTimeFilter, { nullable: true })
