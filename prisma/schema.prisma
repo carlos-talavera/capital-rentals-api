@@ -216,7 +216,7 @@ model PropertyFolio {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("property_folios")
-  @@index([folio, deletedAt])
+  @@index([deletedAt])
 }
 
 enum PropertyFolioType {
