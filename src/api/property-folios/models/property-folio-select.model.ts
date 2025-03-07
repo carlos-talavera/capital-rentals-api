@@ -4,6 +4,7 @@ interface PropertyFolioPrismaSelect {
   id?: boolean;
   uuid?: boolean;
   folio?: boolean;
+  type?: boolean;
   property?: PropertySelect;
   createdAt?: boolean;
   updatedAt?: boolean;

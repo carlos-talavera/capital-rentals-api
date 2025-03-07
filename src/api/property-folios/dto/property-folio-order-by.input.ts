@@ -18,6 +18,10 @@ export class PropertyFolioOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  type?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   createdAt?: OrderByArg;
 
   @IsOptional()

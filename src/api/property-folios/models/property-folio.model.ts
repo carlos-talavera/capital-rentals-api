@@ -1,5 +1,6 @@
 import { Property } from '@/api/properties/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { PropertyFolioType } from '@prisma/client';
 
 @ObjectType()
 export class PropertyFolio {
@@ -11,6 +12,9 @@ export class PropertyFolio {
 
   @Field(() => String)
   folio?: string;
+
+  @Field(() => PropertyFolioType)
+  type?: PropertyFolioType;
 
   @Field(() => Property)
   property?: Property;

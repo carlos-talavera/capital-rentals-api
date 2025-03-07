@@ -11,6 +11,7 @@ import {
   OfferStatus,
   ParticipantAccessLevel,
   ParticipantStatus,
+  PropertyFolioType,
   PropertyMediaType,
   PropertyUse,
   ResidentialPropertyType,
@@ -77,6 +78,10 @@ function registerGraphQLEnums() {
 
   registerEnumType(PropertyMediaType, {
     name: 'PropertyMediaType',
+  });
+
+  registerEnumType(PropertyFolioType, {
+    name: 'PropertyFolioType',
   });
 
   registerEnumType(OrderByArg, {
