@@ -21,12 +21,6 @@ export class Property {
   @Field(() => [PropertyUse])
   uses?: PropertyUse[];
 
-  @Field(() => String, { nullable: true })
-  cadastralNumber?: string;
-
-  @Field(() => String, { nullable: true })
-  parcelNumber?: string;
-
   @Field(() => Boolean, { nullable: true })
   mortgageLien?: boolean;
 

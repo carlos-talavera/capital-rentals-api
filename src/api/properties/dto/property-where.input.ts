@@ -42,14 +42,6 @@ export class PropertyWhereInput {
   uses?: PropertyUseNullableListFilter;
 
   @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
-  cadastralNumber?: StringFilter | string;
-
-  @IsOptional()
-  @Field(() => StringFilter, { nullable: true })
-  parcelNumber?: StringFilter | string;
-
-  @IsOptional()
   @Field(() => BooleanFilter, { nullable: true })
   mortgageLien?: BooleanFilter | boolean;
 

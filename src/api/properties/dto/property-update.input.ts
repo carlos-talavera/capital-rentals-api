@@ -24,18 +24,6 @@ export class PropertyUpdateInput {
   uses?: PropertyUse[];
 
   @IsOptional()
-  @IsNotEmpty()
-  @MaxLength(30)
-  @Field(() => String, { nullable: true })
-  cadastralNumber?: string;
-
-  @IsOptional()
-  @IsNotEmpty()
-  @MaxLength(50)
-  @Field(() => String, { nullable: true })
-  parcelNumber?: string;
-
-  @IsOptional()
   @Field(() => Boolean, { nullable: true })
   mortgageLien?: boolean;
 
