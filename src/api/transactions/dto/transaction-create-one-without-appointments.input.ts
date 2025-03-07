@@ -4,7 +4,7 @@ import { Type } from 'class-transformer';
 import { ValidateNested } from 'class-validator';
 
 @InputType()
-export class TransactionCreateOneWithoutAppointmentInput {
+export class TransactionCreateOneWithoutAppointmentsInput {
   @ValidateNested()
   @Type(() => TransactionWhereUniqueInput)
   @Field(() => TransactionWhereUniqueInput)
