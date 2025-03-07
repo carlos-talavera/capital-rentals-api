@@ -3,6 +3,10 @@ import type { PropertyWhereUniqueInput } from '@/api/properties/dto';
 import { type PropertyUpdateInput } from '@/api/properties/dto';
 import type { PropertySelect } from '@/api/properties/models';
 import { PropertyQuery } from '@/api/properties/property.query';
+import type {
+  PropertyFolioCreateInput,
+  PropertyFolioUpdateInput,
+} from '@/api/property-folios/dto';
 import type { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
 import type { TransactionUpdateDraftInput } from '@/api/transactions/dto';
 import { TransactionUpdateMutation } from '@/api/transactions/mutations';
@@ -25,6 +29,7 @@ export class PropertyUpdateMutation extends BaseMutation<
       | 'documentMediaToAdd'
       | 'mediaToRemove'
       | 'foliosToAdd'
+      | 'foliosToModify'
       | 'foliosToRemove'
       | 'owner'
       | 'transaction'
@@ -68,15 +73,36 @@ export class PropertyUpdateMutation extends BaseMutation<
     });
   }
 
-  public setFoliosToAdd(folios: string[]) {
+  public setFoliosToAdd(folios: PropertyFolioCreateInput[]) {
     if (isEmpty(folios)) {
       return this;
     }
 
     return this.merge({
       folios: {
-        create: folios.map((folio) => ({
+        create: folios.map(({ folio, type }) => ({
           folio,
+          type,
+        })),
+      },
+    });
+  }
+
+  public setFoliosToModify(folios: PropertyFolioUpdateInput[]) {
+    if (isEmpty(folios)) {
+      return this;
+    }
+
+    return this.merge({
+      folios: {
+        update: folios.map(({ uuid, folio, type }) => ({
+          where: {
+            uuid,
+          },
+          data: {
+            folio,
+            type,
+          },
         })),
       },
     });

@@ -223,6 +223,7 @@ export class PropertyService {
         documentMediaToAdd,
         mediaToRemove,
         foliosToAdd,
+        foliosToModify,
         foliosToRemove,
         owner,
         transaction,
@@ -246,6 +247,7 @@ export class PropertyService {
         .setResidentialDetails(residentialDetails)
         .setMediaToRemove(mediaToRemove)
         .setFoliosToAdd(foliosToAdd)
+        .setFoliosToModify(foliosToModify)
         .setFoliosToRemove(foliosToRemove);
 
       const responseBeforeMediaUpload = await prisma.property.update({

@@ -1,4 +1,8 @@
 import { PropertyDetailUpdateForPropertyOwnerInput } from '@/api/property-details/dto';
+import {
+  PropertyFolioCreateInput,
+  PropertyFolioUpdateInput,
+} from '@/api/property-folios/dto';
 import { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
 import { TransactionUpdateDraftInput } from '@/api/transactions/dto';
 import { IsFile } from '@/shared/decorators';
@@ -9,7 +13,6 @@ import {
   IsEnum,
   IsNotEmpty,
   IsOptional,
-  IsString,
   IsUUID,
   MaxLength,
   ValidateNested,
@@ -53,10 +56,16 @@ export class PropertyUpdateInput {
   mediaToRemove?: string[];
 
   @IsOptional()
-  @IsString({ each: true })
-  @IsNotEmpty({ each: true })
-  @Field(() => [String], { nullable: true })
-  foliosToAdd?: string[];
+  @ValidateNested({ each: true })
+  @Type(() => PropertyFolioCreateInput)
+  @Field(() => [PropertyFolioCreateInput], { nullable: true })
+  foliosToAdd?: PropertyFolioCreateInput[];
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => PropertyFolioUpdateInput)
+  @Field(() => [PropertyFolioUpdateInput], { nullable: true })
+  foliosToModify?: PropertyFolioUpdateInput[];
 
   @IsOptional()
   @IsUUID(null, { each: true })
