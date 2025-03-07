@@ -209,6 +209,7 @@ model PropertyFolio {
   uuid String @unique @db.Uuid @default(uuid())
   propertyId Int @map("property_id")
   folio String @db.VarChar(50)
+  type PropertyFolioType
   property Property @relation(fields: [propertyId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -216,6 +217,12 @@ model PropertyFolio {
 
   @@map("property_folios")
   @@index([folio, deletedAt])
+}
+
+enum PropertyFolioType {
+  OFFICIAL_REGISTRY
+  CADASTRAL
+  PARCEL
 }
 
 model PropertyMedia {
