@@ -88,7 +88,12 @@ export class PropertyOwnerService {
         responseBeforeAvatarUpload.id,
       );
 
-      const postCreateMutation = new EntityUpdateMutation(prisma, {}, select);
+      const postCreateMutation = new EntityUpdateMutation(
+        prisma,
+        {},
+        select,
+        user,
+      );
 
       postCreateMutation.setAvatar(uploadedAvatarUrl);
 

@@ -154,6 +154,7 @@ export class TransactionService {
         prisma,
         updateData,
         select,
+        user,
       );
 
       preUpdateMutation.setExpireDate(expireDate);

@@ -92,6 +92,7 @@ export class ParticipantService {
         prisma,
         data,
         select,
+        user,
       );
 
       const response = await prisma.participant.update({

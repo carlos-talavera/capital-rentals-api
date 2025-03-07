@@ -1,3 +1,4 @@
+import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityUpdateMutation } from '@/api/entities/mutations';
 import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
 import { LeadInterestUpdateMutation } from '@/api/lead-interests/mutations';
@@ -11,10 +12,13 @@ export class LeadUpdateMutation extends EntityUpdateMutation {
   constructor(
     prisma: PrismaTransactionClient,
     data: Omit<LeadUpdateInput, 'address' | 'interests'>,
-    select?: LeadSelect['select'],
-    user?: AuthUser,
+    select: LeadSelect['select'],
+    user: AuthUser,
   ) {
-    super(prisma, data, select, user);
+    const activeDataSelect = !isEmpty(select)
+      ? new EntityQuery(select, {}, user).build().select
+      : undefined;
+    super(prisma, data, activeDataSelect, user);
   }
 
   public async setInterests(
@@ -55,6 +59,8 @@ export class LeadUpdateMutation extends EntityUpdateMutation {
     const interestMutation = new LeadInterestUpdateMutation(
       this.prisma,
       interestData,
+      {},
+      this.user,
     );
 
     interestMutation

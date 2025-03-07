@@ -2,6 +2,7 @@ import { EntityCreateMutation } from '@/api/entities/mutations';
 import type { PropertyWhereUniqueInput } from '@/api/properties/dto';
 import { type PropertyUpdateInput } from '@/api/properties/dto';
 import type { PropertySelect } from '@/api/properties/models';
+import { PropertyQuery } from '@/api/properties/property.query';
 import type { PropertyOwnerCreateInput } from '@/api/property-owners/dto';
 import type { TransactionUpdateDraftInput } from '@/api/transactions/dto';
 import { TransactionUpdateMutation } from '@/api/transactions/mutations';
@@ -29,10 +30,13 @@ export class PropertyUpdateMutation extends BaseMutation<
       | 'transaction'
       | 'details'
     >,
-    select?: PropertySelect['select'],
-    user?: AuthUser,
+    select: PropertySelect['select'],
+    user: AuthUser,
   ) {
-    super(prisma, data, select, user);
+    const activeDataSelect = !isEmpty(select)
+      ? new PropertyQuery(select, {}, user).build().select
+      : undefined;
+    super(prisma, data, activeDataSelect, user);
   }
 
   public setImageMediaToAdd(media: string[]): this {

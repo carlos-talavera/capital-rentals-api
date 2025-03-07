@@ -19,10 +19,13 @@ export class TransactionUpdateMutation extends BaseMutation<
   constructor(
     prisma: PrismaTransactionClient,
     data: Omit<TransactionUpdateInput, 'expireDate' | 'property' | 'price'>,
-    select?: TransactionSelect['select'],
-    user?: AuthUser,
+    select: TransactionSelect['select'],
+    user: AuthUser,
   ) {
-    super(prisma, data, select, user);
+    const activeDataSelect = !isEmpty(select)
+      ? new TransactionQuery(select, {}, user).build().select
+      : undefined;
+    super(prisma, data, activeDataSelect, user);
   }
 
   public setExpireDate(expireDate: string | Date): this {

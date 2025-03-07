@@ -93,6 +93,7 @@ export class LeadInterestService {
         prisma,
         updateData,
         select,
+        user,
       );
 
       preUpdateMutation

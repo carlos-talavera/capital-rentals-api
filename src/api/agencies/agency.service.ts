@@ -69,9 +69,14 @@ export class AgencyService {
 
       const { avatar, ...updateData } = data;
 
-      const preUpdateMutation = new EntityUpdateMutation(prisma, updateData, {
-        id: true,
-      });
+      const preUpdateMutation = new EntityUpdateMutation(
+        prisma,
+        updateData,
+        {
+          id: true,
+        },
+        user,
+      );
 
       preUpdateMutation.setAddress(data.address);
 
@@ -85,7 +90,12 @@ export class AgencyService {
         responseBeforeAvatarUpload.id,
       );
 
-      const postUpdateMutation = new EntityUpdateMutation(prisma, {}, select);
+      const postUpdateMutation = new EntityUpdateMutation(
+        prisma,
+        {},
+        select,
+        user,
+      );
 
       postUpdateMutation.setAvatar(uploadedAvatarUrl);
 

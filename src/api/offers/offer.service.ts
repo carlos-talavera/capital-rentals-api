@@ -75,7 +75,12 @@ export class OfferService {
         await this.rejectActiveOffers(prisma, data.transaction.connect, user);
       }
 
-      const preUpdateMutation = new OfferUpdateMutation(prisma, data, select);
+      const preUpdateMutation = new OfferUpdateMutation(
+        prisma,
+        data,
+        select,
+        user,
+      );
 
       const response = await prisma.offer.update({
         ...preUpdateMutation.build(),

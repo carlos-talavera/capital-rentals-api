@@ -1,4 +1,5 @@
 import type { LeadInterestUpdateInput } from '@/api/lead-interests/dto';
+import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
 import type { LeadInterestSelect } from '@/api/lead-interests/models';
 import type { AuthUser } from '@/shared/auth/models';
 import { BaseMutation } from '@/shared/mutations/base';
@@ -17,10 +18,13 @@ export class LeadInterestUpdateMutation extends BaseMutation<
       LeadInterestUpdateInput,
       'moveInDate' | 'citiesToAdd' | 'citiesToRemove' | 'interestDetails'
     >,
-    select?: LeadInterestSelect['select'],
-    user?: AuthUser,
+    select: LeadInterestSelect['select'],
+    user: AuthUser,
   ) {
-    super(prisma, data, select, user);
+    const activeDataSelect = !isEmpty(select)
+      ? new LeadInterestQuery(select, {}, user).build().select
+      : undefined;
+    super(prisma, data, activeDataSelect, user);
   }
 
   public setMoveInDate(moveInDate: string): this {

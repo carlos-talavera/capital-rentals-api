@@ -129,7 +129,12 @@ export class LeadService {
         responseBeforeAvatarUpload.id,
       );
 
-      const postUpdateMutation = new LeadUpdateMutation(prisma, {}, select);
+      const postUpdateMutation = new LeadUpdateMutation(
+        prisma,
+        {},
+        select,
+        user,
+      );
 
       postUpdateMutation.setAvatar(uploadedAvatarUrl);
 

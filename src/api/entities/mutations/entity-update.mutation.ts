@@ -1,4 +1,5 @@
 import type { EntityUpdateInput } from '@/api/entities/dto';
+import { EntityQuery } from '@/api/entities/entity.query';
 import type { EntitySelect } from '@/api/entities/models';
 import type { ProfessionUpdateOneWithoutEntitiesInput } from '@/api/professions/dto';
 import type { AuthUser } from '@/shared/auth/models';
@@ -17,7 +18,11 @@ export class EntityUpdateMutation extends BaseMutation<
     select?: EntitySelect['select'],
     user?: AuthUser,
   ) {
-    super(prisma, data, select, user);
+    const activeDataSelect =
+      !isEmpty(select) && !isEmpty(user)
+        ? new EntityQuery(select, {}, user).build().select
+        : undefined;
+    super(prisma, data, activeDataSelect, user);
   }
 
   public setAvatar(avatar: string): this {
