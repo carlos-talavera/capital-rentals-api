@@ -178,8 +178,6 @@ model Property {
   propertyDetailsId Int @unique @map("property_details_id")
   code String? @unique @db.VarChar(7)
   uses PropertyUse[]
-  cadastralNumber String? @db.VarChar(30) @map("cadastral_number")
-  parcelNumber String? @db.VarChar(50) @map("parcel_number")
   mortgageLien Boolean? @map("mortgage_lien")
   lienHolder String? @db.VarChar(50) @map("lien_holder")
   phone String? @unique @db.VarChar(16)
@@ -194,7 +192,7 @@ model Property {
   deletedAt DateTime? @map("deleted_at")
 
   @@map("properties")
-  @@index([code, cadastralNumber, parcelNumber, deletedAt])
+  @@index([code, deletedAt])
 }
 
 enum PropertyUse {
