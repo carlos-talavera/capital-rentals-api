@@ -29,7 +29,7 @@ export class PropertyUpdateMutation extends BaseMutation<
       | 'documentMediaToAdd'
       | 'mediaToRemove'
       | 'foliosToAdd'
-      | 'foliosToModify'
+      | 'foliosToEdit'
       | 'foliosToRemove'
       | 'owner'
       | 'transaction'
@@ -88,7 +88,7 @@ export class PropertyUpdateMutation extends BaseMutation<
     });
   }
 
-  public setFoliosToModify(folios: PropertyFolioUpdateInput[]) {
+  public setfoliosToEdit(folios: PropertyFolioUpdateInput[]) {
     if (isEmpty(folios)) {
       return this;
     }
