@@ -65,7 +65,7 @@ export class PropertyUpdateInput {
   @ValidateNested({ each: true })
   @Type(() => PropertyFolioUpdateInput)
   @Field(() => [PropertyFolioUpdateInput], { nullable: true })
-  foliosToEdit?: PropertyFolioUpdateInput[];
+  foliosToUpdate?: PropertyFolioUpdateInput[];
 
   @IsOptional()
   @IsUUID(null, { each: true })
