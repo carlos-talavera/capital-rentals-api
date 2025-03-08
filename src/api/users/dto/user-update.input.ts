@@ -3,7 +3,6 @@ import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import {
   IsEmail,
-  IsLowercase,
   IsOptional,
   IsString,
   MaxLength,
@@ -22,7 +21,6 @@ export class UserUpdateInput {
 
   @IsOptional()
   @IsEmail()
-  @IsLowercase()
   @MaxLength(255)
   @Field(() => String, { nullable: true })
   email?: string;

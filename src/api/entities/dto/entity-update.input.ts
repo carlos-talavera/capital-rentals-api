@@ -4,7 +4,6 @@ import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import {
   IsEmail,
-  IsLowercase,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -33,7 +32,6 @@ export class EntityUpdateInput {
 
   @IsOptional()
   @IsEmail()
-  @IsLowercase()
   @MaxLength(255)
   @Field(() => String, { nullable: true })
   email?: string;
