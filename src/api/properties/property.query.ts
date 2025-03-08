@@ -36,6 +36,10 @@ export class PropertyQuery extends BaseQuery<
     if (this.select.media) {
       this.selectNonDeletedMedia();
     }
+
+    if (this.select.folios) {
+      this.selectNonDeletedFolios();
+    }
   }
 
   public selectOwner(fields: (keyof Entity)[]): this {
@@ -60,6 +64,14 @@ export class PropertyQuery extends BaseQuery<
 
   private selectNonDeletedMedia(): this {
     this.select.media.where = {
+      deletedAt: null,
+    };
+
+    return this;
+  }
+
+  private selectNonDeletedFolios(): this {
+    this.select.folios.where = {
       deletedAt: null,
     };
 

@@ -1,4 +1,5 @@
 import type { PropertySelect } from '@/api/properties/models';
+import type { PropertyFolioWhereInput } from '@/api/property-folios/dto';
 
 interface PropertyFolioPrismaSelect {
   id?: boolean;
@@ -13,4 +14,5 @@ interface PropertyFolioPrismaSelect {
 
 export interface PropertyFolioSelect {
   select?: PropertyFolioPrismaSelect;
+  where?: PropertyFolioWhereInput;
 }
