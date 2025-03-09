@@ -21,7 +21,7 @@ export class LeadInterest {
   @Field(() => Currency)
   budgetCurrency?: Currency;
 
-  @Field(() => Date)
+  @Field(() => GraphQLISODateTime)
   moveInDate?: Date;
 
   @Field(() => TransactionType)

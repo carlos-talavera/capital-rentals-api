@@ -18,10 +18,10 @@ export class Transaction {
   @Field(() => TransactionStatus)
   status?: TransactionStatus;
 
-  @Field(() => Date)
+  @Field(() => GraphQLISODateTime)
   expireDate?: Date;
 
-  @Field(() => Date)
+  @Field(() => GraphQLISODateTime)
   publishDate?: Date;
 
   @Field(() => Int, { nullable: true })
