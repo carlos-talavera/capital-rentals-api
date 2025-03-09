@@ -20,6 +20,10 @@ import {
 } from '@prisma/client';
 
 function registerGraphQLEnums() {
+  registerEnumType(OrderByArg, {
+    name: 'OrderByArg',
+  });
+
   registerEnumType(ResidentialPropertyType, {
     name: 'ResidentialPropertyType',
   });
@@ -82,10 +86,6 @@ function registerGraphQLEnums() {
 
   registerEnumType(PropertyFolioType, {
     name: 'PropertyFolioType',
-  });
-
-  registerEnumType(OrderByArg, {
-    name: 'OrderByArg',
   });
 }
 
