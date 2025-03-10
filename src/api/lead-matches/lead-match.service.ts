@@ -5,7 +5,7 @@ import { EntityConnectionWhereInput } from '@/api/entity-connections/dto';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { EntityConnection } from '@/api/entity-connections/models';
 import { LeadInterest } from '@/api/lead-interests/models';
-import { LeadMatchesArgs, LeadMatchWhereInput } from '@/api/lead-matches/dto';
+import { LeadMatchesArgs } from '@/api/lead-matches/dto';
 import { LeadMatchCriteria } from '@/api/lead-matches/lead-match.criteria';
 import {
   LeadMatch,
@@ -55,7 +55,7 @@ export class LeadMatchService {
 
       const property = await this.getPropertyDetails(...context, transaction);
 
-      const agents = await this.getPartnerships(...context, where, entity);
+      const agents = await this.getPartnerships(...context, entity);
 
       const [partnershipLeadMatches, ownLeadMatches] = await Promise.all([
         this.getPartnershipLeadMatches(...context, agents, property),
@@ -109,7 +109,6 @@ export class LeadMatchService {
   private async getPartnerships(
     prisma: PrismaTransactionClient,
     user: AuthUser,
-    where: LeadMatchWhereInput,
     entitySelect: LeadMatchEntitySelect,
   ): Promise<Entity[]> {
     this.ensureUuidInSelect(entitySelect.select);
