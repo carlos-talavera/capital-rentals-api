@@ -25,6 +25,11 @@ async function setupDatabase(prisma: PrismaClient) {
       __dirname,
       './triggers/generate_full_name_before_insert_or_update.sql',
     ),
+    path.join(__dirname, './procedures/generate_transaction_price.sql'),
+    path.join(
+      __dirname,
+      './triggers/generate_transaction_price_after_insert_or_update.sql',
+    ),
   ];
 
   for (const filePath of sqlFiles) {
