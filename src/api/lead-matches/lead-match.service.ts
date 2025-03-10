@@ -75,7 +75,7 @@ export class LeadMatchService {
     user: AuthUser,
   ): Promise<Transaction> {
     const query = new TransactionQuery(
-      ['uuid', 'type'],
+      ['uuid'],
       { uuid: transactionWhere.uuid },
       user,
     );
@@ -100,7 +100,6 @@ export class LeadMatchService {
     const latestOffer = await prisma.offer.findFirst(query.build());
 
     return {
-      transactionType: transaction.type,
       city: { uuid: transaction.property.details.address.city.uuid },
       price: latestOffer.amount,
       currency: latestOffer.currency,
@@ -338,8 +337,7 @@ export class LeadMatchService {
       .filterByCity(propertyDetails.city)
       .filterByMinBudgetLte(propertyDetails.price)
       .filterByMaxBudgetGte(propertyDetails.price)
-      .filterByBudgetCurrency(propertyDetails.currency)
-      .filterByDeal(propertyDetails.transactionType);
+      .filterByBudgetCurrency(propertyDetails.currency);
   }
 
   private createLeadMatch(
