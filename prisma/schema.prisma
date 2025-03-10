@@ -382,6 +382,7 @@ model Transaction {
   status TransactionStatus @default(DRAFT)
   expireDate DateTime @db.Date @map("expire_date") @default(now())
   publishDate DateTime @db.Date @map("publish_date") @default(now())
+  price Int @default(0)
   maxTenants Int? @db.SmallInt @map("max_tenants")
   feePercentage Int @db.SmallInt @map("fee_percentage")
   property Property @relation(fields: [propertyId], references: [id])
