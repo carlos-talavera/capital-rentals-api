@@ -32,7 +32,7 @@ export class LeadMatchCriteria {
 
   public getQuery(): ReturnType<LeadInterestQuery['build']> {
     if (!this.query) {
-      throw new Error('Query has not been built. Call apply(user) first');
+      throw new Error('Query has not been built. Call apply() first');
     }
 
     return this.query.build();
