@@ -1,8 +1,7 @@
 import type { CityWhereUniqueInput } from '@/api/cities/dto';
-import type { Currency, TransactionType } from '@prisma/client';
+import type { Currency } from '@prisma/client';
 
 export interface PropertyDetailsForMatch {
-  transactionType: TransactionType;
   city: CityWhereUniqueInput;
   price: number;
   currency: Currency;

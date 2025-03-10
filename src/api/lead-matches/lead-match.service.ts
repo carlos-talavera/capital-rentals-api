@@ -4,9 +4,9 @@ import { Entity } from '@/api/entities/models';
 import { EntityConnectionWhereInput } from '@/api/entity-connections/dto';
 import { EntityConnectionQuery } from '@/api/entity-connections/entity-connection.query';
 import { EntityConnection } from '@/api/entity-connections/models';
-import { LeadInterestQuery } from '@/api/lead-interests/lead-interest.query';
 import { LeadInterest } from '@/api/lead-interests/models';
 import { LeadMatchesArgs, LeadMatchWhereInput } from '@/api/lead-matches/dto';
+import { LeadMatchCriteria } from '@/api/lead-matches/lead-match.criteria';
 import {
   LeadMatch,
   LeadMatchEntity,
@@ -59,7 +59,7 @@ export class LeadMatchService {
 
       const [partnershipLeadMatches, ownLeadMatches] = await Promise.all([
         this.getPartnershipLeadMatches(...context, agents, property),
-        this.getOwnLeadMatches(...context, where, property),
+        this.getOwnLeadMatches(...context, property),
       ]);
 
       return this.mergeAndSortLeadMatches(
@@ -180,8 +180,6 @@ export class LeadMatchService {
     partnershipWhere: EntityWhereUniqueInput,
     propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatch> {
-    const context: LeadMatchContext = [prisma, user];
-
     const participantQuery = new ParticipantQuery(
       ['uuid'],
       {
@@ -200,7 +198,7 @@ export class LeadMatchService {
     }
 
     const leads = await this.getLeadsForPartnership(
-      ...context,
+      prisma,
       partnershipWhere,
       propertyDetails,
     );
@@ -221,14 +219,12 @@ export class LeadMatchService {
 
   private async getLeadsForPartnership(
     prisma: PrismaTransactionClient,
-    user: AuthUser,
-    createdByWhere: EntityWhereUniqueInput,
+    createdBy: EntityWhereUniqueInput,
     propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatchInfo[]> {
-    const context: LeadMatchContext = [prisma, user];
     const interests = await this.findLeadInterests(
-      ...context,
-      createdByWhere,
+      prisma,
+      createdBy,
       propertyDetails,
     );
     return this.extractLeadsFromInterests(interests);
@@ -237,11 +233,10 @@ export class LeadMatchService {
   private async getOwnLeadMatches(
     prisma: PrismaTransactionClient,
     user: AuthUser,
-    where: LeadMatchWhereInput,
     propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatch[]> {
     const context: LeadMatchContext = [prisma, user];
-    const ownLeads = await this.getOwnLeads(...context, where, propertyDetails);
+    const ownLeads = await this.getOwnLeads(...context, propertyDetails);
 
     if (ownLeads.length > 0) {
       return [this.createLeadMatch(null, ownLeads)];
@@ -253,20 +248,18 @@ export class LeadMatchService {
   private async getOwnLeads(
     prisma: PrismaTransactionClient,
     user: AuthUser,
-    where: LeadMatchWhereInput,
     propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatchInfo[]> {
-    const createdByWhere = this.getCreatedByWhere(user);
-    const context: LeadMatchContext = [prisma, user];
+    const createdBy = this.getCreatedBy(user);
     const interests = await this.findLeadInterests(
-      ...context,
-      createdByWhere,
+      prisma,
+      createdBy,
       propertyDetails,
     );
     return this.extractLeadsFromInterests(interests);
   }
 
-  private getCreatedByWhere(user: AuthUser): EntityWhereUniqueInput {
+  private getCreatedBy(user: AuthUser): EntityWhereUniqueInput {
     return user.agency ? user.agency : { uuid: user.entity.uuid };
   }
 
@@ -295,23 +288,14 @@ export class LeadMatchService {
 
   private async findLeadInterests(
     prisma: PrismaTransactionClient,
-    user: AuthUser,
-    createdByWhere: EntityWhereUniqueInput,
+    createdBy: EntityWhereUniqueInput,
     propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadInterest[]> {
-    const query = new LeadInterestQuery(
-      [],
-      {
-        deletedAt: null,
-      },
-      user,
-      { bypassDefaultFilters: true },
-    );
+    const criteria = new LeadMatchCriteria(createdBy, propertyDetails);
 
-    query.filterByActive();
-    this.buildBaseLeadMatchesQuery(query, createdByWhere, propertyDetails);
+    criteria.apply();
 
-    return prisma.entityInterest.findMany(query.build());
+    return prisma.entityInterest.findMany(criteria.getQuery());
   }
 
   private extractLeadsFromInterests(
@@ -323,21 +307,6 @@ export class LeadMatchService {
       avatar: interest.entity.avatar,
       profession: interest.entity.profession.name,
     }));
-  }
-
-  private buildBaseLeadMatchesQuery(
-    query: LeadInterestQuery,
-    createdByWhere: EntityWhereUniqueInput,
-    propertyDetails: PropertyDetailsForMatch,
-  ): void {
-    query
-      .selectLead(['uuid', 'firstName', 'lastName', 'avatar'])
-      .selectLeadProfession(['name'])
-      .filterByLeadCreatedBy(createdByWhere)
-      .filterByCity(propertyDetails.city)
-      .filterByMinBudgetLte(propertyDetails.price)
-      .filterByMaxBudgetGte(propertyDetails.price)
-      .filterByBudgetCurrency(propertyDetails.currency);
   }
 
   private createLeadMatch(
