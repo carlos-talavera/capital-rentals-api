@@ -47,6 +47,10 @@ export class TransactionWhereInput {
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
+  price?: NumberFilter | number;
+
+  @IsOptional()
+  @Field(() => NumberFilter, { nullable: true })
   maxTenants?: NumberFilter | number;
 
   @IsOptional()

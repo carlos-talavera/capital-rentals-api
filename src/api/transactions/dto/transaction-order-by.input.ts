@@ -31,6 +31,10 @@ export class TransactionOrderByInput {
 
   @IsOptional()
   @Field(() => OrderByArg, { nullable: true })
+  price?: OrderByArg;
+
+  @IsOptional()
+  @Field(() => OrderByArg, { nullable: true })
   maxTenants?: OrderByArg;
 
   @IsOptional()

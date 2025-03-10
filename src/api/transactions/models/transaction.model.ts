@@ -24,6 +24,9 @@ export class Transaction {
   @Field(() => GraphQLISODateTime)
   publishDate?: Date;
 
+  @Field(() => Int)
+  price?: number;
+
   @Field(() => Int, { nullable: true })
   maxTenants?: number;
 

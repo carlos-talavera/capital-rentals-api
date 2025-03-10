@@ -9,6 +9,7 @@ interface TransactionPrismaSelect {
   status?: boolean;
   expireDate?: boolean;
   publishDate?: boolean;
+  price?: boolean;
   maxTenants?: boolean;
   feePercentage?: boolean;
   property?: PropertySelect;
