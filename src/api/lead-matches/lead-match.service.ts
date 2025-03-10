@@ -1,4 +1,3 @@
-import { CityWhereUniqueInput } from '@/api/cities/dto';
 import { EntityWhereUniqueInput } from '@/api/entities/dto';
 import { EntityQuery } from '@/api/entities/entity.query';
 import { Entity } from '@/api/entities/models';
@@ -15,6 +14,7 @@ import {
   LeadMatchInfo,
   LeadMatchSelect,
 } from '@/api/lead-matches/models';
+import { PropertyDetailsForMatch } from '@/api/lead-matches/types';
 import { OfferQuery } from '@/api/offers/offer.query';
 import { ParticipantQuery } from '@/api/participants/participant.query';
 import { TransactionWhereUniqueInput } from '@/api/transactions/dto';
@@ -25,15 +25,7 @@ import { PrismaService } from '@/shared/modules';
 import { PrismaTransactionClient } from '@/shared/types';
 import { convertSelectToFields } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
-import { Currency, TransactionType } from '@prisma/client';
 import { isEmpty } from 'lodash';
-
-interface PropertyDetails {
-  transactionType: TransactionType;
-  city: CityWhereUniqueInput;
-  price: number;
-  currency: Currency;
-}
 
 type LeadMatchContext = [PrismaTransactionClient, AuthUser];
 
@@ -97,7 +89,7 @@ export class LeadMatchService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
     transaction: Transaction,
-  ): Promise<PropertyDetails> {
+  ): Promise<PropertyDetailsForMatch> {
     const query = new OfferQuery(
       ['amount', 'currency'],
       { transaction: { uuid: transaction.uuid } },
@@ -169,7 +161,7 @@ export class LeadMatchService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
     partnerships: Entity[],
-    propertyDetails: PropertyDetails,
+    propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatch[]> {
     const context: LeadMatchContext = [prisma, user];
     const leadMatchesPromises = partnerships.map((partnership) =>
@@ -187,7 +179,7 @@ export class LeadMatchService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
     partnershipWhere: EntityWhereUniqueInput,
-    propertyDetails: PropertyDetails,
+    propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatch> {
     const context: LeadMatchContext = [prisma, user];
 
@@ -232,7 +224,7 @@ export class LeadMatchService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
     createdByWhere: EntityWhereUniqueInput,
-    propertyDetails: PropertyDetails,
+    propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatchInfo[]> {
     const context: LeadMatchContext = [prisma, user];
     const interests = await this.findLeadInterests(
@@ -247,7 +239,7 @@ export class LeadMatchService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
     where: LeadMatchWhereInput,
-    propertyDetails: PropertyDetails,
+    propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatch[]> {
     const context: LeadMatchContext = [prisma, user];
     const ownLeads = await this.getOwnLeads(...context, where, propertyDetails);
@@ -263,9 +255,9 @@ export class LeadMatchService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
     where: LeadMatchWhereInput,
-    propertyDetails: PropertyDetails,
+    propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadMatchInfo[]> {
-    const createdByWhere = this.determineCreatedByWhere(user);
+    const createdByWhere = this.getCreatedByWhere(user);
     const context: LeadMatchContext = [prisma, user];
     const interests = await this.findLeadInterests(
       ...context,
@@ -275,7 +267,7 @@ export class LeadMatchService {
     return this.extractLeadsFromInterests(interests);
   }
 
-  private determineCreatedByWhere(user: AuthUser): EntityWhereUniqueInput {
+  private getCreatedByWhere(user: AuthUser): EntityWhereUniqueInput {
     return user.agency ? user.agency : { uuid: user.entity.uuid };
   }
 
@@ -306,7 +298,7 @@ export class LeadMatchService {
     prisma: PrismaTransactionClient,
     user: AuthUser,
     createdByWhere: EntityWhereUniqueInput,
-    propertyDetails: PropertyDetails,
+    propertyDetails: PropertyDetailsForMatch,
   ): Promise<LeadInterest[]> {
     const query = new LeadInterestQuery(
       [],
@@ -337,7 +329,7 @@ export class LeadMatchService {
   private buildBaseLeadMatchesQuery(
     query: LeadInterestQuery,
     createdByWhere: EntityWhereUniqueInput,
-    propertyDetails: PropertyDetails,
+    propertyDetails: PropertyDetailsForMatch,
   ): void {
     query
       .selectLead(['uuid', 'firstName', 'lastName', 'avatar'])
