@@ -2,7 +2,7 @@ import { Offer } from '@/api/offers/models';
 import { Participant } from '@/api/participants/models';
 import { Property } from '@/api/properties/models';
 import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
-import { TransactionStatus, TransactionType } from '@prisma/client';
+import { Currency, TransactionStatus, TransactionType } from '@prisma/client';
 
 @ObjectType()
 export class Transaction {
@@ -26,6 +26,9 @@ export class Transaction {
 
   @Field(() => Int)
   price?: number;
+
+  @Field(() => Currency)
+  priceCurrency?: Currency;
 
   @Field(() => Int, { nullable: true })
   maxTenants?: number;

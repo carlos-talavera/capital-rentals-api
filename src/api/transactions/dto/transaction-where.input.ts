@@ -3,7 +3,7 @@ import { ParticipantListRelationFilter } from '@/api/participants/dto';
 import { PropertyWhereInput } from '@/api/properties/dto';
 import { DateTimeFilter, NumberFilter, StringFilter } from '@/shared/modules';
 import { Field, InputType } from '@nestjs/graphql';
-import { TransactionStatus, TransactionType } from '@prisma/client';
+import { Currency, TransactionStatus, TransactionType } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
 
@@ -48,6 +48,10 @@ export class TransactionWhereInput {
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
   price?: NumberFilter | number;
+
+  @IsOptional()
+  @Field(() => Currency, { nullable: true })
+  priceCurrency?: Currency;
 
   @IsOptional()
   @Field(() => NumberFilter, { nullable: true })
