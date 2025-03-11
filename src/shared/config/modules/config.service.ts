@@ -1,5 +1,7 @@
-import type { EnvVariables } from '@/shared/config/models/env-variables.model';
-import ENV_VARIABLES_SCHEMA from '@/shared/config/models/env-variables.model';
+import {
+  ENV_VARIABLES_SCHEMA,
+  type EnvVariables,
+} from '@/shared/config/models/env-variables.model';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { GqlModuleOptions } from '@nestjs/graphql';
 import * as dotenv from 'dotenv';
@@ -26,7 +28,7 @@ export class ConfigService {
   }
 
   private validateInput(envVariables: any): EnvVariables {
-    const { error, value } = ENV_VARIABLES_SCHEMA.validate(envVariables);
+    const { error, data } = ENV_VARIABLES_SCHEMA.safeParse(envVariables);
 
     if (error) {
       throw new InternalServerErrorException(
@@ -34,6 +36,6 @@ export class ConfigService {
       );
     }
 
-    return value;
+    return data;
   }
 }
