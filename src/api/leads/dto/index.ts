@@ -1,3 +1,4 @@
+export * from './lead-create-one-without-appointments.input';
 export * from './lead-create-one-without-lead-interests.input';
 export * from './lead-create.input';
 export * from './lead-order-by.input';

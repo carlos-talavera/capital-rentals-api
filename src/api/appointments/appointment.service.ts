@@ -52,9 +52,8 @@ export class AppointmentService {
 
       const response = await prisma.appointment.create({
         data: {
-          transaction: { connect: data.transaction.connect },
+          ...data,
           scheduledAt: new Date(data.scheduledAt),
-          entity: { connect: { uuid: user.entity.uuid } },
         },
         select,
       });

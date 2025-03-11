@@ -27,16 +27,16 @@ export class AppointmentQuery extends BaseQuery<
     super(select, where, user, options);
 
     if (user.agency) {
-      this.filterByEntity(user.agency);
+      this.filterByEntityCreatedBy(user.agency);
     } else {
-      this.filterByEntity(user.entity);
+      this.filterByEntityCreatedBy(user.entity);
     }
 
     this.filterByNonDeleted();
   }
 
-  private filterByEntity(where: EntityWhereUniqueInput): this {
-    this.addCondition({ entity: where });
+  private filterByEntityCreatedBy(where: EntityWhereUniqueInput): this {
+    this.addCondition({ entity: { createdBy: { uuid: where.uuid } } });
     return this;
   }
 }
