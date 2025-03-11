@@ -17,7 +17,7 @@ export class ConfigService {
     this.get = this.get.bind(this);
   }
 
-  public get(key: keyof EnvVariables): string | number | boolean {
+  public get(key: keyof EnvVariables): any {
     return this.envVariables[key];
   }
 

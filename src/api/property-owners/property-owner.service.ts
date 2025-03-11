@@ -68,7 +68,7 @@ export class PropertyOwnerService {
         prisma,
         createData,
         {
-          id: true,
+          uuid: true,
         },
         user,
       );
@@ -85,7 +85,7 @@ export class PropertyOwnerService {
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
         avatar,
-        responseBeforeAvatarUpload.id,
+        responseBeforeAvatarUpload.uuid,
       );
 
       const postCreateMutation = new EntityUpdateMutation(
@@ -99,7 +99,7 @@ export class PropertyOwnerService {
 
       const responseAfterAvatarUpload = await prisma.entity.update({
         ...postCreateMutation.build(),
-        where: { id: responseBeforeAvatarUpload.id },
+        where: { uuid: responseBeforeAvatarUpload.uuid },
       });
 
       return responseAfterAvatarUpload;
@@ -118,7 +118,8 @@ export class PropertyOwnerService {
       const { avatar, address, profession, ...updateData } = data;
 
       const preUpdateMutation = new EntityUpdateMutation(prisma, updateData, {
-        id: true,
+        uuid: true,
+        avatar: true,
       });
 
       preUpdateMutation.setAddress(address).setProfession(profession);
@@ -130,17 +131,28 @@ export class PropertyOwnerService {
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
         avatar,
-        responseBeforeAvatarUpload.id,
+        responseBeforeAvatarUpload.uuid,
       );
 
-      const postUpdateMutation = new EntityUpdateMutation(prisma, {}, select);
+      const postUpdateMutation = new EntityUpdateMutation(
+        prisma,
+        {},
+        select,
+        user,
+      );
 
       postUpdateMutation.setAvatar(uploadedAvatarUrl);
 
       const responseAfterAvatarUpload = await prisma.entity.update({
         ...postUpdateMutation.build(),
-        where: { id: responseBeforeAvatarUpload.id },
+        where: { uuid: responseBeforeAvatarUpload.uuid },
       });
+
+      if (responseBeforeAvatarUpload.avatar && uploadedAvatarUrl) {
+        await this.entityService.deleteAvatar(
+          responseBeforeAvatarUpload.avatar,
+        );
+      }
 
       return responseAfterAvatarUpload;
     });

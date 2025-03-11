@@ -73,7 +73,7 @@ export class AgencyService {
         prisma,
         updateData,
         {
-          id: true,
+          uuid: true,
         },
         user,
       );
@@ -87,7 +87,7 @@ export class AgencyService {
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
         avatar,
-        responseBeforeAvatarUpload.id,
+        responseBeforeAvatarUpload.uuid,
       );
 
       const postUpdateMutation = new EntityUpdateMutation(
@@ -101,7 +101,7 @@ export class AgencyService {
 
       const responseAfterAvatarUpload = await prisma.entity.update({
         ...postUpdateMutation.build(),
-        where: { id: responseBeforeAvatarUpload.id },
+        where: { uuid: responseBeforeAvatarUpload.uuid },
       });
 
       return responseAfterAvatarUpload;
@@ -159,7 +159,7 @@ export class AgencyService {
         uuid: true,
         entity: {
           select: {
-            id: true,
+            uuid: true,
           },
         },
       },
@@ -167,7 +167,7 @@ export class AgencyService {
 
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(
       avatar,
-      responseBeforeAvatarUpload.entity.id,
+      responseBeforeAvatarUpload.entity.uuid,
     );
 
     const postCreateMutation = new UserUpdateMutation(
@@ -199,7 +199,7 @@ export class AgencyService {
     const realtorProfession = await getRealtorProfession(prisma);
 
     const preCreateMutation = new EntityCreateMutation(prisma, createData, {
-      id: true,
+      uuid: true,
     });
 
     preCreateMutation
@@ -213,7 +213,7 @@ export class AgencyService {
 
     const uploadedAvatarUrl = await this.entityService.uploadAvatar(
       avatar,
-      responseBeforeAvatarUpload.id,
+      responseBeforeAvatarUpload.uuid,
     );
 
     const postCreateMutation = new EntityUpdateMutation(
@@ -226,7 +226,7 @@ export class AgencyService {
 
     const responseAfterAvatarUpload = await prisma.entity.update({
       ...postCreateMutation.build(),
-      where: { id: responseBeforeAvatarUpload.id },
+      where: { uuid: responseBeforeAvatarUpload.uuid },
     });
 
     return {

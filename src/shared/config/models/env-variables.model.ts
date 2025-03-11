@@ -12,6 +12,9 @@ export const ENV_VARIABLES_SCHEMA = z.object({
   DATABASE_PASSWORD: z.string().nonempty(),
   DATABASE_PORT: z.string().nonempty(),
   API_AUTH_ENABLED: z.boolean().default(true),
+  CLOUDINARY_NAME: z.string().nonempty(),
+  CLOUDINARY_API_KEY: z.string().nonempty(),
+  CLOUDINARY_API_SECRET: z.string().nonempty(),
 });
 
 export type EnvVariables = z.infer<typeof ENV_VARIABLES_SCHEMA>;

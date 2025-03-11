@@ -10,8 +10,7 @@ export class PropertyMediaService {
 
   public async upload(
     files: FileUpload | FileUpload[],
-    propertyId: number,
-    asDocument?: boolean, // TODO: remove when real storage is implemented, for now it's only for testing
+    propertyUuid: string,
   ): Promise<string[]> {
     if (isEmpty(files)) {
       return [];
@@ -21,10 +20,13 @@ export class PropertyMediaService {
       files = [files];
     }
 
-    return this.fileService.uploadMany(
+    return this.fileService.uploadMany({
       files,
-      `${PROPERTY_MEDIA_KEY_PREFIX}/${propertyId}`,
-      asDocument,
-    );
+      keyPrefix: `${PROPERTY_MEDIA_KEY_PREFIX}/${propertyUuid}`,
+    });
+  }
+
+  public async delete(urls: string[]): Promise<void> {
+    this.fileService.deleteMany(urls);
   }
 }

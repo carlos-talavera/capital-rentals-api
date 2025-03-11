@@ -64,7 +64,7 @@ export class AgentService {
           uuid: true,
           entity: {
             select: {
-              id: true,
+              uuid: true,
             },
           },
         },
@@ -72,7 +72,7 @@ export class AgentService {
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
         avatar,
-        responseBeforeAvatarUpload.entity.id,
+        responseBeforeAvatarUpload.entity.uuid,
       );
 
       const postCreateMutation = new UserUpdateMutation(prisma, {}, select);
@@ -113,7 +113,7 @@ export class AgentService {
           uuid: true,
           entity: {
             select: {
-              id: true,
+              uuid: true,
             },
           },
         },
@@ -121,7 +121,7 @@ export class AgentService {
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
         avatar,
-        responseBeforeAvatarUpload.entity.id,
+        responseBeforeAvatarUpload.entity.uuid,
       );
 
       const postUpdateMutation = new UserUpdateMutation(prisma, {}, select);

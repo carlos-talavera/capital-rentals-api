@@ -4,6 +4,8 @@ export * from '@/shared/config/modules/config.service';
 export * from '@/shared/datasource/prisma/prisma.module';
 export * from '@/shared/datasource/prisma/prisma.service';
 
+export * from '@/shared/datasource/cloudinary/cloudinary.service';
+
 export * from './filters';
 
 export * from './files/file.module';

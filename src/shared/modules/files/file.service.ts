@@ -1,37 +1,59 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+import { CloudinaryService } from '@/shared/modules';
+import { UploadMany, UploadOne } from '@/shared/modules/files/types';
 import { Injectable } from '@nestjs/common';
-import { FileUpload } from 'graphql-upload-ts';
-
-const FAKE_IMAGE_URLS = [
-  'https://ap.rdcpix.com/abceffa3ceac0112a7fca6d45cdff96dl-m1501939433rd-w480_h360.jpg',
-  'https://photos.zillowstatic.com/fp/13ae9dd56a5b424d1d5acbc99ebc0fda-cc_ft_960.jpg',
-  'https://s1.rea.global/img/400x300-fit/realtor/mx/c62f613965da4dc7363641dab3dda8a9.jpg',
-  'https://ar.rdcpix.com/2e155c5dd18d24d8e66591742152a1bac-f1613758814rd-w480_h360.jpg',
-];
-
-const FAKE_DOCUMENT_URLS = [
-  'https://dockerlux.github.io/pdf/cheat-sheet-v2.pdf',
-];
+import { extractPublicId } from 'cloudinary-build-url';
 
 @Injectable()
 export class FileService {
-  public async uploadOne(file: FileUpload, keyPrefix: string): Promise<string> {
-    return new Promise((resolve) => resolve(FAKE_IMAGE_URLS[0]));
+  constructor(private readonly cloudinaryService: CloudinaryService) {}
+
+  public async uploadOne({
+    file,
+    keyPrefix,
+    keepOriginalName = false,
+  }: UploadOne): Promise<string> {
+    try {
+      const resolvedFile = await file;
+      const fileName = keepOriginalName
+        ? resolvedFile.filename
+        : `${Date.now()}`;
+      const folder = keyPrefix;
+
+      const uploadResult = await this.cloudinaryService.upload(
+        resolvedFile.createReadStream(),
+        { folder, public_id: fileName },
+      );
+
+      return uploadResult.secure_url;
+    } catch (error) {
+      console.error('Error uploading file', error);
+      throw error;
+    }
   }
 
-  public async uploadMany(
-    files: FileUpload[],
-    keyPrefix: string,
-    asDocument?: boolean, // TODO: remove when real storage is implemented, for now it's only for testing
-  ): Promise<string[]> {
-    return new Promise((resolve) =>
-      resolve(
-        files.map((file, index) =>
-          asDocument
-            ? FAKE_DOCUMENT_URLS[index % FAKE_DOCUMENT_URLS.length]
-            : FAKE_IMAGE_URLS[index % FAKE_IMAGE_URLS.length],
-        ),
-      ),
+  public async uploadMany({
+    files,
+    keyPrefix,
+    keepOriginalName = false,
+  }: UploadMany): Promise<string[]> {
+    const uploadPromises = files.map((file) =>
+      this.uploadOne({ file, keyPrefix, keepOriginalName }),
     );
+    return Promise.all(uploadPromises);
+  }
+
+  public async deleteOne(url: string): Promise<void> {
+    try {
+      const publicId = extractPublicId(url);
+      await this.cloudinaryService.delete(publicId);
+    } catch (error) {
+      console.error('Error deleting file', error);
+      throw error;
+    }
+  }
+
+  public async deleteMany(url: string[]): Promise<void> {
+    const deletePromises = url.map((url) => this.deleteOne(url));
+    Promise.all(deletePromises);
   }
 }

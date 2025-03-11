@@ -2,6 +2,7 @@ import { EntitiesArgs, EntityArgs } from '@/api/entities/dto';
 import { EntityQuery } from '@/api/entities/entity.query';
 import { Entity, EntitySelect } from '@/api/entities/models';
 import { AuthUser } from '@/shared/auth/models';
+import { AVATAR_KEY_PREFIX } from '@/shared/constants';
 import { FileService, PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import { FileUpload } from 'graphql-upload-ts';
@@ -35,17 +36,19 @@ export class EntityService {
 
   public async uploadAvatar(
     avatar: FileUpload,
-    entityId: number,
-  ): Promise<null> {
-    return null; // TODO: change this when file storage is implemented
+    entityUuid: string,
+  ): Promise<string | null> {
+    if (!avatar) {
+      return null;
+    }
 
-    // if (!avatar) {
-    //   return '';
-    // }
+    return this.fileService.uploadOne({
+      file: avatar,
+      keyPrefix: `${AVATAR_KEY_PREFIX}/${entityUuid}`,
+    });
+  }
 
-    // return await this.fileService.uploadOne(
-    //   avatar,
-    //   `${AVATAR_KEY_PREFIX}/${entityId}`,
-    // );
+  public async deleteAvatar(url: string): Promise<void> {
+    this.fileService.deleteOne(url);
   }
 }

@@ -65,7 +65,7 @@ export class LeadService {
         prisma,
         createData,
         {
-          id: true,
+          uuid: true,
         },
         user,
       );
@@ -82,7 +82,7 @@ export class LeadService {
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
         avatar,
-        responseBeforeAvatarUpload.id,
+        responseBeforeAvatarUpload.uuid,
       );
 
       const postCreateMutation = new EntityUpdateMutation(prisma, {}, select);
@@ -91,7 +91,7 @@ export class LeadService {
 
       const responseAfterAvatarUpload = await prisma.entity.update({
         ...postCreateMutation.build(),
-        where: { id: responseBeforeAvatarUpload.id },
+        where: { uuid: responseBeforeAvatarUpload.uuid },
       });
       return responseAfterAvatarUpload;
     });
@@ -111,7 +111,7 @@ export class LeadService {
       const preUpdateMutation = new LeadUpdateMutation(
         prisma,
         updateData,
-        { id: true, uuid: true },
+        { uuid: true, avatar: true },
         user,
       );
 
@@ -126,7 +126,7 @@ export class LeadService {
 
       const uploadedAvatarUrl = await this.entityService.uploadAvatar(
         avatar,
-        responseBeforeAvatarUpload.id,
+        responseBeforeAvatarUpload.uuid,
       );
 
       const postUpdateMutation = new LeadUpdateMutation(
@@ -142,6 +142,12 @@ export class LeadService {
         ...postUpdateMutation.build(),
         where: { uuid: responseBeforeAvatarUpload.uuid },
       });
+
+      if (responseBeforeAvatarUpload.avatar && uploadedAvatarUrl) {
+        await this.entityService.deleteAvatar(
+          responseBeforeAvatarUpload.avatar,
+        );
+      }
 
       return responseAfterAvatarUpload;
     });
