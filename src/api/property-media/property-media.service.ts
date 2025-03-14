@@ -2,7 +2,7 @@ import { PROPERTY_MEDIA_KEY_PREFIX } from '@/shared/constants';
 import { FileService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import { FileUpload } from 'graphql-upload-ts';
-import { isEmpty } from 'lodash';
+import { isNil } from 'lodash';
 
 @Injectable()
 export class PropertyMediaService {
@@ -12,7 +12,7 @@ export class PropertyMediaService {
     files: FileUpload | FileUpload[],
     propertyUuid: string,
   ): Promise<string[]> {
-    if (isEmpty(files)) {
+    if (isNil(files)) {
       return [];
     }
 

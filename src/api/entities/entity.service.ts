@@ -6,6 +6,7 @@ import { AVATAR_KEY_PREFIX } from '@/shared/constants';
 import { FileService, PrismaService } from '@/shared/modules';
 import { Injectable } from '@nestjs/common';
 import { FileUpload } from 'graphql-upload-ts';
+import { isNil } from 'lodash';
 
 @Injectable()
 export class EntityService {
@@ -38,7 +39,7 @@ export class EntityService {
     avatar: FileUpload,
     entityUuid: string,
   ): Promise<string | null> {
-    if (!avatar) {
+    if (isNil(avatar)) {
       return null;
     }
 
