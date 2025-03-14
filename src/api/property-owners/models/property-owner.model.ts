@@ -44,7 +44,7 @@ export class PropertyOwner {
   @Field(() => Address, { nullable: true })
   address?: Address;
 
-  @Field(() => Profession)
+  @Field(() => Profession, { nullable: true })
   profession?: Profession;
 
   @Field(() => [Property])
