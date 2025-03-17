@@ -13,9 +13,9 @@ export abstract class BasePropertyCreateInput {
   uses: PropertyUse[];
 
   @IsOptional()
-  @IsFile(['jpg', 'png', 'jpeg', 'webp', 'avif'], 10)
-  @Field(() => GraphQLUpload, { nullable: true })
-  media?: FileUpload;
+  @IsFile(['jpg', 'png', 'jpeg', 'webp', 'avif'], 10, { each: true })
+  @Field(() => [GraphQLUpload], { nullable: true })
+  media?: FileUpload[];
 
   @ValidateNested()
   @Type(() => PropertyDetailCreateForPropertyOwnerInput)
