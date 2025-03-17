@@ -13,7 +13,9 @@ import {
   IsEnum,
   IsNotEmpty,
   IsOptional,
+  IsString,
   IsUUID,
+  Matches,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
@@ -25,6 +27,12 @@ export class PropertyUpdateInput {
   @IsEnum(PropertyUse, { each: true })
   @Field(() => [PropertyUse], { nullable: true })
   uses?: PropertyUse[];
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\+\d{8,15}$/)
+  @Field(() => String, { nullable: true })
+  phone?: string;
 
   @IsOptional()
   @Field(() => Boolean, { nullable: true })
