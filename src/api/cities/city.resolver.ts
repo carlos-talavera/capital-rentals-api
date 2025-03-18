@@ -1,7 +1,6 @@
 import { CityService } from '@/api/cities/city.service';
 import { CitiesArgs } from '@/api/cities/dto';
 import { City, CitySelect } from '@/api/cities/models';
-import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
@@ -16,7 +15,6 @@ export class CityResolver {
   @Query(() => [City])
   public async cities(
     @GraphQLWhere() @Args() args: CitiesArgs,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<CitySelect>,
   ): Promise<City[]> {
     const hasLocationFilter = args.where?.state || args.where?.state.country;
@@ -24,6 +22,6 @@ export class CityResolver {
       throw new Error('You must provide at least a state, or country');
     }
 
-    return this.cityService.findAll(args, fields, user);
+    return this.cityService.findAll(args, fields);
   }
 }
