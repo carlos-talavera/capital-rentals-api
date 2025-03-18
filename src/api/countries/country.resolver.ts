@@ -1,7 +1,6 @@
 import { CountryService } from '@/api/countries/country.service';
 import { CountriesArgs } from '@/api/countries/dto';
 import { Country, CountrySelect } from '@/api/countries/models';
-import { AuthUser } from '@/shared/auth/models';
 import {
   GraphQLFields,
   GraphQLWhere,
@@ -16,9 +15,8 @@ export class CountryResolver {
   @Query(() => [Country])
   public async countries(
     @GraphQLWhere() @Args() args: CountriesArgs,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<CountrySelect>,
   ): Promise<Country[]> {
-    return this.countryService.findAll(args, fields, user);
+    return this.countryService.findAll(args, fields);
   }
 }
