@@ -12,13 +12,15 @@ import {
   ProcessedConnection,
   ProcessedConnectionSelect,
 } from '@/api/entity-connections/models';
-import { AuthUser } from '@/shared/auth/models';
+import { AuthGuard } from '@/shared/auth/auth.guard';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
+  Session,
 } from '@/shared/decorators';
-import { NotFoundException } from '@nestjs/common';
+import { SessionWithMetadata } from '@/shared/types';
+import { NotFoundException, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => EntityConnection)
@@ -27,16 +29,17 @@ export class EntityConnectionResolver {
     private readonly entityConnectionService: EntityConnectionService,
   ) {}
 
+  @UseGuards(AuthGuard)
   @Query(() => EntityConnection)
   public async entityConnection(
     @Args() args: EntityConnectionArgs,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<EntityConnection> {
     const response = await this.entityConnectionService.findOne(
       args,
       fields,
-      user,
+      session.metadata,
     );
 
     if (!response) {
@@ -46,43 +49,55 @@ export class EntityConnectionResolver {
     return response;
   }
 
+  @UseGuards(AuthGuard)
   @Query(() => [EntityConnection])
   public async entityConnections(
     @GraphQLWhere() @Args() args: EntityConnectionsArgs,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<EntityConnection[]> {
-    return this.entityConnectionService.findAll(args, fields, user);
+    return this.entityConnectionService.findAll(args, fields, session.metadata);
   }
 
+  @UseGuards(AuthGuard)
   @Query(() => [ProcessedConnection])
   public async processedConnections(
     @GraphQLWhere() @Args() args: ProcessedConnectionsArgs,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<ProcessedConnectionSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<ProcessedConnection[]> {
     return this.entityConnectionService.getProcessedConnections(
       args,
       fields,
-      user,
+      session.metadata,
     );
   }
 
+  @UseGuards(AuthGuard)
   @Mutation(() => EntityConnection)
   public async createEmploymentConnection(
     @Args('data') data: EntityConnectionCreateForEmploymentInput,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<EntityConnection> {
-    return this.entityConnectionService.createEmployment(data, fields, user);
+    return this.entityConnectionService.createEmployment(
+      data,
+      fields,
+      session.metadata,
+    );
   }
 
+  @UseGuards(AuthGuard)
   @Mutation(() => EntityConnection)
   public async createPartnershipConnection(
     @Args('data') data: EntityConnectionCreateForPartnershipInput,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<EntityConnectionSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<EntityConnection> {
-    return this.entityConnectionService.createPartnership(data, fields, user);
+    return this.entityConnectionService.createPartnership(
+      data,
+      fields,
+      session.metadata,
+    );
   }
 }
