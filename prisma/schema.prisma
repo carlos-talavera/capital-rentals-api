@@ -407,7 +407,6 @@ enum TransactionType {
 enum TransactionStatus {
   DRAFT
   IN_PROGRESS
-  RESERVED
   CANCELED
   CLOSED
 }

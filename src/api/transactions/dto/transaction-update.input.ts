@@ -16,11 +16,7 @@ import {
 export class TransactionUpdateInput {
   @IsOptional()
   @IsEnum(TransactionStatus)
-  @IsNotIn([
-    TransactionStatus.DRAFT,
-    TransactionStatus.RESERVED,
-    TransactionStatus.IN_PROGRESS,
-  ])
+  @IsNotIn([TransactionStatus.DRAFT, TransactionStatus.IN_PROGRESS])
   @Field(() => TransactionStatus, { nullable: true })
   status?: TransactionStatus;
 

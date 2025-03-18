@@ -17,7 +17,6 @@ export class TransactionValidator {
     query.or([
       (q) => q.filterByDraft(),
       (q) => q.filterByActive(),
-      (q) => q.filterByReserved(),
       (q) => q.filterByExpired(),
     ]);
 
@@ -37,11 +36,7 @@ export class TransactionValidator {
   ): Promise<void> {
     const query = new TransactionQuery(['uuid'], { property }, user);
 
-    query.or([
-      (q) => q.filterByDraft(),
-      (q) => q.filterByActive(),
-      (q) => q.filterByReserved(),
-    ]);
+    query.or([(q) => q.filterByDraft(), (q) => q.filterByActive()]);
 
     const transaction = await prisma.transaction.findFirst(query.build());
 

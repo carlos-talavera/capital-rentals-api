@@ -3,7 +3,7 @@ import type { EntityWhereUniqueInput } from '@/api/entities/dto';
 import type { OfferWhereUniqueInput } from '@/api/offers/dto';
 import type { Offer } from '@/api/offers/models';
 import type { PropertyDetail } from '@/api/property-details/models';
-import { PropertyOwner } from '@/api/property-owners/models';
+import type { PropertyOwner } from '@/api/property-owners/models';
 import type {
   TransactionOrderByInput,
   TransactionWhereInput,
@@ -80,12 +80,6 @@ export class TransactionQuery extends BaseQuery<
 
   public filterByActive(): this {
     this.addCondition({ status: TransactionStatus.IN_PROGRESS });
-
-    return this;
-  }
-
-  public filterByReserved(): this {
-    this.addCondition({ status: TransactionStatus.RESERVED });
 
     return this;
   }
