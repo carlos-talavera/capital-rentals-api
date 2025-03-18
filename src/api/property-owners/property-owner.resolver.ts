@@ -1,6 +1,5 @@
 import {
   PropertyOwnerArgs,
-  PropertyOwnerCreateInput,
   PropertyOwnersArgs,
   PropertyOwnerUpdateInput,
   PropertyOwnerWhereUniqueInput,
@@ -49,15 +48,6 @@ export class PropertyOwnerResolver {
     @GraphQLFields() { fields }: IGraphQLFields<PropertyOwnerSelect>,
   ): Promise<PropertyOwner[]> {
     return this.propertyOwnerService.findAll(args, fields, user);
-  }
-
-  @Mutation(() => PropertyOwner)
-  public async createPropertyOwner(
-    @Args('data') data: PropertyOwnerCreateInput,
-    @Args('user') user: AuthUser,
-    @GraphQLFields() { fields }: IGraphQLFields<PropertyOwnerSelect>,
-  ): Promise<PropertyOwner> {
-    return this.propertyOwnerService.create(data, fields, user);
   }
 
   @Mutation(() => PropertyOwner)

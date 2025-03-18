@@ -1,15 +1,11 @@
 import { EntityQuery } from '@/api/entities/entity.query';
 import { EntityService } from '@/api/entities/entity.service';
-import {
-  EntityCreateMutation,
-  EntityUpdateMutation,
-} from '@/api/entities/mutations';
+import { EntityUpdateMutation } from '@/api/entities/mutations';
 import { EntityDeleteMutation } from '@/api/entities/mutations/entity-delete.mutation';
 import { PropertyDeleteMutation } from '@/api/properties/mutations';
 import { PropertyQuery } from '@/api/properties/property.query';
 import {
   PropertyOwnerArgs,
-  PropertyOwnerCreateInput,
   PropertyOwnersArgs,
   PropertyOwnerUpdateInput,
   PropertyOwnerWhereUniqueInput,
@@ -52,58 +48,6 @@ export class PropertyOwnerService {
     query.filterByPropertyOwnerType();
 
     return this.prismaService.entity.findMany(query.build());
-  }
-
-  public async create(
-    data: PropertyOwnerCreateInput,
-    { select }: PropertyOwnerSelect,
-    user: AuthUser,
-  ): Promise<PropertyOwner> {
-    return this.prismaService.$transaction(async (prisma) => {
-      await this.propertyOwnerValidator.ensureIsCreatable(prisma, data, user);
-
-      const { avatar, address, profession, ...createData } = data;
-
-      const preCreateMutation = new EntityCreateMutation(
-        prisma,
-        createData,
-        {
-          uuid: true,
-        },
-        user,
-      );
-
-      preCreateMutation
-        .setOwnerType()
-        .setAddress(address)
-        .setProfession(profession)
-        .setCreatedBy();
-
-      const responseBeforeAvatarUpload = await prisma.entity.create(
-        preCreateMutation.build(),
-      );
-
-      const uploadedAvatarUrl = await this.entityService.uploadAvatar(
-        avatar,
-        responseBeforeAvatarUpload.uuid,
-      );
-
-      const postCreateMutation = new EntityUpdateMutation(
-        prisma,
-        {},
-        select,
-        user,
-      );
-
-      postCreateMutation.setAvatar(uploadedAvatarUrl);
-
-      const responseAfterAvatarUpload = await prisma.entity.update({
-        ...postCreateMutation.build(),
-        where: { uuid: responseBeforeAvatarUpload.uuid },
-      });
-
-      return responseAfterAvatarUpload;
-    });
   }
 
   public async update(
