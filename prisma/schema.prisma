@@ -12,6 +12,7 @@ model User {
   entityId Int @unique @map("entity_id")
   invitedById Int? @map("invited_by_id") 
   uuid String @unique @db.Uuid @default(uuid())
+  emailPasswordId String? @unique @db.Uuid @map("email_password_id")
   username String @unique @db.VarChar(50)
   email String @unique @db.VarChar(255)
   isVerified Boolean @default(false) @map("is_verified")
