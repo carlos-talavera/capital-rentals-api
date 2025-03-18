@@ -24,12 +24,11 @@ import {
 } from '@/api';
 import { GraphQLError } from '@/shared/config/modules/graphql/models/context.interface';
 import { registerGraphQLEnums } from '@/shared/config/modules/graphql/setup/register-graphql-enums';
-import { ConfigService, PrismaModule } from '@/shared/modules';
+import { ConfigService } from '@/shared/modules';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 
 @Module({
   imports: [
-    PrismaModule,
     UserModule,
     EntityModule,
     AgencyModule,

@@ -94,6 +94,7 @@ export class AgentService {
     { select }: AgentSelect,
     user: AuthUser,
   ): Promise<Agent> {
+    // TODO: check how to handle email update in SuperTokens
     return this.prismaService.$transaction(async (prisma) => {
       await this.userValidator.ensureIsUpdatable(prisma, where, user, data);
 

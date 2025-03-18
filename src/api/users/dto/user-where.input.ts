@@ -22,6 +22,10 @@ export class UserWhereInput {
 
   @IsOptional()
   @Field(() => StringFilter, { nullable: true })
+  emailPasswordId?: StringFilter | string;
+
+  @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
   username?: StringFilter | string;
 
   @IsOptional()

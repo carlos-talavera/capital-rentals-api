@@ -1,9 +1,5 @@
 import { AgencyService } from '@/api/agencies/agency.service';
-import {
-  AgencyCreateInput,
-  AgencyUpdateInput,
-  AgencyWhereUniqueInput,
-} from '@/api/agencies/dto';
+import { AgencyUpdateInput, AgencyWhereUniqueInput } from '@/api/agencies/dto';
 import { Agency, AgencySelect } from '@/api/agencies/models';
 import { Agent, AgentSelect } from '@/api/agents/models';
 import { AuthUser } from '@/shared/auth/models';
@@ -20,14 +16,6 @@ export class AgencyResolver {
     @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
   ): Promise<Agent> {
     return this.agencyService.getOwner(fields, user);
-  }
-
-  @Mutation(() => Agency)
-  public async createAgency(
-    @Args('data') data: AgencyCreateInput,
-    @GraphQLFields() { fields }: IGraphQLFields<AgencySelect>,
-  ): Promise<Agency> {
-    return this.agencyService.create(data, fields);
   }
 
   @Mutation(() => Agency)

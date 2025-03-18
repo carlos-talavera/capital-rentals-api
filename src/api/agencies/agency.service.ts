@@ -1,4 +1,3 @@
-import { AgencyValidator } from '@/api/agencies/agency.validator';
 import {
   AgencyCreateInput,
   AgencyUpdateInput,
@@ -33,7 +32,6 @@ export class AgencyService {
     private readonly prismaService: PrismaService,
     private readonly userValidator: UserValidator,
     private readonly entityService: EntityService,
-    private readonly agencyValidator: AgencyValidator,
   ) {}
 
   public async create(
@@ -192,8 +190,6 @@ export class AgencyService {
     prisma: PrismaTransactionClient,
     data: EntityCreateInput,
   ): Promise<AgencyWhereUniqueInput> {
-    await this.agencyValidator.ensureIsCreatable(prisma, data);
-
     const { avatar, ...createData } = data;
 
     const realtorProfession = await getRealtorProfession(prisma);

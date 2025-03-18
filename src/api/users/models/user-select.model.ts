@@ -3,6 +3,7 @@ import type { EntitySelect } from '@/api/entities/models';
 interface UserPrismaSelect {
   id?: boolean;
   uuid?: boolean;
+  emailPasswordId?: boolean;
   username?: boolean;
   email?: boolean;
   isVerified?: boolean;

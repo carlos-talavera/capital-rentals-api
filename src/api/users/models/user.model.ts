@@ -11,6 +11,9 @@ export class User {
   uuid?: string;
 
   @Field(() => String)
+  emailPasswordId?: string;
+
+  @Field(() => String)
   username?: string;
 
   @Field(() => String)

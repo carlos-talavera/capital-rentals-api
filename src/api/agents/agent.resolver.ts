@@ -1,7 +1,6 @@
 import { AgentService } from '@/api/agents/agent.service';
 import {
   AgentArgs,
-  AgentCreateInput,
   AgentUpdateInput,
   AgentWhereUniqueInput,
 } from '@/api/agents/dto';
@@ -37,14 +36,6 @@ export class AgentResolver {
     @GraphQLFields() { fields }: IGraphQLFields<WorkspaceSelect>,
   ): Promise<Workspace[]> {
     return this.agentService.getWorkspaces(fields, user);
-  }
-
-  @Mutation(() => Agent)
-  public async createAgent(
-    @Args('data') data: AgentCreateInput,
-    @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
-  ): Promise<Agent> {
-    return this.agentService.create(data, fields);
   }
 
   @Mutation(() => Agent)
