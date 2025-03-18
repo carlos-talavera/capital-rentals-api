@@ -5,9 +5,9 @@ import {
 } from '@/api/agencies/dto';
 import { Agency, AgencySelect } from '@/api/agencies/models';
 import { AgentCreateInput, AgentWhereUniqueInput } from '@/api/agents/dto';
+import { AgentEntity, AgentEntitySelect } from '@/api/agents/models';
 import { EntityCreateInput } from '@/api/entities/dto';
 import { EntityService } from '@/api/entities/entity.service';
-import { Entity, EntitySelect } from '@/api/entities/models';
 import {
   EntityCreateMutation,
   EntityUpdateMutation,
@@ -107,10 +107,10 @@ export class AgencyService {
   }
 
   public async getOwner(
-    select: EntitySelect | (keyof Entity)[],
+    select: AgentEntitySelect | (keyof AgentEntity)[],
     user: AuthUser,
     prisma?: PrismaTransactionClient,
-  ): Promise<Entity> {
+  ): Promise<AgentEntity> {
     // TODO: check if the user belongs to the agency
     const client = prisma ?? this.prismaService;
 
@@ -255,7 +255,7 @@ export class AgencyService {
   ): Promise<void> {
     await checkRecordExistence(prisma, 'entity', where.uuid);
 
-    const owner = await this.getOwner({}, user, prisma);
+    const owner = await this.getOwner({ select: { uuid: true } }, user, prisma);
 
     if (!owner) {
       throw new ForbiddenException('You are not the owner of the agency');
