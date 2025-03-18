@@ -6,43 +6,54 @@ import {
 } from '@/api/lead-interests/dto';
 import { LeadInterestService } from '@/api/lead-interests/lead-interest.service';
 import { LeadInterest, LeadInterestSelect } from '@/api/lead-interests/models';
-import { AuthUser } from '@/shared/auth/models';
+import { AuthGuard } from '@/shared/auth/auth.guard';
 import {
   GraphQLFields,
   GraphQLWhere,
   IGraphQLFields,
+  Session,
 } from '@/shared/decorators';
+import { SessionWithMetadata } from '@/shared/types';
+import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => LeadInterest)
 export class LeadInterestResolver {
   constructor(private readonly leadInterestService: LeadInterestService) {}
 
+  @UseGuards(AuthGuard)
   @Query(() => [LeadInterest])
   public async leadInterests(
     @GraphQLWhere() @Args() args: LeadInterestsArgs,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<LeadInterest[]> {
-    return this.leadInterestService.findAll(args, fields, user);
+    return this.leadInterestService.findAll(args, fields, session.metadata);
   }
 
+  @UseGuards(AuthGuard)
   @Mutation(() => LeadInterest)
   public async createLeadInterest(
     @Args('data') data: LeadInterestCreateInput,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<LeadInterest> {
-    return this.leadInterestService.create(data, fields, user);
+    return this.leadInterestService.create(data, fields, session.metadata);
   }
 
+  @UseGuards(AuthGuard)
   @Mutation(() => LeadInterest)
   public async updateLeadInterest(
     @Args('data') data: LeadInterestUpdateInput,
     @Args('where') where: LeadInterestWhereUniqueInput,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<LeadInterest> {
-    return this.leadInterestService.update(data, where, fields, user);
+    return this.leadInterestService.update(
+      data,
+      where,
+      fields,
+      session.metadata,
+    );
   }
 }
