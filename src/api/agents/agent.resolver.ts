@@ -6,22 +6,28 @@ import {
 } from '@/api/agents/dto';
 import { Agent, AgentSelect } from '@/api/agents/models';
 import { Workspace, WorkspaceSelect } from '@/api/workspaces/models';
-import { AuthUser } from '@/shared/auth/models';
-import { GraphQLFields, IGraphQLFields } from '@/shared/decorators';
-import { NotFoundException } from '@nestjs/common';
+import { AuthGuard } from '@/shared/auth/auth.guard';
+import { GraphQLFields, IGraphQLFields, Session } from '@/shared/decorators';
+import { SessionWithMetadata } from '@/shared/types';
+import { NotFoundException, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver(() => Agent)
 export class AgentResolver {
   constructor(private readonly agentService: AgentService) {}
 
+  @UseGuards(AuthGuard)
   @Query(() => Agent)
   public async agent(
     @Args() args: AgentArgs,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<Agent> {
-    const response = await this.agentService.findOne(args, fields, user);
+    const response = await this.agentService.findOne(
+      args,
+      fields,
+      session.metadata,
+    );
 
     if (!response) {
       throw new NotFoundException();
@@ -30,21 +36,23 @@ export class AgentResolver {
     return response;
   }
 
+  @UseGuards(AuthGuard)
   @Query(() => [Workspace])
   public async agentWorkspaces(
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<WorkspaceSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<Workspace[]> {
-    return this.agentService.getWorkspaces(fields, user);
+    return this.agentService.getWorkspaces(fields, session.metadata);
   }
 
+  @UseGuards(AuthGuard)
   @Mutation(() => Agent)
   public async updateAgent(
     @Args('data') data: AgentUpdateInput,
     @Args('where') where: AgentWhereUniqueInput,
-    @Args('user') user: AuthUser,
     @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
+    @Session() session: SessionWithMetadata,
   ): Promise<Agent> {
-    return this.agentService.update(data, where, fields, user);
+    return this.agentService.update(data, where, fields, session.metadata);
   }
 }
