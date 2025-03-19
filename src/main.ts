@@ -21,7 +21,11 @@ async function bootstrap() {
 
   app.enableCors({
     origin: [config.get('FRONTEND_DOMAIN')],
-    allowedHeaders: ['content-type', ...supertokens.getAllCORSHeaders()],
+    allowedHeaders: [
+      'content-type',
+      'apollo-require-preflight',
+      ...supertokens.getAllCORSHeaders(),
+    ],
     credentials: true,
   });
 
