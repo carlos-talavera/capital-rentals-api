@@ -94,7 +94,6 @@ export class AgentService {
     { select }: AgentSelect,
     user: AuthUser,
   ): Promise<Agent> {
-    // TODO: check how to handle email update in SuperTokens
     return this.prismaService.$transaction(async (prisma) => {
       await this.userValidator.ensureIsUpdatable(prisma, where, user, data);
 
@@ -161,16 +160,15 @@ export class AgentService {
           avatar: agency.avatar,
           type: EntityType.AGENCY,
         });
-      } else {
-        // TODO: when an agent can have both workspaces, remove the else and leave both
-        workspaces.push({
-          uuid: agent.entity.uuid,
-          firstName: agent.entity.firstName,
-          lastName: agent.entity.lastName,
-          avatar: agent.entity.avatar,
-          type: EntityType.AGENT,
-        });
       }
+
+      workspaces.push({
+        uuid: agent.entity.uuid,
+        firstName: agent.entity.firstName,
+        lastName: agent.entity.lastName,
+        avatar: agent.entity.avatar,
+        type: EntityType.AGENT,
+      });
 
       return workspaces;
     });

@@ -11,6 +11,10 @@ import { GraphQLFields, IGraphQLFields, Session } from '@/shared/decorators';
 import { SessionWithMetadata } from '@/shared/types';
 import { NotFoundException, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { intersection, pick } from 'lodash';
+import { RecipeUserId } from 'supertokens-node';
+import { updateEmailOrPassword } from 'supertokens-node/recipe/emailpassword';
+import { updateUserMetadata } from 'supertokens-node/recipe/usermetadata';
 
 @Resolver(() => Agent)
 export class AgentResolver {
@@ -53,6 +57,29 @@ export class AgentResolver {
     @GraphQLFields() { fields }: IGraphQLFields<AgentSelect>,
     @Session() session: SessionWithMetadata,
   ): Promise<Agent> {
-    return this.agentService.update(data, where, fields, session.metadata);
+    const user = session.metadata;
+    const response = await this.agentService.update(data, where, fields, user);
+
+    const userId = session.getUserId();
+
+    if (data.email) {
+      await updateEmailOrPassword({
+        recipeUserId: new RecipeUserId(userId),
+        email: data.email,
+      });
+      await session.mergeIntoAccessTokenPayload({
+        email: data.email,
+      });
+    }
+
+    const commonFields = intersection(Object.keys(data), Object.keys(user));
+    const updatedFields = pick(data, commonFields);
+
+    await updateUserMetadata(userId, {
+      ...(user as any),
+      ...updatedFields,
+    });
+
+    return response;
   }
 }
