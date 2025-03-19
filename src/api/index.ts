@@ -14,7 +14,6 @@ export * from './professions/profession.module';
 export * from './properties/property.module';
 export * from './property-media/property-media.module';
 export * from './property-owners/property-owner.module';
-export * from './public-users/public-user.module';
 export * from './states/state.module';
 export * from './transactions/transaction.module';
 export * from './users/user.module';

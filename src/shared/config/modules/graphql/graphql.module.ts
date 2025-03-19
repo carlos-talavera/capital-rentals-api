@@ -17,7 +17,6 @@ import {
   ProfessionModule,
   PropertyModule,
   PropertyOwnerModule,
-  PublicUserModule,
   StateModule,
   TransactionModule,
   UserModule,
@@ -46,7 +45,6 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
     EntityConnectionModule,
     LeadMatchModule,
     OfferModule,
-    PublicUserModule,
     AppointmentModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
