@@ -1,13 +1,15 @@
 import type { AgencyWhereUniqueInput } from '@/api/agencies/dto';
-import type { EntityType } from '@prisma/client';
 
 interface AuthEntity {
   uuid: string;
-  type: EntityType;
+  firstName: string;
+  lastName: string;
+  avatar: string | null;
 }
 
 export interface AuthUser {
   uuid: string;
+  email: string;
   entity: AuthEntity;
   agency?: AgencyWhereUniqueInput;
 }

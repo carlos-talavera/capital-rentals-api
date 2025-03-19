@@ -5,7 +5,6 @@ import { PropertyAccessQuery } from '@/api/property-accesses/property-access.que
 import type { AuthUser } from '@/shared/auth/models';
 import type { PrismaTransactionClient } from '@/shared/types';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { EntityType } from '@prisma/client';
 
 @Injectable()
 export class PropertyAccessValidator {
@@ -63,6 +62,8 @@ export class PropertyAccessValidator {
   ): Promise<boolean> {
     const agency = await this.getUserAgency(prisma, user);
 
+    if (!agency) return false;
+
     const query = new PropertyAccessQuery(
       ['uuid'],
       {
@@ -85,11 +86,11 @@ export class PropertyAccessValidator {
   private async getUserAgency(
     prisma: PrismaTransactionClient,
     user: AuthUser,
-  ): Promise<Entity> {
-    if (user.entity.type === EntityType.AGENT) {
+  ): Promise<Entity | null> {
+    if (user.agency) {
       return await this.agentService.getAgency(['uuid'], user, prisma);
     }
 
-    return user.entity;
+    return null;
   }
 }
