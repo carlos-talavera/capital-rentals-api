@@ -9,14 +9,12 @@ import { PropertyAccessValidator } from '@/api/property-accesses/property-access
 import { PropertyOwnerValidator } from '@/api/property-owners/property-owner.validator';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import type { AuthUser } from '@/shared/auth/models';
-import { Errors } from '@/shared/constants';
 import type { PrismaTransactionClient } from '@/shared/types';
 import {
   checkRecordExistence,
   validatePropertyDetailsUpdate,
 } from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class PropertyValidator {
@@ -28,25 +26,12 @@ export class PropertyValidator {
   public async ensureIsListable(
     prisma: PrismaTransactionClient,
     data: PropertyListInput,
-    user: AuthUser,
   ): Promise<void> {
     await checkRecordExistence(
       prisma,
       'city',
       data.details.address.city.connect.uuid,
     );
-
-    const query = new PropertyQuery(['uuid'], { phone: data.phone }, user);
-
-    const existingProperty = await prisma.property.findFirst(query.build());
-
-    if (existingProperty) {
-      throw new GraphQLError(Errors.PHONE_ALREADY_EXISTS.message, {
-        extensions: {
-          code: Errors.PHONE_ALREADY_EXISTS.code,
-        },
-      });
-    }
   }
 
   public async ensureIsCapturable(
