@@ -61,9 +61,24 @@ export class TransactionValidator {
     where: TransactionWhereUniqueInput,
     user: AuthUser,
   ): Promise<void> {
+    const propertyOwnerExists = await prisma.transaction.findFirst({
+      where: {
+        uuid: where.uuid,
+        property: {
+          owner: {
+            isNot: null,
+          },
+        },
+      },
+    });
+
+    if (!propertyOwnerExists) return;
+
     const transactionCreatorQuery = new TransactionQuery(
       ['uuid'],
-      { uuid: where.uuid },
+      {
+        uuid: where.uuid,
+      },
       user,
     );
 
