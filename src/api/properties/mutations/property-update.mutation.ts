@@ -173,7 +173,7 @@ export class PropertyUpdateMutation extends BaseMutation<
       return this;
     }
 
-    const { profession, ...ownerData } = owner;
+    const { address, profession, ...ownerData } = owner;
 
     const entityMutation = new EntityCreateMutation(
       this.prisma,
@@ -182,7 +182,7 @@ export class PropertyUpdateMutation extends BaseMutation<
       this.user,
     );
 
-    entityMutation.setOwnerType().setProfession(profession);
+    entityMutation.setOwnerType().setProfession(profession).setAddress(address);
 
     const entityData = entityMutation.build().data;
 
