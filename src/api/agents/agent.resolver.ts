@@ -72,12 +72,22 @@ export class AgentResolver {
       });
     }
 
-    const commonFields = intersection(Object.keys(data), Object.keys(user));
-    const updatedFields = pick(data, commonFields);
+    const commonUserFields = intersection(Object.keys(data), Object.keys(user));
+    const commonEntityFields = intersection(
+      Object.keys(data.entity),
+      Object.keys(user.entity),
+    );
+
+    const updatedUserFields = pick(data, commonUserFields);
+    const updatedEntityFields = pick(data.entity, commonEntityFields);
 
     await updateUserMetadata(userId, {
       ...(user as any),
-      ...updatedFields,
+      ...updatedUserFields,
+      entity: {
+        ...user.entity,
+        ...updatedEntityFields,
+      },
     });
 
     return response;
