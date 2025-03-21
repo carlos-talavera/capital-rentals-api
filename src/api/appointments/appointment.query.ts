@@ -32,11 +32,23 @@ export class AppointmentQuery extends BaseQuery<
       this.filterByEntityCreatedBy(user.entity);
     }
 
+    if (this.select?.transaction?.select?.property?.select?.media) {
+      this.selectNonDeletedTransactionPropertyMedia();
+    }
+
     this.filterByNonDeleted();
   }
 
   private filterByEntityCreatedBy(where: EntityWhereUniqueInput): this {
     this.addCondition({ entity: { createdBy: { uuid: where.uuid } } });
+    return this;
+  }
+
+  private selectNonDeletedTransactionPropertyMedia(): this {
+    this.select.transaction.select.property.select.media.where = {
+      deletedAt: null,
+    };
+
     return this;
   }
 }
