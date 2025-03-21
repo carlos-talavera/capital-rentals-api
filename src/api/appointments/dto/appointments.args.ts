@@ -9,13 +9,15 @@ import { IsOptional, Max, Min, ValidateNested } from 'class-validator';
 
 @ArgsType()
 export class AppointmentsArgs {
-  @Field(() => Int)
+  @IsOptional()
   @Min(0)
+  @Field(() => Int, { nullable: true })
   skip?: number;
 
-  @Field(() => Int)
+  @IsOptional()
   @Min(1)
   @Max(50)
+  @Field(() => Int, { nullable: true })
   take?: number;
 
   @IsOptional()
