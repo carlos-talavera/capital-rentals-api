@@ -4,16 +4,12 @@ import type {
   PropertyUpdateInput,
   PropertyWhereUniqueInput,
 } from '@/api/properties/dto';
-import { PropertyQuery } from '@/api/properties/property.query';
 import { PropertyAccessValidator } from '@/api/property-accesses/property-access.validator';
 import { PropertyOwnerValidator } from '@/api/property-owners/property-owner.validator';
 import { TransactionQuery } from '@/api/transactions/transaction.query';
 import type { AuthUser } from '@/shared/auth/models';
 import type { PrismaTransactionClient } from '@/shared/types';
-import {
-  checkRecordExistence,
-  validatePropertyDetailsUpdate,
-} from '@/shared/utils';
+import { checkRecordExistence } from '@/shared/utils';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -92,16 +88,16 @@ export class PropertyValidator {
 
     if (!data) return;
 
-    const query = new PropertyQuery(
-      ['uses'],
-      {
-        uuid: where.uuid,
-      },
-      user,
-    );
+    // const query = new PropertyQuery(
+    //   ['uses'],
+    //   {
+    //     uuid: where.uuid,
+    //   },
+    //   user,
+    // );
 
-    const property = await prisma.property.findFirst(query.build());
+    // const property = await prisma.property.findFirst(query.build());
 
-    validatePropertyDetailsUpdate(data.details, property.uses);
+    // validatePropertyDetailsUpdate(data.details, property.uses); // TODO: check this when other uses are added
   }
 }
