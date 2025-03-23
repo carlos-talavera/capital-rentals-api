@@ -3,10 +3,10 @@ import { UserCreateOneWithoutInvitesInput } from '@/api/users/dto';
 import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import {
-  IsAlphanumeric,
   IsEmail,
   IsOptional,
   IsString,
+  IsStrongPassword,
   MaxLength,
   MinLength,
   ValidateNested,
@@ -25,9 +25,13 @@ export class UserCreateInput {
   @Field(() => String)
   email: string;
 
-  @IsString()
-  @MinLength(8)
-  @IsAlphanumeric()
+  @IsStrongPassword({
+    minLength: 8,
+    minLowercase: 1,
+    minNumbers: 1,
+    minSymbols: 1,
+    minUppercase: 1,
+  })
   @Field(() => String)
   password: string;
 
