@@ -17,7 +17,7 @@ export class UserCreateMutation extends BaseMutation<
     {
       profession,
       ...data
-    }: Omit<UserCreateInput, 'entity' | 'invitedBy'> & {
+    }: Omit<UserCreateInput, 'entity' | 'password' | 'invitedBy'> & {
       profession: ProfessionCreateOneWithoutEntitiesInput;
     },
     select?: UserSelect['select'],

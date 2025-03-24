@@ -18,6 +18,7 @@ import { PrismaTransactionClient } from '@/shared/types';
 import { convertSelectToFields, getRealtorProfession } from '@/shared/utils';
 import { Injectable } from '@nestjs/common';
 import { EntityType } from '@prisma/client';
+import { omit } from 'lodash';
 
 @Injectable()
 export class AgentService {
@@ -47,7 +48,7 @@ export class AgentService {
       const {
         entity: { avatar, ...entity },
         ...createData
-      } = data;
+      } = omit(data, ['password']);
 
       const realtorProfession = await getRealtorProfession(prisma);
 
