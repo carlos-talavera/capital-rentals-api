@@ -38,7 +38,9 @@ export class LeadInterestService {
     user: AuthUser,
   ): Promise<LeadInterest> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.leadInterestValidator.ensureIsCreatable(prisma, data, user);
+      if (user) {
+        await this.leadInterestValidator.ensureIsCreatable(prisma, data, user);
+      }
 
       const {
         interestDetails: { residentialDetails, ...interestDetails },

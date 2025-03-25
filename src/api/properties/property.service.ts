@@ -216,7 +216,14 @@ export class PropertyService {
     user: AuthUser,
   ): Promise<Property> {
     return this.prismaService.$transaction(async (prisma) => {
-      await this.propertyValidator.ensureIsUpdatable(prisma, where, user, data);
+      if (user) {
+        await this.propertyValidator.ensureIsUpdatable(
+          prisma,
+          where,
+          user,
+          data,
+        );
+      }
 
       const {
         imageMediaToAdd,

@@ -41,6 +41,14 @@ export class LeadInterestResolver {
     return this.leadInterestService.create(data, fields, session.metadata);
   }
 
+  @Mutation(() => LeadInterest)
+  public async publicCreateLeadInterest(
+    @Args('data') data: LeadInterestCreateInput,
+    @GraphQLFields() { fields }: IGraphQLFields<LeadInterestSelect>,
+  ): Promise<LeadInterest> {
+    return this.leadInterestService.create(data, fields, null);
+  }
+
   @UseGuards(AuthGuard)
   @Mutation(() => LeadInterest)
   public async updateLeadInterest(

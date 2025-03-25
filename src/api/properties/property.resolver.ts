@@ -94,6 +94,15 @@ export class PropertyResolver {
     return this.propertyService.update(args, where, fields, session.metadata);
   }
 
+  @Mutation(() => Property)
+  public async publicUpdateProperty(
+    @Args('data') args: PropertyUpdateInput,
+    @Args('where') where: PropertyWhereUniqueInput,
+    @GraphQLFields() { fields }: IGraphQLFields<PropertySelect>,
+  ): Promise<Property> {
+    return this.propertyService.update(args, where, fields, null);
+  }
+
   @UseGuards(AuthGuard)
   @Mutation(() => Property)
   public async deleteProperty(
