@@ -28,32 +28,29 @@ export class EntityCreateInput {
   @Field(() => String)
   lastName: string;
 
-  @IsOptional()
   @IsEmail()
   @MaxLength(255)
-  @Field(() => String, { nullable: true })
-  email?: string;
+  @Field(() => String)
+  email: string;
 
   @IsString()
   @Matches(/^\+\d{8,15}$/)
   @Field(() => String)
   phone: string;
 
-  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @Length(9, 20)
-  @Field(() => String, { nullable: true })
-  identityNumber?: string;
+  @Field(() => String)
+  identityNumber: string;
 
   @IsOptional()
   @IsFile(['jpg', 'png', 'jpeg', 'webp', 'avif'], 5)
   @Field(() => GraphQLUpload, { nullable: true })
   avatar?: FileUpload;
 
-  @IsOptional()
   @ValidateNested()
   @Type(() => AddressCreateInput)
-  @Field(() => AddressCreateInput, { nullable: true })
-  address?: AddressCreateInput;
+  @Field(() => AddressCreateInput)
+  address: AddressCreateInput;
 }

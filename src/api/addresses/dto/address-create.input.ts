@@ -12,18 +12,16 @@ import {
 
 @InputType()
 export class AddressCreateInput {
-  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(70)
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   street: string;
 
-  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(20)
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   streetNumber: string;
 
   @IsOptional()
@@ -33,18 +31,16 @@ export class AddressCreateInput {
   @Field(() => String, { nullable: true })
   unitNumber?: string;
 
-  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(30)
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   neighborhood: string;
 
-  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @Length(5, 5)
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   zipCode: string;
 
   @ValidateNested()
