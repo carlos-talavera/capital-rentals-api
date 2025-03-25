@@ -182,6 +182,7 @@ model Property {
   mortgageLien Boolean? @map("mortgage_lien")
   lienHolder String? @db.VarChar(50) @map("lien_holder")
   phone String? @db.VarChar(16)
+  sourceUrl String? @db.VarChar(255) @map("source_url")
   owner Entity? @relation(fields: [ownerId], references: [id])
   details PropertyDetail @relation(fields: [propertyDetailsId], references: [id])
   media PropertyMedia[]
