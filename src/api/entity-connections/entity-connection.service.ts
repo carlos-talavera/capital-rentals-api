@@ -131,9 +131,6 @@ export class EntityConnectionService {
             create: {
               ...entity,
               type: EntityType.AGENT,
-              address: {
-                create: entity.address,
-              },
               profession: realtorProfession,
               user: {
                 create: {

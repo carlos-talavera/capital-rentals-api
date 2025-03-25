@@ -1,3 +1,4 @@
+import type { AddressCreateInput } from '@/api/addresses/dto';
 import type { EntityCreateInput } from '@/api/entities/dto';
 import type { EntitySelect } from '@/api/entities/models';
 import type { ProfessionCreateOneWithoutEntitiesInput } from '@/api/professions/dto';
@@ -55,7 +56,7 @@ export class EntityCreateMutation extends BaseMutation<
     });
   }
 
-  public setAddress(address: EntityCreateInput['address']): this {
+  public setAddress(address: AddressCreateInput): this {
     if (isEmpty(address)) {
       return this;
     }

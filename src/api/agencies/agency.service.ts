@@ -1,12 +1,12 @@
 import {
   AgencyCreateInput,
+  AgencyEntityCreateInput,
   AgencyUpdateInput,
   AgencyWhereUniqueInput,
 } from '@/api/agencies/dto';
 import { Agency, AgencySelect } from '@/api/agencies/models';
 import { AgentCreateInput, AgentWhereUniqueInput } from '@/api/agents/dto';
 import { AgentEntity, AgentEntitySelect } from '@/api/agents/models';
-import { EntityCreateInput } from '@/api/entities/dto';
 import { EntityService } from '@/api/entities/entity.service';
 import {
   EntityCreateMutation,
@@ -188,7 +188,7 @@ export class AgencyService {
 
   private async createAgencyEntity(
     prisma: PrismaTransactionClient,
-    data: EntityCreateInput,
+    data: AgencyEntityCreateInput,
   ): Promise<AgencyWhereUniqueInput> {
     const { avatar, ...createData } = data;
 
