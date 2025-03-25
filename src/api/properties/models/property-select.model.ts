@@ -13,6 +13,7 @@ interface PropertyPrismaSelect {
   mortgageLien?: boolean;
   lienHolder?: boolean;
   phone?: boolean;
+  sourceUrl?: boolean;
   owner?: EntitySelect;
   media?: PropertyMediaSelect;
   folios?: PropertyFolioSelect;

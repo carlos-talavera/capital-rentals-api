@@ -54,6 +54,10 @@ export class PropertyWhereInput {
   phone?: StringFilter | string;
 
   @IsOptional()
+  @Field(() => StringFilter, { nullable: true })
+  sourceUrl?: StringFilter | string;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => PropertyOwnerWhereInput)
   @Field(() => PropertyOwnerWhereInput, { nullable: true })

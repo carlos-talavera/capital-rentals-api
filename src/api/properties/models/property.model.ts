@@ -30,6 +30,9 @@ export class Property {
   @Field(() => String, { nullable: true })
   phone?: string;
 
+  @Field(() => String, { nullable: true })
+  sourceUrl?: string;
+
   @Field(() => Entity, { nullable: true })
   owner?: Entity;
 

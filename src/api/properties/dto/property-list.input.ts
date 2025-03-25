@@ -1,6 +1,12 @@
 import { BasePropertyCreateInput } from '@/api/properties/dto';
 import { Field, InputType } from '@nestjs/graphql';
-import { IsString, Matches } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 
 @InputType()
 export class PropertyListInput extends BasePropertyCreateInput {
@@ -8,4 +14,11 @@ export class PropertyListInput extends BasePropertyCreateInput {
   @Matches(/^\+\d{8,15}$/)
   @Field(() => String)
   phone: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  @Field(() => String, { nullable: true })
+  sourceUrl?: string;
 }
